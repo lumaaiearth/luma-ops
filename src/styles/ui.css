@@ -362,7 +362,31 @@ a { transition: color var(--lu-base) var(--lu-ease), background var(--lu-base) v
   .lu-tap { min-height: 44px; }
   .lu-tap-icon { min-width: 44px; min-height: 44px; }
   .lu-table .lu-tap-icon, .lu-row .lu-tap-icon { min-width: 40px; min-height: 40px; }
+  /* Knöpfe und Filter, die eine Seite noch von Hand baut, tragen dieselben
+     Klassen für Hover und Fokus. Darüber bekommen auch sie die Mindestgröße,
+     ohne dass jede Seite einzeln angefasst werden muss. */
+  .lu-btn-primary, .lu-btn-ghost, .lu-btn-danger { min-height: 44px; min-width: 44px; }
+  .lu-chip { min-height: 44px; min-width: 44px; padding-inline: 14px !important; }
+  select { min-height: 44px; }
+  /* Der Textknopf im Panelkopf wird hoch, die Kopfzeile bleibt, wie sie ist. */
+  .lu-panel-head .lu-tap { margin-block: calc(-1 * var(--lu-s3)); }
 }
+
+/* ── Textknopf im Panelkopf ── */
+.lu-panel-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--luma-a);
+  cursor: pointer;
+  font: 500 var(--lu-text-xs) 'Geist', sans-serif;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.lu-panel-link:hover { text-decoration: underline; }
 
 /* ── Sanfter Seiteneinstieg ── */
 .lu-fade-in { animation: lu-fade-in 0.25s var(--lu-ease); }
