@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom'
-import { A, SURFACE, BORDER, FG, MUTED, BG, A14, A20 } from '../lib/theme.js'
-import { useTheme } from '../context/ThemeContext.jsx'
-import { BarChart2, TrendingUp, Leaf, Bug, FlaskConical, ExternalLink, Droplets, TreePine } from 'lucide-react'
+import { A, SURFACE, SURFACE_2, BORDER, FG, MUTED, SPACE, TEXT, RADIUS } from '../lib/theme.js'
+import { TrendingUp, Leaf, Bug, FlaskConical, ChevronRight, Droplets, TreePine } from 'lucide-react'
+import { Seite, PageHeader, SectionLabel, EmptyState } from '../components/ui.jsx'
+import { useBreakpoint } from '../lib/useBreakpoint.js'
 
 const ANALYSES = [
   {
@@ -12,18 +13,12 @@ const ANALYSES = [
     date: 'Juni 2025',
     tags: ['Marktanalyse', 'Wettbewerb', 'Strategie'],
     icon: Bug,
-    color: '#DC7D2A',
-    colorLight: '#AC5332',
-    colorBgDark: 'rgba(217,119,6,0.1)',
-    colorBgLight: 'rgba(146,64,14,0.08)',
-    colorBorderDark: 'rgba(217,119,6,0.3)',
-    colorBorderLight: 'rgba(146,64,14,0.25)',
     kpis: [
       { label: 'Aktive Anbieter', value: '30–50' },
       { label: 'Marktwachstum p.a.', value: '+12%' },
       { label: 'Ø Preis/Baum Bt', value: '€20–45' },
     ],
-    description: 'Vollständige Analyse des EPS-Markts: Wettbewerber, Preismodelle, Methoden (mechanisch, biologisch, chemisch) und strategische Empfehlungen für Luma.',
+    description: 'Vollständige Analyse des EPS-Markts: Wettbewerber, Preismodelle, Methoden (mechanisch, biologisch, chemisch) und strategische Empfehlungen für LUMA.',
     route: '/analyse/eps-markt-2025',
   },
   {
@@ -34,12 +29,6 @@ const ANALYSES = [
     date: 'Juni 2026',
     tags: ['Bodenökologie', 'Stadtbäume', 'Klimaresilienz'],
     icon: TreePine,
-    color: '#67A469',
-    colorLight: '#567F4A',
-    colorBgDark: 'rgba(22,163,74,0.1)',
-    colorBgLight: 'rgba(21,128,61,0.08)',
-    colorBorderDark: 'rgba(22,163,74,0.3)',
-    colorBorderLight: 'rgba(21,128,61,0.25)',
     kpis: [
       { label: 'Stadtbäume gefährdet', value: '70 %' },
       { label: 'Biopore kostet', value: '< 100 €' },
@@ -56,12 +45,6 @@ const ANALYSES = [
     date: 'Juni 2026',
     tags: ['Schwammstadt', 'Starkregen', 'Bodeninfiltration'],
     icon: Droplets,
-    color: '#7FB2F2',
-    colorLight: '#6D95D9',
-    colorBgDark: 'rgba(14,165,233,0.1)',
-    colorBgLight: 'rgba(2,132,199,0.08)',
-    colorBorderDark: 'rgba(14,165,233,0.3)',
-    colorBorderLight: 'rgba(2,132,199,0.25)',
     kpis: [
       { label: 'Versiegelung D', value: '45 %' },
       { label: 'Schäden 2024', value: '2,6 Mrd €' },
@@ -78,12 +61,6 @@ const ANALYSES = [
     date: 'Juni 2026',
     tags: ['Schwammstadt', 'Klimaanpassung', 'Bioporen', 'Berlin'],
     icon: Droplets,
-    color: '#3657A2',
-    colorLight: '#6D95D9',
-    colorBgDark: 'rgba(3,105,161,0.1)',
-    colorBgLight: 'rgba(2,132,199,0.08)',
-    colorBorderDark: 'rgba(3,105,161,0.3)',
-    colorBorderLight: 'rgba(2,132,199,0.25)',
     kpis: [
       { label: 'Berlin versiegelt', value: '33,9 %' },
       { label: 'Infiltrationsverbesserung', value: 'bis 400 %' },
@@ -100,16 +77,10 @@ const ANALYSES = [
     date: 'Juni 2026',
     tags: ['Biodiversität', 'Heimische Pflanzen', 'Miyawaki', 'Insektenschutz'],
     icon: Leaf,
-    color: '#67A469',
-    colorLight: '#567F4A',
-    colorBgDark: 'rgba(22,163,74,0.1)',
-    colorBgLight: 'rgba(21,128,61,0.08)',
-    colorBorderDark: 'rgba(22,163,74,0.3)',
-    colorBorderLight: 'rgba(21,128,61,0.25)',
     kpis: [
       { label: 'Insektenbiomasse-Rückgang', value: '−76 %' },
       { label: 'Exklusiv auf heimischen Bäumen', value: '32 %' },
-      { label: 'Luma Pflanzpalette', value: '73 Arten' },
+      { label: 'LUMA-Pflanzpalette', value: '73 Arten' },
     ],
     description: 'Während Europa 76 % seiner Fluginsekten verloren hat, reagiert das Stadtgrün noch mit ornamentalen Exoten. Heimische Pflanzen und die Miyawaki-Methode als evidenzbasierte Antwort.',
     route: '/analyse/artikel/urbane-biodiversitaet-heimische-pflanzen',
@@ -122,215 +93,89 @@ const ANALYSES = [
     date: 'Juni 2026',
     tags: ['EPS', 'Bacillus thuringiensis', 'Biologische Bekämpfung', 'Stadtbäume'],
     icon: Bug,
-    color: '#CF682A',
-    colorLight: '#DC7D2A',
-    colorBgDark: 'rgba(180,83,9,0.1)',
-    colorBgLight: 'rgba(217,119,6,0.08)',
-    colorBorderDark: 'rgba(180,83,9,0.3)',
-    colorBorderLight: 'rgba(217,119,6,0.25)',
     kpis: [
       { label: 'Btk Wirkungsgrad', value: '70–90 %' },
       { label: 'EPS Brennhaare/Nest', value: '700.000' },
       { label: 'Eichen gespritzt Bayern 2020', value: '>20.000' },
     ],
-    description: 'Der EPS breitet sich klimabedingt weiter aus. Bacillus thuringiensis bietet 70–90 % Wirkungsgrad ohne Ökosystemschaden. Berlins Stufenmodell und Lumas Bio-First-Ansatz als Marktchance.',
+    description: 'Der EPS breitet sich klimabedingt weiter aus. Bacillus thuringiensis bietet 70–90 % Wirkungsgrad ohne Ökosystemschaden. Berlins Stufenmodell und LUMAs Bio-First-Ansatz als Marktchance.',
     route: '/analyse/artikel/eichenprozessionsspinner-biologische-bekaempfung',
   },
 ]
 
 const COMING_SOON = [
-  { title: 'Bienen & Bestäuber Markt', icon: Leaf, color: '#567F4A', desc: 'Nachfrage, Förderprogramme, Stadtbegrünung' },
-  { title: 'Baumpflege Preisspiegel', icon: TrendingUp, color: '#7053BB', desc: 'Berliner Baumpflege-Markt & Preise' },
-  { title: 'Pestizid-Alternativen', icon: FlaskConical, color: '#865ECF', desc: 'Biologische Mittel, Zulassungen, Kosten' },
+  { title: 'Bienen & Bestäuber Markt', icon: Leaf, desc: 'Nachfrage, Förderprogramme, Stadtbegrünung' },
+  { title: 'Baumpflege Preisspiegel', icon: TrendingUp, desc: 'Berliner Baumpflege-Markt & Preise' },
+  { title: 'Pestizid-Alternativen', icon: FlaskConical, desc: 'Biologische Mittel, Zulassungen, Kosten' },
 ]
 
 export default function AnalysePage() {
   const navigate = useNavigate()
-  const { isLight } = useTheme()
+  const bp = useBreakpoint()
+  const isMobile = bp === 'xs' || bp === 'sm'
 
   return (
-    <div style={{ maxWidth: 1100, margin: '0 auto', padding: '32px 24px' }}>
+    <Seite isMobile={isMobile}>
+      <PageHeader title="Analysen" isMobile={isMobile}
+        sub="Studien zu Märkten, Wettbewerb und den Fachthemen von LUMA, zum Nachlesen und Weitergeben." />
 
-      {/* Header */}
-      <div style={{ marginBottom: 40 }}>
-        <div style={{
-          display: 'inline-flex', alignItems: 'center', gap: 8,
-          background: A14, border: `1px solid ${A20}`,
-          borderRadius: 100, padding: '4px 14px', marginBottom: 14,
-        }}>
-          <BarChart2 size={12} color={A} />
-          <span style={{
-            fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A,
-            letterSpacing: '0.1em', textTransform: 'uppercase',
-          }}>Research Hub</span>
-        </div>
-        <h1 style={{ fontSize: 26, fontWeight: isLight ? 700 : 300, color: FG, letterSpacing: '-0.03em', marginBottom: 8 }}>
-          Analysen & Reports
-        </h1>
-        <p style={{ fontSize: 14, color: MUTED, maxWidth: 520, lineHeight: 1.65 }}>
-          Wissenschaftliche und ökonomische Studien zu Märkten, Wettbewerbern und strategischen Feldern von Luma.
-        </p>
-      </div>
-
-      {/* Divider */}
-      <div style={{ height: 1, background: BORDER, marginBottom: 28 }} />
-
-      {/* Published */}
-      <div style={{ marginBottom: 48 }}>
-        <SectionLabel label={`Veröffentlicht — ${ANALYSES.length} Report${ANALYSES.length !== 1 ? 's' : ''}`} isLight={isLight} />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 16 }}>
+      {ANALYSES.length === 0 ? (
+        <EmptyState icon={TrendingUp} title="Noch keine Analysen"
+          hint="Hier stehen fertige Studien mit ihren wichtigsten Zahlen. Eine neue erscheint, sobald sie veröffentlicht ist." />
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(320px, 1fr))', gap: SPACE[4], marginBottom: SPACE[7] }}>
           {ANALYSES.map(a => (
-            <AnalysisCard key={a.id} analysis={a} isLight={isLight} onClick={() => navigate(a.route || `/analyse/${a.id}`)} />
+            <AnalysisCard key={a.id} analysis={a} onClick={() => navigate(a.route || `/analyse/${a.id}`)} />
           ))}
         </div>
-      </div>
+      )}
 
-      {/* Coming soon */}
-      <div>
-        <SectionLabel label="In Vorbereitung" isLight={isLight} />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 12 }}>
-          {COMING_SOON.map((c, i) => (
-            <ComingSoonCard key={i} item={c} isLight={isLight} />
-          ))}
-        </div>
+      <SectionLabel style={{ marginBottom: SPACE[3] }}>In Vorbereitung</SectionLabel>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: SPACE[2] }}>
+        {COMING_SOON.map(c => {
+          const Icon = c.icon
+          return (
+            <div key={c.title} style={{ display: 'flex', alignItems: 'center', gap: SPACE[3], padding: `${SPACE[2]} ${SPACE[3]}`, color: MUTED, fontSize: TEXT.base }}>
+              <Icon size={15} style={{ flexShrink: 0 }} />
+              <span style={{ color: FG, fontWeight: 500 }}>{c.title}</span>
+              <span style={{ fontSize: TEXT.sm, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.desc}</span>
+            </div>
+          )
+        })}
       </div>
-    </div>
+    </Seite>
   )
 }
 
-function SectionLabel({ label, isLight }) {
-  return (
-    <div style={{
-      fontFamily: "'Geist Mono', monospace", fontSize: 10,
-      color: MUTED, letterSpacing: '0.14em', textTransform: 'uppercase',
-      marginBottom: 14, fontWeight: isLight ? 700 : 400,
-    }}>
-      {label}
-    </div>
-  )
-}
-
-function AnalysisCard({ analysis: a, isLight, onClick }) {
+function AnalysisCard({ analysis: a, onClick }) {
   const Icon = a.icon
-  const color = isLight ? a.colorLight : a.color
-  const colorBg = isLight ? a.colorBgLight : a.colorBgDark
-  const colorBorder = isLight ? a.colorBorderLight : a.colorBorderDark
-
   return (
-    <div
-      onClick={onClick}
-      style={{
-        background: SURFACE,
-        border: `1.5px solid ${BORDER}`,
-        borderRadius: 12,
-        padding: 24,
-        cursor: 'pointer',
-        transition: 'border-color 0.18s, box-shadow 0.18s, transform 0.15s',
-        position: 'relative',
-        overflow: 'hidden',
-        boxShadow: isLight ? '0 1px 4px rgba(0,0,0,0.06)' : 'none',
-      }}
-      onMouseEnter={e => {
-        e.currentTarget.style.borderColor = color
-        e.currentTarget.style.transform = 'translateY(-2px)'
-        e.currentTarget.style.boxShadow = isLight
-          ? `0 4px 18px rgba(0,0,0,0.1), 0 0 0 1px ${color}30`
-          : `0 0 0 1px ${color}40`
-      }}
-      onMouseLeave={e => {
-        e.currentTarget.style.borderColor = BORDER
-        e.currentTarget.style.transform = 'translateY(0)'
-        e.currentTarget.style.boxShadow = isLight ? '0 1px 4px rgba(0,0,0,0.06)' : 'none'
-      }}
-    >
-      {/* Top accent */}
-      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: color, borderRadius: '12px 12px 0 0' }} />
-
-      {/* Icon + Tags row */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 18, marginTop: 6 }}>
-        <div style={{
-          width: 46, height: 46,
-          background: colorBg,
-          border: `1.5px solid ${colorBorder}`,
-          borderRadius: 10,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-        }}>
-          <Icon size={21} color={color} />
-        </div>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-          {a.tags.slice(0, 2).map(t => (
-            <span key={t} style={{
-              fontSize: 10, fontWeight: 700,
-              background: isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.07)',
-              color: MUTED,
-              padding: '3px 9px', borderRadius: 100,
-              letterSpacing: '0.04em', textTransform: 'uppercase',
-            }}>{t}</span>
-          ))}
+    <div onClick={onClick} role="link" tabIndex={0}
+      onKeyDown={e => { if (e.key === 'Enter') onClick() }}
+      className="lu-card lu-clickable"
+      style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: RADIUS.lg, padding: SPACE[5], display: 'flex', flexDirection: 'column' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: SPACE[3], marginBottom: SPACE[3] }}>
+        <Icon size={18} color={A} style={{ flexShrink: 0 }} />
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: TEXT.lg, fontWeight: 600, color: FG, letterSpacing: '-0.01em' }}>{a.title}</div>
+          <div style={{ fontSize: TEXT.xs, color: MUTED, marginTop: 2 }}>{a.region} · {a.date}</div>
         </div>
       </div>
 
-      {/* Title */}
-      <div style={{ marginBottom: 8 }}>
-        <div style={{ fontSize: 17, fontWeight: 700, color: FG, letterSpacing: '-0.02em', marginBottom: 3 }}>{a.title}</div>
-        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.05em' }}>
-          {a.region} · {a.date}
-        </div>
-      </div>
+      <p style={{ fontSize: TEXT.base, color: MUTED, lineHeight: 1.6, margin: `0 0 ${SPACE[4]}` }}>{a.description}</p>
 
-      {/* Description */}
-      <p style={{ fontSize: 13, color: MUTED, lineHeight: 1.65, marginBottom: 20 }}>{a.description}</p>
-
-      {/* KPIs */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8, marginBottom: 20 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: SPACE[2], marginBottom: SPACE[4], marginTop: 'auto' }}>
         {a.kpis.map(k => (
-          <div key={k.label} style={{
-            background: isLight ? 'rgba(0,0,0,0.04)' : BG,
-            borderRadius: 8, padding: '10px 8px', textAlign: 'center',
-            border: isLight ? `1px solid rgba(0,0,0,0.08)` : 'none',
-          }}>
-            <div style={{ fontSize: 15, fontWeight: 800, color, letterSpacing: '-0.02em' }}>{k.value}</div>
-            <div style={{ fontSize: 10, color: MUTED, marginTop: 2, lineHeight: 1.3, fontWeight: isLight ? 500 : 400 }}>{k.label}</div>
+          <div key={k.label} style={{ background: SURFACE_2, borderRadius: RADIUS.md, padding: '10px 8px', textAlign: 'center' }}>
+            <div style={{ fontSize: TEXT.md, fontWeight: 600, color: FG, letterSpacing: '-0.01em' }}>{k.value}</div>
+            <div style={{ fontSize: TEXT['2xs'], color: MUTED, marginTop: 2, lineHeight: 1.3 }}>{k.label}</div>
           </div>
         ))}
       </div>
 
-      {/* CTA */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, color, fontSize: 13, fontWeight: 700 }}>
-        <ExternalLink size={13} />
-        <span>Report öffnen</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 2, color: A, fontSize: TEXT.base, fontWeight: 600 }}>
+        Lesen <ChevronRight size={14} />
       </div>
-    </div>
-  )
-}
-
-function ComingSoonCard({ item, isLight }) {
-  const Icon = item.icon
-  return (
-    <div style={{
-      background: SURFACE,
-      border: `1.5px solid ${BORDER}`,
-      borderRadius: 10,
-      padding: 20,
-      opacity: isLight ? 0.5 : 0.55,
-      boxShadow: isLight ? '0 1px 3px rgba(0,0,0,0.05)' : 'none',
-    }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-        <div style={{
-          width: 34, height: 34,
-          background: `${item.color}14`,
-          border: `1.5px solid ${item.color}35`,
-          borderRadius: 8,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-        }}>
-          <Icon size={16} color={item.color} />
-        </div>
-        <div>
-          <div style={{ fontSize: 13, fontWeight: 600, color: FG }}>{item.title}</div>
-          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.06em', textTransform: 'uppercase', marginTop: 1 }}>Demnächst</div>
-        </div>
-      </div>
-      <p style={{ fontSize: 12, color: MUTED, lineHeight: 1.5 }}>{item.desc}</p>
     </div>
   )
 }

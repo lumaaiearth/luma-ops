@@ -6,13 +6,13 @@ import { useParams, useNavigate } from 'react-router-dom'
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine,
 } from 'recharts'
-import { ArrowLeft, ChevronRight, AlertTriangle, CheckCircle2, TrendingUp, TrendingDown, Minus, Bell } from 'lucide-react'
+import { ArrowLeft, ChevronRight, AlertTriangle, CheckCircle2, TrendingUp, TrendingDown, Minus, Bell, Map as MapIcon } from 'lucide-react'
 import { useOps } from '../context/OpsContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { sb } from '../lib/supabase.js'
 import { A, A20, BG, SURFACE, BORDER, FG, MUTED, OK, WARN, DANGER } from '../lib/theme.js'
 import { PageHeader, Card, EmptyState, MONO, SANS } from '../components/ui.jsx'
-import { SENSOR_TYPE_LABELS, SENSOR_TYPE_ICONS } from '../data/sensorTypes.js'
+import { SENSOR_TYPE_LABELS } from '../data/sensorTypes.js'
 import { useIsMobile } from '../lib/useIsMobile.js'
 import { alarmRegel, regelHerkunft, STUFEN } from '../lib/sensorAlarm.js'
 import { AlarmFelder, SpeichernLeiste, regelFelder } from '../components/AlarmRegelForm.jsx'
@@ -110,7 +110,7 @@ export default function SensorPage() {
       </div>
 
       <PageHeader
-        eyebrow={`${SENSOR_TYPE_ICONS[sensor.type] || '📡'} ${SENSOR_TYPE_LABELS[sensor.type] || sensor.type}`}
+        eyebrow={SENSOR_TYPE_LABELS[sensor.type] || sensor.type}
         title={sensor.name}
         isMobile={isMobile}
         actions={
@@ -193,7 +193,7 @@ export default function SensorPage() {
       <Card padding={isMobile ? '16px 14px' : '18px 20px'}>
         <div style={{ fontFamily: MONO, fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>Kenndaten</div>
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(3, 1fr)', gap: 12 }}>
-          <Field label="Typ" value={`${SENSOR_TYPE_ICONS[sensor.type] || ''} ${SENSOR_TYPE_LABELS[sensor.type] || sensor.type}`} />
+          <Field label="Typ" value={SENSOR_TYPE_LABELS[sensor.type] || sensor.type} />
           <Field label="Einheit" value={sensor.unit} />
           <Field label="Aktueller Wert" value={`${sensor.value}${sensor.unit}`} color={sc} />
           <Field label="Schwelle min" value={sensor.threshold_low != null ? `${sensor.threshold_low}${sensor.unit}` : '—'} />
@@ -204,7 +204,7 @@ export default function SensorPage() {
         {sensor.lat && sensor.lng ? (
           <button onClick={() => navigate('/map', { state: { focusCoords: [sensor.lat, sensor.lng] } })}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 14, padding: '8px 14px', borderRadius: 8, border: `1px solid ${BORDER}`, background: 'transparent', color: A, cursor: 'pointer', fontSize: 12, fontFamily: SANS }}>
-            🗺️ Auf Karte zeigen (BIOME™)
+            <MapIcon size={13} /> Auf Karte zeigen (BIOME™)
           </button>
         ) : null}
         <div style={{ marginTop: 14, paddingTop: 12, borderTop: `1px solid ${BORDER}`, fontFamily: MONO, fontSize: 10, color: MUTED, lineHeight: 1.6 }}>

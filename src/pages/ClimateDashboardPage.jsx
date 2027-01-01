@@ -13,7 +13,7 @@ import { Layers, Thermometer, Droplets, CloudSun, CloudRain, Building2, Leaf, Ac
 import { useOps } from '../context/OpsContext.jsx'
 import { sb } from '../lib/supabase.js'
 import { A, BG, SURFACE, BORDER, FG, MUTED, CARD, OK, WARN, DANGER, A14, A20 } from '../lib/theme.js'
-import { SENSOR_TYPE_LABELS, SENSOR_TYPE_ICONS } from '../data/sensorTypes.js'
+import { SENSOR_TYPE_LABELS } from '../data/sensorTypes.js'
 import { useIsMobile } from '../lib/useIsMobile.js'
 import { geometryCentroid } from '../lib/geo.js'
 import { sampleScopePoints, fetchGebietsProfil, fetchSensorCluster, CLUSTER } from '../lib/klimaProfil.js'
