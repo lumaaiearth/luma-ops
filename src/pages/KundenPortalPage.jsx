@@ -3,6 +3,7 @@ import LumaLogo from '../components/LumaLogo.jsx'
 import SpeicherBild, { SpeicherLink } from '../components/SpeicherBild.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { sb } from '../lib/supabase.js'
+import { isNetworkError } from '../lib/outbox.js'
 import { A, BG, BORDER, FG, MUTED, SURFACE, CARD, OK, WARN, INFO } from '../lib/theme.js'
 import {
   buildLeistungsnachweis, planAmpel, formatStunden, formatDatum, formatProzent,
@@ -45,13 +46,16 @@ const GANG_STATUS = {
 }
 
 /** Select, das bei fehlender View/Tabelle nicht crasht, sondern leer zurückkommt. */
+// `netz` unterscheidet „keine Verbindung" von „Ansicht gibt es noch nicht":
+// sonst bekäme ein Kunde ohne Netz gesagt, sein Portal werde eingerichtet.
 async function safeRows(query) {
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false
   try {
     const { data, error } = await query
-    if (error) return { rows: [], fehlt: true }
-    return { rows: data || [], fehlt: false }
-  } catch {
-    return { rows: [], fehlt: true }
+    if (error) return { rows: [], fehlt: true, netz: offline || isNetworkError(error) }
+    return { rows: data || [], fehlt: false, netz: false }
+  } catch (e) {
+    return { rows: [], fehlt: true, netz: offline || isNetworkError(e) }
   }
 }
 
@@ -70,6 +74,8 @@ export default function KundenPortalPage() {
   const [plans, setPlans]           = useState([])       // Pflanzpläne (Florales)
   const [loading, setLoading]       = useState(true)
   const [portalFehlt, setPortalFehlt] = useState(false)  // Views noch nicht angelegt
+  const [netzFehler, setNetzFehler] = useState(false)    // Laden wegen fehlender Verbindung gescheitert
+  const [ladeVersuch, setLadeVersuch] = useState(0)
 
   const [tab, setTab]           = useState('leistungen')
   const [jahr, setJahr]         = useState(new Date().getFullYear())
@@ -95,6 +101,8 @@ export default function KundenPortalPage() {
           : Promise.resolve({ rows: [], fehlt: false }),
       ])
       if (abgebrochen) return
+      if ([k, pr, le].some(r => r.netz)) { setNetzFehler(true); setLoading(false); return }
+      setNetzFehler(false)
 
       // Die View liefert ausschließlich den eigenen Auftraggeber (oder nichts).
       setKunde(k.rows[0] || null)
@@ -114,7 +122,7 @@ export default function KundenPortalPage() {
     }
     load()
     return () => { abgebrochen = true }
-  }, [profile])
+  }, [profile, ladeVersuch])
 
   // Verfügbare Jahre aus den echten Daten ableiten
   const jahre = useMemo(() => {
@@ -144,8 +152,22 @@ export default function KundenPortalPage() {
   }
 
   if (loading) return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: BG, color: A, fontFamily: 'monospace' }}>
-      Laden...
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: BG, color: MUTED, fontFamily: "'Geist', sans-serif", fontSize: 14 }}>
+      Ihre Daten werden geladen …
+    </div>
+  )
+
+  if (netzFehler) return (
+    <div data-test="portal-netzfehler" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, padding: 24, textAlign: 'center', background: BG, fontFamily: "'Geist', sans-serif" }}>
+      <div style={{ fontSize: 18, fontWeight: 600, color: FG }}>Keine Verbindung</div>
+      <div style={{ fontSize: 14, color: MUTED, maxWidth: 380, lineHeight: 1.6 }}>
+        Ihre Daten konnten gerade nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal.
+      </div>
+      <button onClick={() => { setLoading(true); setLadeVersuch(n => n + 1) }}
+        className="lu-btn-primary lu-tap"
+        style={{ padding: '10px 20px', borderRadius: 8, border: 'none', background: A, color: 'var(--luma-on-a)', fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+        Erneut laden
+      </button>
     </div>
   )
 
