@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { speicherFehler } from '../lib/melden.js'
 import { useNavigate } from 'react-router-dom'
 import { useOps } from '../context/OpsContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -88,10 +89,17 @@ export default function TeamPage() {
   }, [])
 
   function saveAvailability(teamId, changes) {
+    const alt = availability[teamId]
     setAvailability(prev => ({ ...prev, [teamId]: { ...(prev[teamId] || { team_id: teamId }), ...changes } }))
     sb.from('user_availability')
       .upsert({ team_id: teamId, ...changes, updated_at: new Date().toISOString() }, { onConflict: 'team_id' })
-      .then(({ error }) => { if (error) console.error('[DB] user_availability', error.message) })
+      .then(({ error }) => {
+        if (error) speicherFehler(error, () => setAvailability(prev => {
+          const next = { ...prev }
+          if (alt) next[teamId] = alt; else delete next[teamId]
+          return next
+        }))
+      })
   }
 
   return (

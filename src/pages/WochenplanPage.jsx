@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { speicherFehler } from '../lib/melden.js'
 import { ChevronLeft, ChevronRight, CalendarRange, X } from 'lucide-react'
 import { useOps } from '../context/OpsContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -124,13 +125,18 @@ export default function WochenplanPage({ embedded = false }) {
   function addAbsence(teamId, form) {
     const row = { id: genId(), team_id: teamId, ...form, created_at: new Date().toISOString() }
     setAbsences(prev => [...prev, row])
-    sb.from('user_absences').insert(row).then(({ error }) => { if (error) console.error(error) })
+    sb.from('user_absences').insert(row).then(({ error }) => {
+      if (error) speicherFehler(error, () => setAbsences(prev => prev.filter(a => a.id !== row.id)))
+    })
     setAbsenceModal(null)
   }
 
   function removeAbsence(id) {
+    const alt = absences.find(a => a.id === id)
     setAbsences(prev => prev.filter(a => a.id !== id))
-    sb.from('user_absences').delete().eq('id', id).then(({ error }) => { if (error) console.error(error) })
+    sb.from('user_absences').delete().eq('id', id).then(({ error }) => {
+      if (error) speicherFehler(error, () => { if (alt) setAbsences(prev => [...prev, alt]) })
+    })
   }
 
   function handleSave(result) {
