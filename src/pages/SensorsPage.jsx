@@ -79,6 +79,7 @@ export default function SensorsPage() {
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
+          <button type="button" onClick={() => navigate('/klima')} style={{ minHeight: 36, padding: '0 14px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: FG, cursor: 'pointer', fontSize: 13 }}>Klima-Dashboard</button>
           <button
             onClick={() => { setSimWerte({}); setSimulating(s => !s) }}
             style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 6, border: `1px solid ${simulating ? `color-mix(in srgb, ${A} 38%, transparent)` : BORDER}`, background: simulating ? A14 : 'transparent', color: simulating ? A : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif" }}

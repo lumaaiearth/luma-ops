@@ -7,39 +7,43 @@ import { A, BG, SURFACE, BORDER, FG, MUTED, A14 } from '../lib/theme.js'
 import { Avatar, MONO, SANS } from './ui.jsx'
 import GlobalSearch from './GlobalSearch.jsx'
 
-// Navigation nach Arbeitskontext gruppiert — 13 flache Einträge sind schwer scannbar
+// Navigation: vier Gruppen, so wenige Einträge wie möglich (Vergleichsstudie 1.1.2027, Maßnahme 1).
+// Baumkataster liegt in BIOME™ (Umschalter Karte/Bestand), das Klima-Dashboard bei den Sensoren.
 const NAV_GROUPS = [
   {
-    label: 'Betrieb',
+    label: 'Heute',
     items: [
       { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
       // Offene Aufgaben bewusst ÜBER den Einsätzen (Wunsch Malte, 2026-07)
       { to: '/tasks',     icon: ListTodo,        label: 'Offene Aufgaben', short: 'Aufgaben' },
       // Einsätze-Hub bündelt Liste + Kalender + Wochenplan (Umschalter im Hub)
       { to: '/einsaetze', icon: CalendarDays,    label: 'Einsätze' },
-      // Pflegeplanung: Pläne, Kapazität, Plan/Ist, Angebote (docs/PFLEGEPLANUNG_KONZEPT.md)
-      { to: '/pflege',    icon: Sprout,          label: 'Pflege' },
-      { to: '/mana',      icon: Radar,           label: 'MANA™' },
+      { to: '/time',      icon: Clock,           label: 'Zeiten' },
     ],
   },
   {
-    label: 'Feld & Analyse',
+    label: 'Werkzeuge',
     items: [
-      { to: '/biome',    icon: Map,      label: 'BIOME™' },
-      { to: '/biome/baeume', icon: TreeDeciduous, label: 'Baumkataster' },
-      { to: '/analyse',  icon: BarChart2, label: 'Analysen' },
-      { to: '/planning', icon: Flower2,  label: 'Florales™' },
-      { to: '/sensors',  icon: Radio,    label: 'Sensoren' },
-      { to: '/klima',    icon: Thermometer, label: 'Klima-Dashboard' },
+      { to: '/biome',    icon: Map,     label: 'BIOME™' },
+      { to: '/planning', icon: Flower2, label: 'Florales™' },
+      { to: '/mana',     icon: Radar,   label: 'MANA™' },
+    ],
+  },
+  {
+    label: 'Standorte',
+    items: [
+      // Pflegeplanung: Pläne, Kapazität, Plan/Ist, Angebote (docs/PFLEGEPLANUNG_KONZEPT.md)
+      { to: '/pflege',  icon: Sprout,    label: 'Pflege' },
+      { to: '/sensors', icon: Radio,     label: 'Sensoren' },
+      { to: '/analyse', icon: BarChart2, label: 'Analysen' },
     ],
   },
   {
     label: 'Verwaltung',
     items: [
-      { to: '/time',  icon: Clock,      label: 'Zeiten' },
       { to: '/data',  icon: Database,   label: 'Stammdaten' },
-      { to: '/drive', icon: FolderOpen, label: 'Drive' },
       { to: '/team',  icon: Users,      label: 'Team' },
+      { to: '/drive', icon: FolderOpen, label: 'Drive' },
     ],
   },
 ]

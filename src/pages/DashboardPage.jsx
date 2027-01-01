@@ -291,32 +291,37 @@ export default function DashboardPage() {
 
       {view === 'auswertung' ? <DashboardAnalytics isMobile={isMobile} /> : (
       <>
-      {/* Kennzahlen — dichte Reihe, Farbe nur wenn sie etwas bedeutet */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: SPACE[3], marginBottom: SPACE[5] }}>
+      {/* Erst ein Satz zum Stand, dann nur die Kennzahlen, die etwas sagen (Vergleichsstudie, Maßnahme 6).
+          Sensoren, MANA™ und Pflege erscheinen als Kachel nur, wenn dort etwas ansteht. */}
+      <p data-test="stand-satz" style={{ margin: '18px 0 18px', fontSize: isMobile ? 17 : 20, lineHeight: 1.4, color: 'var(--luma-fg)', maxWidth: 760, letterSpacing: '-0.01em' }}>
+        Heute {todayJobs.length === 1 ? <><b>1</b> Einsatz</> : <><b>{todayJobs.length}</b> Einsätze</>}, morgen <b>{tomorrowJobs.length}</b>.{' '}
+        {myOpenTasks.length === 0 ? 'Für dich ist keine Aufgabe offen.' : <>Für dich {myOpenTasks.length === 1 ? 'ist' : 'sind'} <b>{myOpenTasks.length}</b> {myOpenTasks.length === 1 ? 'Aufgabe' : 'Aufgaben'} offen{overdueTasks.length > 0 ? <>, <b style={{ color: DANGER }}>{overdueTasks.length} überfällig</b></> : null}.</>}{' '}
+        {sensors.length > 0 && (criticalSensors.length + warningSensors.length === 0 ? 'Alle Sensoren sind im Rahmen.' : <><b style={{ color: criticalSensors.length ? DANGER : WARN }}>{criticalSensors.length + warningSensors.length}</b> {criticalSensors.length + warningSensors.length === 1 ? 'Sensor meldet' : 'Sensoren melden'} Auffälligkeiten.</>)}
+      </p>
+      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(auto-fit, minmax(170px, 240px))', gap: SPACE[3], marginBottom: SPACE[5] }}>
         <StatCard icon={CalendarDays} label="Heute" value={todayJobs.length}
           sub={`${todayJobs.filter(j => j.status === 'done').length} erledigt`}
           onClick={() => navigate(`/calendar?date=${today}`)} />
-        <StatCard icon={CalendarDays} label="Morgen" value={tomorrowJobs.length} sub="geplant"
-          onClick={() => navigate(`/calendar?date=${tomorrow}`)} />
-        <StatCard icon={Briefcase} label="Diese Woche" value={weekJobs.length} sub="vs. Vorwoche"
+        <StatCard icon={Briefcase} label="Nächste 7 Tage" value={weekJobs.length} sub={`${myJobs.length} für mich`}
           delta={{ value: Math.abs(weekTrend), dir: weekTrend > 0 ? 'up' : weekTrend < 0 ? 'down' : 'flat' }}
-          onClick={() => navigate('/jobs')} />
-        <StatCard icon={Users} label="Meine Einsätze" value={myJobs.length} sub="nächste 7 Tage"
           onClick={() => navigate('/jobs')} />
         <StatCard icon={ListTodo} label="Offene Aufgaben" value={openTasks.length}
           sub={overdueTasks.length > 0 ? `${overdueTasks.length} überfällig` : `${myOpenTasks.length} für mich`}
           color={overdueTasks.length > 0 ? DANGER : undefined}
           onClick={() => navigate('/tasks')} />
-        <StatCard icon={Radio} label="Sensoren" value={criticalSensors.length + warningSensors.length}
-          sub={criticalSensors.length > 0 ? `${criticalSensors.length} kritisch` : 'alles im Rahmen'}
-          color={criticalSensors.length > 0 ? DANGER : warningSensors.length > 0 ? WARN : undefined}
-          onClick={() => navigate('/sensors')} />
-        <StatCard icon={Radar} label="MANA™" value={manaCount ?? '–'} sub="relevante Ausschreibungen"
-          onClick={() => navigate('/mana')} />
-        <StatCard icon={Sprout} label="Pflegegänge" value={pflegeDue?.due ?? '–'}
-          sub={pflegeDue?.overdue > 0 ? `${pflegeDue.overdue} überfällig` : 'fällig (2 Wochen)'}
-          color={pflegeDue?.overdue > 0 ? DANGER : undefined}
-          onClick={() => navigate('/pflege')} />
+        {criticalSensors.length + warningSensors.length > 0 && (
+          <StatCard icon={Radio} label="Sensoren" value={criticalSensors.length + warningSensors.length}
+            sub={criticalSensors.length > 0 ? `${criticalSensors.length} kritisch` : 'Warnung'}
+            color={criticalSensors.length > 0 ? DANGER : WARN}
+            onClick={() => navigate('/sensors')} />)}
+        {manaCount > 0 && (
+          <StatCard icon={Radar} label="MANA™" value={manaCount} sub="relevante Ausschreibungen"
+            onClick={() => navigate('/mana')} />)}
+        {pflegeDue?.due > 0 && (
+          <StatCard icon={Sprout} label="Pflegegänge" value={pflegeDue.due}
+            sub={pflegeDue.overdue > 0 ? `${pflegeDue.overdue} überfällig` : 'fällig (2 Wochen)'}
+            color={pflegeDue.overdue > 0 ? DANGER : undefined}
+            onClick={() => navigate('/pflege')} />)}
       </div>
 
       {/* Alarme zuerst — was heute kaputt ist, gehört nach oben */}
