@@ -39,7 +39,7 @@ import { darfGeometrieAendern, FRIST_STUNDEN } from '../lib/geometrieRecht.js'
 import { SENSOR_TYPE_LABELS, SENSOR_TYPE_ICONS } from '../data/sensorTypes.js'
 import { useSensorSeries } from '../lib/sensorHistory.js'
 import SensorTile, { SensorSparkRow, sensorColor } from '../components/SensorTile.jsx'
-import { Layers, Satellite, Map as MapIcon, Pencil, Save, X, ExternalLink, ChevronRight, ChevronDown, FolderOpen, Folder, Eye, EyeOff, Search, MapPin, Plus, Trash2, Upload, Image, SlidersHorizontal, Ruler, Square, Move, LocateFixed, ArrowUpDown } from 'lucide-react'
+import { Layers, Satellite, Map as MapIcon, Pencil, Save, X, ExternalLink, ChevronRight, ChevronDown, FolderOpen, Folder, Eye, EyeOff, Search, MapPin, Plus, Trash2, Upload, Image, SlidersHorizontal, Ruler, Square, Move, LocateFixed, ArrowUpDown, TreeDeciduous, Sprout, Spline, Radio, Sun, MoreHorizontal } from 'lucide-react'
 
 /* ─── GEO HELPERS ───────────────────────────────────────────────────────── */
 function geodesicArea(latLngs) {
@@ -110,6 +110,14 @@ function nextTreeNumber(features, projectId) {
 const PROJECT_COLORS = [
   '#67A469', '#80B164', '#5EAAA6', '#EBA22C', '#9E6ED2', '#D16795', '#67A469', '#6D95D9',
 ]
+
+// Icons der Objektarten für Menüs und Leisten (statt Emojis)
+const MODE_ICONS = { tree: TreeDeciduous, area: Square, bed: Sprout, point: MapPin, line: Spline, sensor: Radio }
+
+function ModeIcon({ id, size = 12, color }) {
+  const Ic = MODE_ICONS[id]
+  return Ic ? <Ic size={size} color={color} style={{ verticalAlign: '-2px', flexShrink: 0 }} /> : <span>●</span>
+}
 
 const FEATURE_MODES = [
   { id: 'tree',  label: 'Baum',          icon: '🌳', color: '#80B164', desc: 'Einzelbaum mit Kataster- und Kontrolldaten' },
@@ -507,7 +515,7 @@ function FeatureForm({ mode, project, color, existingFeature, draft, onSave, onC
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
           <div style={{ width: 32, height: 32, borderRadius: 8, background: `color-mix(in srgb, ${modeInfo.color || A} 13%, transparent)`, border: `1px solid color-mix(in srgb, ${modeInfo.color || A} 25%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>
-            {modeInfo.icon}
+            <ModeIcon id={modeInfo.id} size={16} color={modeInfo.color} />
           </div>
           <div>
             <div style={{ fontSize: 14, fontWeight: 600, color: FG }}>{existingFeature ? 'Bearbeiten' : modeInfo.label + ' erfassen'}</div>
@@ -1218,7 +1226,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const kompakt = isMobile || kartenBreite < 860   // die Leiste bricht um, deshalb schon früh mit Beschriftung
+  const kompakt = isMobile || kartenBreite < 600   // die Leiste bricht um, deshalb schon früh mit Beschriftung
 
   const [activeProject, setActiveProject] = useState(null)
   const [showJobs, setShowJobs] = useState(true)
@@ -1355,7 +1363,18 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
   const [gpsOn, setGpsOn] = useState(false)
   const [userPos, setUserPos] = useState(null)               // { lat, lng, accuracy }
   const [measureResult, setMeasureResult] = useState(null)   // { length } | { area, perimeter }
-  const [measureMenu, setMeasureMenu] = useState(false)
+  const [erfassenMenu, setErfassenMenu] = useState(false)
+  const [mehrMenu, setMehrMenu] = useState(false)
+  // Menüs der Werkzeugleiste schließen bei Klick daneben oder Esc
+  useEffect(() => {
+    if (!erfassenMenu && !mehrMenu) return
+    const zu = () => { setErfassenMenu(false); setMehrMenu(false) }
+    const klick = e => { if (!e.target.closest?.('[data-leistenmenue]')) zu() }
+    const taste = e => { if (e.key === 'Escape') zu() }
+    document.addEventListener('pointerdown', klick)
+    document.addEventListener('keydown', taste)
+    return () => { document.removeEventListener('pointerdown', klick); document.removeEventListener('keydown', taste) }
+  }, [erfassenMenu, mehrMenu])
   const [liveMeasure, setLiveMeasure] = useState(null)       // { length, area } während des Zeichnens
   const featureLayers = useRef(new Map())                    // featureId -> Leaflet-Layer (für Edit-Modus)
   // Event-Handler der Leaflet-Layer leben länger als ein Render — sie lesen
@@ -2058,7 +2077,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
         {FEATURE_MODES.map(m => (
           <button key={m.id} onClick={() => setTypeFilter(typeFilter === m.id ? null : m.id)}
             style={{ padding: '3px 8px', borderRadius: 10, border: `1px solid ${typeFilter === m.id ? m.color+'60' : BORDER}`, background: typeFilter === m.id ? m.color+'15' : 'transparent', color: typeFilter === m.id ? m.color : MUTED, cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif" }}>
-            {m.icon} {m.label}
+            <ModeIcon id={m.id} size={11} /> {m.label}
           </button>
         ))}
       </div>
@@ -2137,7 +2156,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
                                     if (isMobile) setSidebarOpen(false)
                                   }}
                                   style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 5, padding: '7px 5px', borderRadius: 5, fontSize: 11, minWidth: 0, color: featHidden ? MUTED : FG, opacity: featHidden ? 0.45 : 1, cursor: 'pointer', background: isSelected ? `color-mix(in srgb, ${color} 16%, transparent)` : 'transparent', border: `1px solid ${isSelected ? `color-mix(in srgb, ${color} 45%, transparent)` : 'transparent'}` }}>
-                                  <span style={{ fontSize: 10, flexShrink: 0 }}>{isDrone ? '🚁' : isOrtho ? '🗺️' : (modeInfo.icon || '●')}</span>
+                                  <span style={{ fontSize: 10, flexShrink: 0 }}>{isDrone ? '🚁' : isOrtho ? '🗺️' : <ModeIcon id={modeInfo.id} size={11} color={modeInfo.color} />}</span>
                                   <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                     {feat.label || modeInfo.label || feat.feature_type}
                                     {feat.properties?.baumnummer ? <span style={{ color: MUTED, marginLeft: 4, fontFamily: "'Geist Mono', monospace", fontSize: 9 }}>#{feat.properties.baumnummer}</span> : null}
@@ -2193,7 +2212,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
                                   else navigate(`/sensors/${s.id}`)
                                 }}
                                 style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 5, padding: '7px 5px', borderRadius: 5, fontSize: 11, minWidth: 0, color: FG, cursor: 'pointer' }}>
-                                <span style={{ fontSize: 10, flexShrink: 0 }}>📡</span>
+                                <Radio size={11} style={{ flexShrink: 0 }} />
                                 <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.name}</span>
                                 <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: s.value == null ? MUTED : sColor, flexShrink: 0 }}>{s.value == null ? '—' : `${s.value}${s.unit}`}</span>
                               </div>
@@ -2213,12 +2232,12 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
                               {FEATURE_MODES.map(m => (
                                 <button key={m.id} onClick={() => startDraw(p, m.id)}
                                   style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: `1px solid ${m.color}40`, background: m.color+'12', color: m.color, cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
-                                  {m.icon} {m.label}
+                                  <ModeIcon id={m.id} size={11} /> {m.label}
                                 </button>
                               ))}
                               <button onClick={() => startDraw(p, 'sensor')}
                                 style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #7FB2F240', background: '#7FB2F212', color: '#7FB2F2', cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
-                                📡 Sensor
+                                <Radio size={11} style={{ verticalAlign: '-2px' }} /> Sensor
                               </button>
                               <button onClick={() => setDroneModal(p)}
                                 style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #865ECF40', background: '#865ECF12', color: '#865ECF', cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
@@ -2679,34 +2698,48 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
                 style={{ width: isMobile ? 150 : 240, padding: '6px 8px', borderRadius: 7, border: `1px solid ${BORDER}`, background: 'transparent', color: FG, fontSize: 12, fontFamily: "'Geist', sans-serif", outline: 'none', flexShrink: 0 }} />
             )}
             <div style={{ width: 1, alignSelf: 'stretch', background: BORDER, margin: '2px 2px', flexShrink: 0 }} />
+            {/* Erfassen: der eine Hauptknopf. Dahinter Projektwahl und alle
+                Objektarten — vorher standen sieben Knöpfe einzeln in der Leiste. */}
             {canCapture && (
-              <>
-                <select value={drawProjectId || ''} onChange={e => setDrawProjectId(e.target.value || null)}
-                  title="Projekt für neue Objekte"
-                  style={{ maxWidth: 130, padding: '5px 6px', borderRadius: 6, border: `1px solid ${projectHint ? 'var(--luma-danger)' : BORDER}`, background: 'transparent', color: drawProjectId ? FG : MUTED, fontSize: 11, fontFamily: "'Geist', sans-serif", outline: 'none', cursor: 'pointer', flexShrink: 0 }}>
-                  <option value="">Projekt wählen…</option>
-                  {[...projects].sort((a, b) => (a.name || '').localeCompare(b.name || '')).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                </select>
-                {FEATURE_MODES.map(m => (
-                  <button key={m.id} onClick={() => startDrawFromToolbar(m.id)} title={`${m.label} — ${m.desc}`} className="lu-chip"
-                    style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: '1px solid transparent', background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
-                    <span style={{ fontSize: 13 }}>{m.icon}</span>{!kompakt && m.label}
-                  </button>
-                ))}
-                <button onClick={() => startDrawFromToolbar('sensor')} title="Sensor — an GPS-Position anlegen, verknüpft mit Sensorseite" className="lu-chip"
-                  style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: '1px solid transparent', background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
-                  <span style={{ fontSize: 13 }}>📡</span>{!kompakt && 'Sensor'}
+              <div data-leistenmenue style={{ position: 'relative', flexShrink: 0 }}>
+                <button onClick={() => { setErfassenMenu(v => !v); setMehrMenu(false) }} data-test="erfassen-knopf"
+                  title="Erfassen: Baum, Fläche, Beet, Punkt, Linie oder Sensor anlegen" aria-expanded={erfassenMenu}
+                  style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 9px', borderRadius: 7, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0, border: `1px solid ${A}`, background: A, color: 'var(--luma-on-a)', fontWeight: 600 }}>
+                  <Plus size={13} />Erfassen
                 </button>
-                {/* Admin verschiebt alles; Mitarbeitende nur eigene Objekte der
-                    letzten 24 h (src/lib/geometrieRecht.js) — versehentliches
-                    Ziehen soll gewachsene Bestände nicht verfälschen */}
-                {canCapture && <button onClick={() => setEditMode(v => !v)} data-test="bearbeiten-knopf"
-                  title={isAdmin ? 'Bearbeiten: Punkte verschieben, Eckpunkte ziehen' : `Bearbeiten: eigene Objekte der letzten ${FRIST_STUNDEN} h verschieben`}
-                  style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${editMode ? `color-mix(in srgb, ${A} 44%, transparent)` : 'transparent'}`, background: editMode ? A14 : 'transparent', color: editMode ? A : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
-                  <Move size={13} />{!kompakt && 'Bearbeiten'}
-                </button>}
-                <div style={{ width: 1, alignSelf: 'stretch', background: BORDER, margin: '2px 2px', flexShrink: 0 }} />
-              </>
+                {erfassenMenu && (
+                  <div className="lu-fade-in" data-test="erfassen-menue" style={{ position: 'absolute', top: '100%', left: 0, marginTop: 6, zIndex: 1002, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: 6, boxShadow: '0 8px 26px rgba(0,0,0,0.45)', width: 250 }}>
+                    <label style={{ display: 'block', fontFamily: "'Geist Mono', monospace", fontSize: 8.5, letterSpacing: '.08em', textTransform: 'uppercase', color: MUTED, padding: '2px 4px 4px' }}>Projekt</label>
+                    <select value={drawProjectId || ''} onChange={e => setDrawProjectId(e.target.value || null)}
+                      title="Projekt für neue Objekte"
+                      style={{ width: '100%', padding: '6px 6px', borderRadius: 6, border: `1px solid ${projectHint ? 'var(--luma-danger)' : BORDER}`, background: 'transparent', color: drawProjectId ? FG : MUTED, fontSize: 12, fontFamily: "'Geist', sans-serif", outline: 'none', marginBottom: 6 }}>
+                      <option value="">Aus der Lage bestimmen</option>
+                      {[...projects].sort((a, b) => (a.name || '').localeCompare(b.name || '')).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    </select>
+                    {[...FEATURE_MODES, { id: 'sensor', label: 'Sensor', desc: 'An einer Position anlegen, mit der Sensorseite verknüpft' }].map(m => {
+                      const Ic = MODE_ICONS[m.id] || MapPin
+                      return (
+                        <button key={m.id} onClick={() => { setErfassenMenu(false); startDrawFromToolbar(m.id) }} title={`${m.label} — ${m.desc}`} className="lu-option"
+                          style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', textAlign: 'left', padding: '7px 8px', borderRadius: 7, border: 'none', background: 'transparent', cursor: 'pointer' }}>
+                          <Ic size={15} color={m.color || MUTED} style={{ flexShrink: 0 }} />
+                          <span style={{ flex: 1, minWidth: 0 }}>
+                            <span style={{ display: 'block', fontSize: 12.5, color: FG, fontFamily: "'Geist', sans-serif" }}>{m.label}</span>
+                            <span style={{ display: 'block', fontSize: 10.5, color: MUTED, fontFamily: "'Geist', sans-serif" }}>{m.desc}</span>
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+            {/* Bearbeiten läuft: sichtbar in der Leiste, damit man wieder herausfindet */}
+            {canCapture && editMode && (
+              <button onClick={() => setEditMode(false)} data-test="bearbeiten-beenden"
+                title="Bearbeiten beenden"
+                style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 9px', borderRadius: 7, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0, border: `1px solid color-mix(in srgb, ${A} 44%, transparent)`, background: A14, color: A }}>
+                <Move size={13} />Bearbeiten beenden
+              </button>
             )}
             {/* Objekte: Projektordner, Objektliste, Drohnenbild/Orthomosaik —
                 nur wo die Seitenleiste fehlt (BIOME-Schale am Desktop; am
@@ -2715,7 +2748,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
               <button onClick={() => setObjektePanel(v => !v)}
                 title="Objekte: Projekte, Flächen, Bäume, Luftbilder" className="lu-chip"
                 aria-pressed={objektePanel} data-test="objekte-knopf"
-                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${objektePanel ? `color-mix(in srgb, ${A} 44%, transparent)` : 'transparent'}`, background: objektePanel ? A14 : 'transparent', color: objektePanel ? A : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 9px', borderRadius: 7, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0, border: `1px solid ${objektePanel ? `color-mix(in srgb, ${A} 44%, transparent)` : 'transparent'}`, background: objektePanel ? A14 : 'transparent', color: objektePanel ? A : MUTED }}>
                 <FolderOpen size={13} />{!kompakt && 'Objekte'}
               </button>
             )}
@@ -2723,49 +2756,40 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
             <button onClick={() => { setEbenenPanel(v => !v); setSensorPanel(false) }}
               title="Ebenen: Grundkarte (Luftbild, OpenStreetMap …) und Overlays wählen" className="lu-chip"
               aria-pressed={ebenenPanel} data-test="ebenen-knopf"
-              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${ebenenPanel ? `color-mix(in srgb, ${A} 44%, transparent)` : 'transparent'}`, background: ebenenPanel ? A14 : 'transparent', color: ebenenPanel ? A : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 9px', borderRadius: 7, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0, border: `1px solid ${ebenenPanel ? `color-mix(in srgb, ${A} 44%, transparent)` : 'transparent'}`, background: ebenenPanel ? A14 : 'transparent', color: ebenenPanel ? A : MUTED }}>
               <Layers size={13} />{!kompakt && 'Ebenen'}
               {activeLayers.size > 0 && <Badge color={A}>{activeLayers.size}</Badge>}
             </button>
-            {/* Import/Export: GeoJSON, KML, CSV-Baumlisten */}
-            <button onClick={() => setAustausch(true)}
-              title="Import / Export: GeoJSON, KML, CSV-Baumliste" className="lu-chip" data-test="austausch-knopf"
-              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: '1px solid transparent', background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
-              <ArrowUpDown size={13} />{!kompakt && 'Austausch'}
-            </button>
-            {/* Messen: Strecke ODER Fläche (nichts davon wird gespeichert) */}
-            <div style={{ position: 'relative', flexShrink: 0 }}>
-              <button onClick={() => setMeasureMenu(v => !v)} title="Messen: Strecke oder Fläche" className="lu-chip"
-                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${measureMenu ? BORDER : 'transparent'}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
-                <Ruler size={13} />{!kompakt && 'Messen'}
+            {/* Mehr: alles, was man nicht jeden Tag braucht */}
+            <div data-leistenmenue style={{ position: 'relative', flexShrink: 0 }}>
+              <button onClick={() => { setMehrMenu(v => !v); setErfassenMenu(false) }} data-test="mehr-knopf"
+                title="Mehr: Bearbeiten, Messen, Import und Export, Sensoren, 3D-Schatten" className="lu-chip" aria-expanded={mehrMenu}
+                style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 9px', borderRadius: 7, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0, border: `1px solid ${mehrMenu || sensorPanel ? BORDER : 'transparent'}`, background: 'transparent', color: MUTED }}>
+                <MoreHorizontal size={13} />{!kompakt && 'Mehr'}
+                {sensorAlarmCount > 0 && <Badge color={DANGER}>{sensorAlarmCount}</Badge>}
               </button>
-              {measureMenu && (
-                <div className="lu-fade-in" style={{ position: 'absolute', top: '100%', left: 0, marginTop: 6, zIndex: 1002, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: 4, boxShadow: '0 8px 26px rgba(0,0,0,0.45)', minWidth: 168 }}>
-                  {[['measure', <Ruler size={14} key="s" />, 'Strecke', 'Punkte setzen, doppelt tippen'],
-                    ['measure_area', <Square size={14} key="f" />, 'Fläche', 'Eckpunkte setzen, Ring schließen']].map(([mode, icon, label, hint]) => (
-                    <button key={mode} onClick={() => { setMeasureMenu(false); startDrawFromToolbar(mode) }} className="lu-option"
-                      style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', padding: '7px 9px', borderRadius: 7, border: 'none', background: 'transparent', cursor: 'pointer' }}>
-                      <span style={{ fontSize: 14 }}>{icon}</span>
-                      <span style={{ flex: 1 }}>
-                        <span style={{ display: 'block', fontSize: 12, color: FG, fontFamily: "'Geist', sans-serif" }}>{label}</span>
-                        <span style={{ display: 'block', fontFamily: "'Geist Mono', monospace", fontSize: 8.5, color: MUTED }}>{hint}</span>
+              {mehrMenu && (
+                <div className="lu-fade-in" data-test="mehr-menue" style={{ position: 'absolute', top: '100%', right: 0, marginTop: 6, zIndex: 1002, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: 6, boxShadow: '0 8px 26px rgba(0,0,0,0.45)', width: 250 }}>
+                  {[
+                    canCapture && ['bearbeiten-knopf', <Move size={15} key="i" />, editMode ? 'Bearbeiten beenden' : 'Bearbeiten', isAdmin ? 'Punkte verschieben, Eckpunkte ziehen' : `Eigene Objekte der letzten ${FRIST_STUNDEN} h verschieben`, () => setEditMode(v => !v)],
+                    ['messen-strecke', <Ruler size={15} key="i" />, 'Strecke messen', 'Punkte setzen, doppelt tippen', () => startDrawFromToolbar('measure')],
+                    ['messen-flaeche', <Square size={15} key="i" />, 'Fläche messen', 'Eckpunkte setzen, Ring schließen', () => startDrawFromToolbar('measure_area')],
+                    ['austausch-knopf', <ArrowUpDown size={15} key="i" />, 'Import und Export', 'GeoJSON, KML, Baumliste als CSV', () => setAustausch(true)],
+                    ['sensoren-knopf', <Radio size={15} key="i" />, sensorAlarmCount > 0 ? `Sensoren (${sensorAlarmCount} auffällig)` : 'Sensoren', 'Aktueller Wert und Verlauf je Sensor', () => { setSensorPanel(v => !v); setSensorHistOn(true); setEbenenPanel(false) }],
+                    ['schatten-knopf', <Sun size={15} key="i" />, '3D-Schatten', 'Gebäude in 3D mit Sonnenstand', () => setShow3D(true)],
+                  ].filter(Boolean).map(([marke, icon, label, hint, tun]) => (
+                    <button key={marke} data-test={marke} onClick={() => { setMehrMenu(false); tun() }} className="lu-option"
+                      style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', textAlign: 'left', padding: '7px 8px', borderRadius: 7, border: 'none', background: 'transparent', cursor: 'pointer', color: MUTED }}>
+                      <span style={{ display: 'flex', flexShrink: 0 }}>{icon}</span>
+                      <span style={{ flex: 1, minWidth: 0 }}>
+                        <span style={{ display: 'block', fontSize: 12.5, color: FG, fontFamily: "'Geist', sans-serif" }}>{label}</span>
+                        <span style={{ display: 'block', fontSize: 10.5, color: MUTED, fontFamily: "'Geist', sans-serif" }}>{hint}</span>
                       </span>
                     </button>
                   ))}
                 </div>
               )}
             </div>
-            {/* Sensor-Kacheln: aktueller Wert + Messverlauf je Sensor */}
-            <button onClick={() => { setSensorPanel(v => !v); setSensorHistOn(true); setEbenenPanel(false) }}
-              title="Sensor-Kacheln: aktueller Wert und Messverlauf je Sensor" className="lu-chip"
-              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${sensorPanel ? 'rgba(56,189,248,0.5)' : 'transparent'}`, background: sensorPanel ? 'rgba(56,189,248,0.14)' : 'transparent', color: sensorPanel ? '#7FB2F2' : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
-              <span style={{ fontSize: 13 }}>📡</span>{!kompakt && 'Sensoren'}
-              {sensorAlarmCount > 0 && <Badge color={DANGER}>{sensorAlarmCount}</Badge>}
-            </button>
-            <button onClick={() => setShow3D(true)} title="3D-Schatten: Gebäude in 3D mit Sonnenstand-Simulation" className="lu-chip"
-              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: '1px solid transparent', background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
-              <span style={{ fontSize: 13 }}>☀️</span>{!kompakt && '3D-Schatten'}
-            </button>
             <button onClick={() => setGpsOn(v => !v)} title="Meinen Standort anzeigen (GPS)"
               style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${gpsOn ? 'rgba(59,130,246,0.5)' : 'transparent'}`, background: gpsOn ? 'rgba(59,130,246,0.14)' : 'transparent', color: gpsOn ? '#537FD2' : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
               <LocateFixed size={13} />{!kompakt && 'Standort'}
@@ -2773,7 +2797,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
             {canCapture && gpsOn && userPos && (
               <button onClick={captureTreeAtPosition} title="Baum an meiner aktuellen GPS-Position erfassen"
                 style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 10px', borderRadius: 7, border: '1px solid #80B16450', background: '#80B16418', color: '#80B164', cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0, fontWeight: 600 }}>
-                🌳 Baum hier
+                <TreeDeciduous size={13} />Baum hier
               </button>
             )}
           </div>
@@ -2921,7 +2945,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
           }}>
             <div className="lu-panel-head" style={{ flexShrink: 0 }}>
               <span className="lu-panel-title" style={{ display: 'flex', alignItems: 'center', gap: SPACE[2], flex: 1 }}>
-                <span style={{ fontSize: 13 }}>📡</span>
+                <Radio size={14} />
                 Sensoren
                 <span className="lu-num" style={{ fontSize: TEXT['2xs'], fontWeight: 400, color: MUTED }}>{visibleSensors.length}</span>
               </span>
@@ -2933,7 +2957,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
             <div style={{ overflowY: 'auto', padding: SPACE[2], display: 'flex', flexDirection: 'column', gap: SPACE[2] }}>
               {visibleSensors.length === 0 ? (
                 <EmptyState icon={Layers} title="Keine Sensoren sichtbar"
-                  hint={'Über „📡 Sensor“ in der Toolbar einen an einer GPS-Position anlegen. Ausgeblendete Projekte zählen hier nicht mit.'}
+                  hint={'Über „Erfassen“ und dann „Sensor“ einen an einer GPS-Position anlegen. Ausgeblendete Projekte zählen hier nicht mit.'}
                   style={{ padding: `${SPACE[5]} ${SPACE[3]}` }} />
               ) : visibleSensors.map(s => (
                 <SensorTile key={s.id} sensor={s}
@@ -2975,7 +2999,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
               return (
                 <button key={`f-${feat.id}`} onClick={() => pickSearchResult(r)} className="lu-option"
                   style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', textAlign: 'left', padding: '9px 12px', border: 'none', borderBottom: `1px solid ${BORDER}`, background: 'transparent', cursor: 'pointer' }}>
-                  <span style={{ fontSize: 13, flexShrink: 0 }}>{modeInfo.icon || '●'}</span>
+                  <span style={{ fontSize: 13, flexShrink: 0 }}><ModeIcon id={modeInfo.id} size={13} color={modeInfo.color} /></span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 12, fontWeight: 600, color: FG, fontFamily: "'Geist', sans-serif", overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {feat.label || modeInfo.label || feat.feature_type}
@@ -3119,7 +3143,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
         {drawMode && !pendingGeometry && (
           <div style={{ position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 1000, background: SURFACE, border: `1px solid color-mix(in srgb, ${drawMode === 'measure' || drawMode === 'measure_area' || drawMode === 'sensor' ? '#7FB2F2' : FEATURE_MODES.find(m => m.id === drawMode)?.color || A} 38%, transparent)`, borderRadius: 14, padding: '8px 16px', fontSize: 12, color: FG, fontFamily: "'Geist', sans-serif", boxShadow: '0 2px 12px rgba(0,0,0,0.5)', maxWidth: 'calc(100% - 24px)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span>{drawMode === 'measure' ? '📏' : drawMode === 'measure_area' ? '📐' : drawMode === 'sensor' ? '📡' : FEATURE_MODES.find(m => m.id === drawMode)?.icon}</span>
+              <span style={{ display: 'flex' }}>{drawMode === 'measure' ? <Ruler size={14} /> : drawMode === 'measure_area' ? <Square size={14} /> : <ModeIcon id={drawMode} size={14} />}</span>
               <span>
                 {drawMode === 'tree' || drawMode === 'point' || drawMode === 'sensor'
                   ? drawMode === 'sensor'

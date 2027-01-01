@@ -136,6 +136,7 @@ for (const route of ['/karte-vollbild', '/biome']) {
       expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe('hidden')
       // Zeichnen funktioniert im Vollbild (Klick landet auf der Karte, nicht versetzt)
       await zurTestflaeche(page)
+      await page.locator('[data-test=erfassen-knopf]').click()
       await page.locator('select[title="Projekt für neue Objekte"]').selectOption('test-nord')
       await page.locator('button[title^="Baum"]').first().click()
       await klickKarte(page, 60, 80)
@@ -170,6 +171,7 @@ for (const route of ['/karte-vollbild', '/biome']) {
     })
 
     test('Baumliste importieren und Objekte exportieren', async ({ page }) => {
+      await page.locator('[data-test=mehr-knopf]').click()
       await page.locator('[data-test=austausch-knopf]').click()
       const dialog = page.locator('[data-test=austausch-dialog]')
       await expect(dialog).toBeVisible()
@@ -194,6 +196,7 @@ for (const route of ['/karte-vollbild', '/biome']) {
     test('Projekt wird aus der Lage vorgeschlagen, sonst gefragt', async ({ page }) => {
       // Ohne Projektwahl in der Leiste: Baum mitten in die Testfläche setzen.
       await zurTestflaeche(page)
+      await page.locator('[data-test=erfassen-knopf]').click()
       await page.locator('button[title^="Baum"]').first().click()
       await klickKarte(page, 0, 0)
       await expect(page.getByText('Baum erfassen')).toBeVisible()
@@ -203,11 +206,12 @@ for (const route of ['/karte-vollbild', '/biome']) {
       await page.keyboard.press('Escape')
       // Weit weg (herausgezoomt, Rand der Karte): kein Projekt → Hinweis, kein Formular
       for (let i = 0; i < 4; i++) { await page.locator('.leaflet-control-zoom-out').click(); await page.waitForTimeout(250) }
+      await page.locator('[data-test=erfassen-knopf]').click()
       await page.locator('select[title="Projekt für neue Objekte"]').selectOption('')
       await page.locator('button[title^="Baum"]').first().click()
       const b = await karte(page).boundingBox()
       await page.mouse.click(b.x + 40, b.y + b.height - 60)
-      await expect(page.getByText('An dieser Stelle liegt kein Projekt')).toBeVisible()
+      await expect(page.getByText('An dieser Stelle liegt keine Projektfläche')).toBeVisible()
       await expect(page.getByText('Baum erfassen')).toHaveCount(0)
     })
 
@@ -361,6 +365,7 @@ for (const route of ['/karte-vollbild', '/biome']) {
       // verschluckte den Klick — ein Beet darin ließ sich nicht zeichnen.
       await zurTestflaeche(page)
       const vorher = await page.locator('.leaflet-interactive').count()
+      await page.locator('[data-test=erfassen-knopf]').click()
       await page.locator('select[title="Projekt für neue Objekte"]').selectOption('test-nord')
       await page.locator('button[title^="Beet / Fläche"]').first().click()
       await klickKarte(page, -40, -30); await klickKarte(page, 40, -30); await klickKarte(page, 40, 30); await klickKarte(page, -40, 30)
@@ -376,10 +381,11 @@ for (const route of ['/karte-vollbild', '/biome']) {
       await page.reload()
       await karte(page).waitFor()
       await zurTestflaeche(page)
-      await page.locator('select[title="Projekt für neue Objekte"]').selectOption('test-nord')
       const baeume = () => page.locator('.leaflet-marker-icon').count()
       const vorher = await baeume()
       // Baum setzen und speichern → Rückgängig entfernt ihn wieder
+      await page.locator('[data-test=erfassen-knopf]').click()
+      await page.locator('select[title="Projekt für neue Objekte"]').selectOption('test-nord')
       await page.locator('button[title^="Baum"]').first().click()
       await klickKarte(page, 90, 60)
       await page.getByRole('button', { name: /Speichern/ }).first().click()
@@ -390,10 +396,12 @@ for (const route of ['/karte-vollbild', '/biome']) {
       await hinweis.getByRole('button', { name: 'Rückgängig' }).click()
       await expect.poll(baeume).toBe(vorher)
       // Noch einmal setzen: im Bearbeiten-Modus ist nur der eigene, neue Baum verschiebbar
+      await page.locator('[data-test=erfassen-knopf]').click()
       await page.locator('button[title^="Baum"]').first().click()
       await klickKarte(page, 90, 60)
       await page.getByRole('button', { name: /Speichern/ }).first().click()
       await page.keyboard.press('Escape')
+      await page.locator('[data-test=mehr-knopf]').click()
       await page.locator('[data-test=bearbeiten-knopf]').click()
       await expect(page.locator('[data-test=bearbeiten-hinweis]')).toContainText('1 eigene Objekte')
       await expect(page.locator('.leaflet-marker-draggable')).toHaveCount(1)
@@ -402,6 +410,7 @@ for (const route of ['/karte-vollbild', '/biome']) {
 
     test('Baum-Serie schlägt die nächste freie Nummer vor', async ({ page }) => {
       await zurTestflaeche(page)
+      await page.locator('[data-test=erfassen-knopf]').click()
       await page.locator('select[title="Projekt für neue Objekte"]').selectOption('test-nord')
       await page.locator('button[title^="Baum"]').first().click()
       await klickKarte(page, 90, 60)

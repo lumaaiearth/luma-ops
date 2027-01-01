@@ -197,9 +197,8 @@ export default function Inspector({ auswahl, stichjahr, h, aufHerkunft, aufSchli
       {!auswahl ? (
         <div data-test="inspector-leer" style={{ padding: 14, color: MUTED, fontSize: 13, lineHeight: 1.5 }}>
           <div style={{ ...LABEL, marginBottom: 6 }}>Nichts ausgewählt</div>
-          Wählen Sie links eine Ebene, in der Liste einen Baum oder auf der
-          Karte ein Objekt. Was Sie auswählen, steht hier — mit Herkunft zu
-          jedem Wert.
+          Tippe auf der Karte einen Baum oder eine Fläche an. Hier stehen dann
+          die Werte dazu, jeweils mit Herkunft.
         </div>
       ) : auswahl.art === 'objekt' ? (
         // Kartenobjekt: das Detail rendert die Karte selbst hier hinein
