@@ -24,10 +24,10 @@ const DEFAULT_CHIPS = [
 const INPUT_STYLE = {
   background: SURFACE, border: `1px solid ${BORDER}`,
   borderRadius: 6, padding: '9px 12px', color: FG,
-  fontFamily: "'Space Grotesk', sans-serif", fontSize: 13, outline: 'none', width: '100%',
+  fontFamily: "'Geist', sans-serif", fontSize: 13, outline: 'none', width: '100%',
 }
 const LABEL = {
-  fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED,
+  fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED,
   letterSpacing: '0.12em', textTransform: 'uppercase', display: 'block', marginBottom: 5,
 }
 
@@ -44,11 +44,11 @@ function VehicleCard({ v, onDelete }) {
       <div style={{ flex: 1 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
           <span style={{ fontSize: 14, fontWeight: 500, color: FG }}>{v.name}</span>
-          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, padding: '2px 7px', borderRadius: 10, background: isOwned ? `${v.color}20` : A06, color: isOwned ? v.color : MUTED, border: `1px solid ${isOwned ? v.color + '40' : BORDER}` }}>
+          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, padding: '2px 7px', borderRadius: 10, background: isOwned ? `${v.color}20` : A06, color: isOwned ? v.color : MUTED, border: `1px solid ${isOwned ? v.color + '40' : BORDER}` }}>
             {isOwned ? 'EIGENTUM' : 'LEIHE'}
           </span>
         </div>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>
           {v.model} · {TYPE_LABELS[v.type] || v.type}
         </div>
       </div>
@@ -76,15 +76,15 @@ function TeamIcalRow({ member }) {
           <Avatar initials={member.initials} size={28} src={avatarFor(member.id)} style={{ border: `2px solid ${member.color}50` }} />
         ) : (
           <div style={{ width: 28, height: 28, borderRadius: '50%', background: `${member.color}22`, border: `2px solid ${member.color}50`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: member.color, fontWeight: 700 }}>{member.initials}</span>
+            <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: member.color, fontWeight: 700 }}>{member.initials}</span>
           </div>
         )}
         <span style={{ fontSize: 13, fontWeight: 500, color: FG }}>{member.name}</span>
-        {url && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: A, padding: '1px 6px', background: A06, borderRadius: 8 }}>aktiv</span>}
+        {url && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: A, padding: '1px 6px', background: A06, borderRadius: 8 }}>aktiv</span>}
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
         <input
-          style={{ ...INPUT_STYLE, flex: 1, fontSize: 11, fontFamily: "'Space Mono', monospace" }}
+          style={{ ...INPUT_STYLE, flex: 1, fontSize: 11, fontFamily: "'Geist Mono', monospace" }}
           value={url}
           onChange={e => setUrl(e.target.value)}
           placeholder="https://calendar.google.com/calendar/ical/.../.../basic.ics"
@@ -174,19 +174,19 @@ export default function SettingsPage() {
 
       {/* ── Nutzer & Zugriff ── */}
       <section style={{ marginBottom: 36 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14 }}>Nutzer &amp; Zugriff</div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14 }}>Nutzer &amp; Zugriff</div>
         <UserManagement />
       </section>
 
       {/* ── App aufs Handy ── */}
       <section style={{ marginBottom: 36 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14 }}>App aufs Handy</div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14 }}>App aufs Handy</div>
         <InstallSection />
       </section>
 
       {/* ── Design ── */}
       <section style={{ marginBottom: 36 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14 }}>Design</div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14 }}>Design</div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           {THEMES.map(t => {
             const active = themeId === t.id
@@ -211,7 +211,7 @@ export default function SettingsPage() {
                   <div style={{ width: 18, height: 18, borderRadius: 4, background: t.vars['--luma-a'] }} />
                 </div>
                 <span style={{ textAlign: 'left' }}>
-                  <span style={{ display: 'block', fontSize: 13, color: active ? A : FG, fontFamily: "'Space Grotesk', sans-serif", fontWeight: active ? 600 : 500 }}>
+                  <span style={{ display: 'block', fontSize: 13, color: active ? A : FG, fontFamily: "'Geist', sans-serif", fontWeight: active ? 600 : 500 }}>
                     {t.name}
                   </span>
                   {t.hint && <span style={{ display: 'block', fontSize: 11, color: MUTED }}>{t.hint}</span>}
@@ -226,7 +226,7 @@ export default function SettingsPage() {
       {/* ── Fuhrpark ── */}
       <section style={{ marginBottom: 36 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase' }}>Fuhrpark</div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase' }}>Fuhrpark</div>
           <button onClick={() => setShowAddVehicle(v => !v)}
             style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 6, background: showAddVehicle ? A18 : 'transparent', border: `1px solid ${showAddVehicle ? `color-mix(in srgb, ${A} 31%, transparent)` : BORDER}`, color: showAddVehicle ? A : MUTED, cursor: 'pointer', fontSize: 12 }}>
             <Plus size={12} /> Fahrzeug / Gerät
@@ -263,21 +263,21 @@ export default function SettingsPage() {
           </form>
         )}
 
-        <div style={{ marginBottom: 6, fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Eigene Fahrzeuge</div>
+        <div style={{ marginBottom: 6, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Eigene Fahrzeuge</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
           {owned.map(v => <VehicleCard key={v.id} v={v} onDelete={() => deleteVehicle(v.id)} />)}
         </div>
 
-        <div style={{ marginBottom: 6, fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Leihgeräte & externe Fahrzeuge</div>
+        <div style={{ marginBottom: 6, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Leihgeräte & externe Fahrzeuge</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {rental.map(v => <VehicleCard key={v.id} v={v} onDelete={() => deleteVehicle(v.id)} />)}
-          {rental.length === 0 && <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: MUTED, padding: '8px 0' }}>Keine Leihgeräte hinterlegt</div>}
+          {rental.length === 0 && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED, padding: '8px 0' }}>Keine Leihgeräte hinterlegt</div>}
         </div>
       </section>
 
       {/* ── Google Calendar OAuth Sync ── */}
       <section style={{ marginBottom: 36 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14 }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14 }}>
           Google Kalender Sync
         </div>
         <div style={{ padding: '16px 20px', background: SURFACE, border: `1px solid ${gcalConnected ? `color-mix(in srgb, ${A} 25%, transparent)` : BORDER}`, borderRadius: 14, marginBottom: 12 }}>
@@ -307,7 +307,7 @@ export default function SettingsPage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#22EAA7' }} />
                   <span style={{ fontSize: 13, color: FG }}>Verbunden</span>
-                  {gcalSyncing && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: A }}>sync…</span>}
+                  {gcalSyncing && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A }}>sync…</span>}
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button onClick={gcalReload} className="lu-btn-ghost" style={{ width: 30, height: 30, borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -343,7 +343,7 @@ export default function SettingsPage() {
 
       {/* ── Google-Kalender abonnieren: jetzt serverseitig in der Pflege ── */}
       <section style={{ marginBottom: 36 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14 }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14 }}>
           Google Kalender abonnieren (iCal)
         </div>
         <div style={{ padding: '16px 20px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, fontSize: 13, color: FG, lineHeight: 1.6 }}>
@@ -355,10 +355,10 @@ export default function SettingsPage() {
 
       {/* ── Team Kalender (iCal free/busy) ── */}
       <section style={{ marginBottom: 36 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 6 }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 6 }}>
           Team Kalender (Verfügbarkeit)
         </div>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, marginBottom: 14, lineHeight: 1.7 }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, marginBottom: 14, lineHeight: 1.7 }}>
           Privaten iCal-Link pro Teammitglied eintragen → Termine werden anonymisiert als "Belegt"-Block im Kalender angezeigt.
           <br />Google Calendar → Einstellungen → Kalender → "Privatadresse im iCal-Format" kopieren
         </div>
@@ -369,20 +369,20 @@ export default function SettingsPage() {
 
       {/* ── Telegram ── */}
       <section style={{ marginBottom: 36 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14 }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14 }}>
           Telegram Integration
         </div>
         <div style={{ padding: '16px 20px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, marginBottom: 12 }}>
           <div style={{ fontSize: 13, color: FG, marginBottom: 6, lineHeight: 1.6 }}>
-            Bot <code style={{ fontFamily: "'Space Mono', monospace", background: A06, padding: '1px 6px', borderRadius: 3 }}>@lumaaiearth_bot</code> zu den Gruppen hinzufügen, dann Chat-IDs unten eintragen.
+            Bot <code style={{ fontFamily: "'Geist Mono', monospace", background: A06, padding: '1px 6px', borderRadius: 3 }}>@lumaaiearth_bot</code> zu den Gruppen hinzufügen, dann Chat-IDs unten eintragen.
           </div>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, marginBottom: 14 }}>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, marginBottom: 14 }}>
             Chat-ID ermitteln: Bot in Gruppe schreiben → https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates → "chat":&#123;"id":...&#125;
           </div>
 
           <label style={LABEL}>Bot Token</label>
           <input
-            style={{ ...INPUT_STYLE, marginBottom: 16, fontFamily: "'Space Mono', monospace", fontSize: 12 }}
+            style={{ ...INPUT_STYLE, marginBottom: 16, fontFamily: "'Geist Mono', monospace", fontSize: 12 }}
             type="password"
             value={tgToken}
             onChange={e => setTgToken(e.target.value)}
@@ -398,7 +398,7 @@ export default function SettingsPage() {
               <label style={LABEL}>{label} <span style={{ color: MUTED, fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>— {members}</span></label>
               <div style={{ display: 'flex', gap: 8 }}>
                 <input
-                  style={{ ...INPUT_STYLE, fontFamily: "'Space Mono', monospace", fontSize: 12 }}
+                  style={{ ...INPUT_STYLE, fontFamily: "'Geist Mono', monospace", fontSize: 12 }}
                   value={state}
                   onChange={e => setState(e.target.value)}
                   placeholder="-100123456789"
@@ -431,7 +431,7 @@ export default function SettingsPage() {
         </div>
 
         <div style={{ padding: '10px 14px', background: A06, border: `1px solid ${A18}`, borderRadius: 6 }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: A, marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Wann wird benachrichtigt?</div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A, marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Wann wird benachrichtigt?</div>
           <ul style={{ margin: 0, padding: '0 0 0 16px', fontSize: 12, color: MUTED, lineHeight: 2 }}>
             <li>Neuer Einsatz mit Jona / Anselm → LUMA Pflege</li>
             <li>Einsatz abgesagt oder verschoben → betroffene Gruppe</li>
@@ -444,7 +444,7 @@ export default function SettingsPage() {
       {/* ── Projekte ── */}
       <section style={{ marginBottom: 36 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase' }}>Projekte</div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase' }}>Projekte</div>
           <button onClick={() => { setShowAddProject(v => !v); setNewP({ name: '', location: '', client: '' }) }}
             style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 6, background: showAddProject ? A18 : 'transparent', border: `1px solid ${showAddProject ? `color-mix(in srgb, ${A} 31%, transparent)` : BORDER}`, color: showAddProject ? A : MUTED, cursor: 'pointer', fontSize: 12 }}>
             <Plus size={13} /> Projekt hinzufügen
@@ -457,7 +457,7 @@ export default function SettingsPage() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 10 }}>
               <div>
                 <label style={LABEL}>Name *</label>
-                <input style={INPUT_STYLE} placeholder="z.B. MV Tiny Forest" value={newP.name} onChange={e => setNewP(p => ({ ...p, name: e.target.value }))} />
+                <input style={INPUT_STYLE} placeholder="z.B. MV Microforest" value={newP.name} onChange={e => setNewP(p => ({ ...p, name: e.target.value }))} />
               </div>
               <div>
                 <label style={LABEL}>Standort</label>
@@ -511,7 +511,7 @@ export default function SettingsPage() {
                   <FolderOpen size={14} color={A} style={{ flexShrink: 0 }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 13, fontWeight: 500, color: FG }}>{p.name}</div>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>
+                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>
                       {[p.location, p.client].filter(Boolean).join(' · ')}
                     </div>
                   </div>
@@ -530,14 +530,14 @@ export default function SettingsPage() {
             </div>
           ))}
           {projects.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '24px', color: MUTED, fontFamily: "'Space Mono', monospace", fontSize: 12 }}>Noch keine Projekte</div>
+            <div style={{ textAlign: 'center', padding: '24px', color: MUTED, fontFamily: "'Geist Mono', monospace", fontSize: 12 }}>Noch keine Projekte</div>
           )}
         </div>
       </section>
 
       {/* ── Tätigkeit-Chips ── */}
       <section style={{ marginBottom: 36 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14 }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14 }}>
           Tätigkeit Schnellauswahl
         </div>
         <div style={{ padding: '16px 20px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14 }}>
@@ -573,9 +573,9 @@ export default function SettingsPage() {
 
       {/* ── Passwords note ── */}
       <div style={{ padding: '14px 18px', background: A06, border: `1px solid ${A18}`, borderRadius: 8 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: A, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4 }}>Passwörter</div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4 }}>Passwörter</div>
         <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.6 }}>
-          Aktuell: alle Accounts mit <code style={{ fontFamily: "'Space Mono', monospace", background: A06, padding: '1px 5px', borderRadius: 3 }}>luma2026</code>. Für produktiven Einsatz → Supabase Auth einrichten, dann individuelle Passwörter per E-Mail-Einladung.
+          Aktuell: alle Accounts mit <code style={{ fontFamily: "'Geist Mono', monospace", background: A06, padding: '1px 5px', borderRadius: 3 }}>luma2026</code>. Für produktiven Einsatz → Supabase Auth einrichten, dann individuelle Passwörter per E-Mail-Einladung.
         </div>
       </div>
     </div>

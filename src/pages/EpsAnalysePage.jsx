@@ -137,7 +137,7 @@ export default function EpsAnalysePage() {
           borderRadius: 100, padding: '4px 14px', marginBottom: 16,
         }}>
           <Bug size={11} color={L ? '#b45309' : '#f59e0b'} />
-          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: L ? '#92400e' : '#fbbf24', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700 }}>
+          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: L ? '#92400e' : '#fbbf24', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700 }}>
             Marktanalyse · Juni 2025
           </span>
         </div>
@@ -344,7 +344,7 @@ export default function EpsAnalysePage() {
         </div>
       </div>
 
-      <div style={{ marginTop: 40, textAlign: 'center', color: MUTED, fontSize: 10, fontFamily: "'Space Mono', monospace", letterSpacing: '0.07em' }}>
+      <div style={{ marginTop: 40, textAlign: 'center', color: MUTED, fontSize: 10, fontFamily: "'Geist Mono', monospace", letterSpacing: '0.07em' }}>
         LUMA RESEARCH · BERLIN-BRANDENBURG · JUNI 2025 · GiordaniBruno AI
       </div>
     </div>
@@ -366,7 +366,7 @@ function Sect({ icon, title, subtitle, children, L }) {
         </div>
         <div>
           <div style={{ fontSize: 16, fontWeight: L ? 800 : 600, color: FG, letterSpacing: '-0.02em' }}>{title}</div>
-          <div style={{ fontSize: 11, color: MUTED, fontFamily: "'Space Mono', monospace", letterSpacing: '0.05em', fontWeight: L ? 600 : 400 }}>{subtitle}</div>
+          <div style={{ fontSize: 11, color: MUTED, fontFamily: "'Geist Mono', monospace", letterSpacing: '0.05em', fontWeight: L ? 600 : 400 }}>{subtitle}</div>
         </div>
       </div>
       {children}

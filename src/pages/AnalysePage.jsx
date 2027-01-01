@@ -160,7 +160,7 @@ export default function AnalysePage() {
         }}>
           <BarChart2 size={12} color={A} />
           <span style={{
-            fontFamily: "'Space Mono', monospace", fontSize: 10, color: A,
+            fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A,
             letterSpacing: '0.1em', textTransform: 'uppercase',
           }}>Research Hub</span>
         </div>
@@ -201,7 +201,7 @@ export default function AnalysePage() {
 function SectionLabel({ label, isLight }) {
   return (
     <div style={{
-      fontFamily: "'Space Mono', monospace", fontSize: 10,
+      fontFamily: "'Geist Mono', monospace", fontSize: 10,
       color: MUTED, letterSpacing: '0.14em', textTransform: 'uppercase',
       marginBottom: 14, fontWeight: isLight ? 700 : 400,
     }}>
@@ -273,7 +273,7 @@ function AnalysisCard({ analysis: a, isLight, onClick }) {
       {/* Title */}
       <div style={{ marginBottom: 8 }}>
         <div style={{ fontSize: 17, fontWeight: 700, color: FG, letterSpacing: '-0.02em', marginBottom: 3 }}>{a.title}</div>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.05em' }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.05em' }}>
           {a.region} · {a.date}
         </div>
       </div>
@@ -327,7 +327,7 @@ function ComingSoonCard({ item, isLight }) {
         </div>
         <div>
           <div style={{ fontSize: 13, fontWeight: 600, color: FG }}>{item.title}</div>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.06em', textTransform: 'uppercase', marginTop: 1 }}>Demnächst</div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.06em', textTransform: 'uppercase', marginTop: 1 }}>Demnächst</div>
         </div>
       </div>
       <p style={{ fontSize: 12, color: MUTED, lineHeight: 1.5 }}>{item.desc}</p>

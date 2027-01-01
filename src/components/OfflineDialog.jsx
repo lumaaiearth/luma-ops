@@ -68,7 +68,7 @@ export default function OfflineDialog({ project, features, aktuelleGrundkarte, o
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 3000, background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div onClick={e => e.stopPropagation()} data-test="offline-dialog" className="lu-fade-in"
-        style={{ width: '100%', maxWidth: 420, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 18, color: FG, fontFamily: "'Space Grotesk', sans-serif", display: 'grid', gap: 12 }}>
+        style={{ width: '100%', maxWidth: 420, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 18, color: FG, fontFamily: "'Geist', sans-serif", display: 'grid', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center' }}>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 15, fontWeight: 600 }}>Offline vorhalten</div>

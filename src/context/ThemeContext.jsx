@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 
 // ────────────────────────────────────────────────────────────────
-// Vier gepflegte Themes statt zehn halbgepflegter.
+// Zwei Themes der LUMA Corporate Identity (seit Januar 2027).
 // Jedes Theme definiert drei Flächenebenen, damit Inhalte eine
 // Tiefenordnung bekommen (vorher waren surface und card identisch —
 // Karten hoben sich nur durch eine 1px-Linie vom Hintergrund ab):
@@ -42,89 +42,66 @@ const ELEV_LIGHT = {
   '--lu-elev-3': '0 24px 60px rgba(16,24,40,0.18)',
 }
 
+// Semantik für die LUMA-Themes: Töne aus dem Farbsystem der CI (Tanne, Creme, Sand plus
+// die Akzentreihe), so abgedunkelt bzw. aufgehellt, dass Text darauf 4,5:1 erreicht.
+const SEMANTIC_LUMA_HELL = {
+  '--luma-ok':     '#3F6B3A',
+  '--luma-warn':   '#8A5A00',
+  '--luma-danger': '#B5402A',
+  '--luma-info':   '#2A7079',
+  '--luma-on-a':   '#F2EDE1',   // Creme auf Tanne
+}
+const SEMANTIC_LUMA_DUNKEL = {
+  '--luma-ok':     '#98BE60',
+  '--luma-warn':   '#F0B32D',
+  '--luma-danger': '#E8836B',
+  '--luma-info':   '#7FC3CB',
+  '--luma-on-a':   '#1F3D2E',   // Tanne auf Creme
+}
+
+// Seit Januar 2027 gibt es nur noch die zwei Themes der Corporate Identity.
+// Grundfarben: Tanne #1F3D2E, Creme #F2EDE1, Sand #D9CDB8, Schwarz #111111, Weiß.
 export const THEMES = [
   {
-    id: 'forest',
-    name: 'Waldgrün',
-    hint: 'Dunkel · Markenfarbe',
-    preview: ['#070d12', '#09BE60'],
-    scheme: 'dark',
-    vars: {
-      '--luma-a':             '#09BE60',
-      '--luma-bg':            '#070d12',
-      '--luma-surface':       '#0e1c26',
-      '--luma-surface-2':     '#162a37',
-      '--luma-card':          '#12222e',
-      '--luma-border':        'rgba(255,255,255,0.11)',
-      '--luma-border-strong': 'rgba(255,255,255,0.20)',
-      '--luma-fg':            '#f0f7fc',
-      '--luma-muted':         'rgba(240,247,252,0.60)',
-      '--luma-faint':         'rgba(240,247,252,0.38)',
-      ...SEMANTIC_DARK,
-      ...ELEV_DARK,
-    },
-  },
-  {
-    id: 'terminal',
-    name: 'Terminal',
-    hint: 'Dunkel · maximaler Kontrast',
-    preview: ['#000000', '#00FF88'],
-    scheme: 'dark',
-    vars: {
-      '--luma-a':             '#00FF88',
-      '--luma-bg':            '#000000',
-      '--luma-surface':       '#0c0c0c',
-      '--luma-surface-2':     '#171717',
-      '--luma-card':          '#111111',
-      '--luma-border':        'rgba(255,255,255,0.14)',
-      '--luma-border-strong': 'rgba(255,255,255,0.26)',
-      '--luma-fg':            '#ffffff',
-      '--luma-muted':         'rgba(255,255,255,0.62)',
-      '--luma-faint':         'rgba(255,255,255,0.40)',
-      ...SEMANTIC_DARK,
-      ...ELEV_DARK,
-    },
-  },
-  {
-    id: 'light',
-    name: 'Hell',
-    hint: 'Hell · Standard',
-    preview: ['#f4f5f6', '#047A3C'],
+    id: 'luma',
+    name: 'LUMA Hell',
+    hint: 'Creme und Tanne · Standard',
+    preview: ['#F2EDE1', '#1F3D2E'],
     scheme: 'light',
     vars: {
-      '--luma-a':             '#047A3C',
-      '--luma-bg':            '#f4f5f6',
-      '--luma-surface':       '#ffffff',
-      '--luma-surface-2':     '#f6f7f8',
-      '--luma-card':          '#ffffff',
-      '--luma-border':        'rgba(16,24,32,0.11)',
-      '--luma-border-strong': 'rgba(16,24,32,0.20)',
-      '--luma-fg':            '#15181b',
-      '--luma-muted':         'rgba(21,24,27,0.62)',  // 4,9:1 auf Weiß — 0.56 ergab nur 4,07:1
-      '--luma-faint':         'rgba(21,24,27,0.38)',
-      ...SEMANTIC_LIGHT,
+      '--luma-a':             '#1F3D2E',
+      '--luma-bg':            '#F2EDE1',
+      '--luma-surface':       '#FFFFFF',
+      '--luma-surface-2':     '#F7F3EA',
+      '--luma-card':          '#FFFFFF',
+      '--luma-border':        'rgba(31,61,46,0.16)',
+      '--luma-border-strong': 'rgba(31,61,46,0.32)',
+      '--luma-fg':            '#111111',
+      '--luma-muted':         'rgba(17,17,17,0.66)',
+      '--luma-faint':         'rgba(17,17,17,0.42)',
+      ...SEMANTIC_LUMA_HELL,
       ...ELEV_LIGHT,
     },
   },
   {
-    id: 'sand',
-    name: 'Sand',
-    hint: 'Hell · warm',
-    preview: ['#f8f5f0', '#B4531F'],
-    scheme: 'light',
+    id: 'luma-dunkel',
+    name: 'LUMA Dunkel',
+    hint: 'Tanne und Creme · für draußen bei wenig Licht',
+    preview: ['#14271E', '#F2EDE1'],
+    scheme: 'dark',
     vars: {
-      '--luma-a':             '#B4531F',
-      '--luma-bg':            '#f8f5f0',
-      '--luma-surface':       '#fffdfa',
-      '--luma-surface-2':     '#f5f0e8',
-      '--luma-card':          '#fffdfa',
-      '--luma-border':        'rgba(60,40,20,0.13)',
-      '--luma-border-strong': 'rgba(60,40,20,0.24)',
-      '--luma-fg':            '#241c14',
-      '--luma-muted':         'rgba(36,28,20,0.63)',  // dito für das warme helle Thema
-      '--luma-faint':         'rgba(36,28,20,0.38)',
-      ...SEMANTIC_LIGHT,
-      ...ELEV_LIGHT,
+      '--luma-a':             '#F2EDE1',
+      '--luma-bg':            '#14271E',
+      '--luma-surface':       '#1F3D2E',
+      '--luma-surface-2':     '#274A38',
+      '--luma-card':          '#234434',
+      '--luma-border':        'rgba(242,237,225,0.16)',
+      '--luma-border-strong': 'rgba(242,237,225,0.30)',
+      '--luma-fg':            '#F2EDE1',
+      '--luma-muted':         'rgba(242,237,225,0.70)',
+      '--luma-faint':         'rgba(242,237,225,0.45)',
+      ...SEMANTIC_LUMA_DUNKEL,
+      ...ELEV_DARK,
     },
   },
 ]
@@ -132,11 +109,11 @@ export const THEMES = [
 // Entfallene Themes auf das nächstliegende verbliebene abbilden —
 // sonst landen bestehende Nutzer stumm auf dem Standard.
 const RETIRED = {
-  navy: 'forest', ocean: 'forest', violet: 'forest',
-  graphite: 'forest', sunset: 'forest', sky: 'light',
+  navy: 'luma-dunkel', ocean: 'luma-dunkel', violet: 'luma-dunkel', graphite: 'luma-dunkel', sunset: 'luma-dunkel',
+  forest: 'luma-dunkel', terminal: 'luma-dunkel', sky: 'luma', light: 'luma', sand: 'luma',
 }
 
-const DEFAULT_THEME = 'light'
+const DEFAULT_THEME = 'luma'
 
 function readStoredTheme() {
   let stored = null

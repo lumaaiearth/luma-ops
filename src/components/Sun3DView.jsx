@@ -18,8 +18,8 @@ import { findLod2Patch, findLod2Entry } from '../lib/lod2.js'
 import { crownBase } from '../lib/solar.js'
 import { HELLE_KARTE_URL } from '../data/biomeLayers.js'
 
-const MONO = "'Space Mono', monospace"
-const SANS = "'Space Grotesk', sans-serif"
+const MONO = "'Geist Mono', monospace"
+const SANS = "'Geist', sans-serif"
 const HALF_M = 450 // halbe Kantenlänge des geladenen Ausschnitts (Meter)
 
 const DATE_PRESETS = [

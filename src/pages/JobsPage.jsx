@@ -144,10 +144,10 @@ export default function JobsPage() {
                       <Repeat size={13} color={type?.color || A} />
                       <span style={{ fontSize: 14, fontWeight: 600, color: FG }}>{r.title}</span>
                     </div>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: type?.color, marginBottom: 3 }}>
+                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: type?.color, marginBottom: 3 }}>
                       {project?.name} · alle {r.interval_days} Tage
                     </div>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: daysUntil < 0 ? DANGER : daysUntil === 0 ? A : MUTED }}>
+                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: daysUntil < 0 ? DANGER : daysUntil === 0 ? A : MUTED }}>
                       Nächster: {formatDate(r.next_date)}&nbsp;
                       {daysUntil < 0 ? `(${Math.abs(daysUntil)}d überfällig)` : daysUntil === 0 ? '(heute)' : `(in ${daysUntil}d)`}
                     </div>
@@ -254,12 +254,12 @@ function JobRow({ job, projects, gangId, today, isMobile, onToggleStatus, onEdit
         {/* Bottom meta row */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 12px 11px 42px', flexWrap: 'wrap' }}>
           {/* Date */}
-          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: isToday ? A : MUTED, fontWeight: isToday ? 700 : 400, flexShrink: 0 }}>
+          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: isToday ? A : MUTED, fontWeight: isToday ? 700 : 400, flexShrink: 0 }}>
             {isToday ? '● Heute' : formatDate(job.date)}
           </span>
 
           {project && (
-            <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: type?.color, flexShrink: 0 }}>
+            <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: type?.color, flexShrink: 0 }}>
               {project.name}
             </span>
           )}
@@ -297,13 +297,13 @@ function JobRow({ job, projects, gangId, today, isMobile, onToggleStatus, onEdit
       </button>
 
       {/* Date */}
-      <div style={{ minWidth: 72, fontFamily: "'Space Mono', monospace", fontSize: 11, color: isToday ? A : MUTED, fontWeight: isToday ? 700 : 400 }}>
+      <div style={{ minWidth: 72, fontFamily: "'Geist Mono', monospace", fontSize: 11, color: isToday ? A : MUTED, fontWeight: isToday ? 700 : 400 }}>
         {isToday ? 'Heute' : formatDate(job.date)}
       </div>
 
       {/* Time */}
       {job.start_time && (
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, minWidth: 80, flexShrink: 0 }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, minWidth: 80, flexShrink: 0 }}>
           {job.start_time}{job.end_time ? `–${job.end_time}` : ''}
         </div>
       )}
@@ -314,10 +314,10 @@ function JobRow({ job, projects, gangId, today, isMobile, onToggleStatus, onEdit
           {job.title}
         </div>
         <div style={{ display: 'flex', gap: 8, marginTop: 2, flexWrap: 'wrap', alignItems: 'center' }}>
-          {project && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: type?.color }}>{project.name}</span>}
-          {vehicle  && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>· {vehicle.name}</span>}
-          {job.duration && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>· {DURATION_LABEL[job.duration]}</span>}
-          {job.location && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>· 📍 {job.location.split(',')[0]}</span>}
+          {project && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: type?.color }}>{project.name}</span>}
+          {vehicle  && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>· {vehicle.name}</span>}
+          {job.duration && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>· {DURATION_LABEL[job.duration]}</span>}
+          {job.location && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>· 📍 {job.location.split(',')[0]}</span>}
         </div>
       </div>
 

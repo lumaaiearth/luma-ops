@@ -114,7 +114,7 @@ export default function InstallPrompt() {
         background: 'var(--luma-card)',
         border: '1px solid color-mix(in srgb, var(--luma-a) 30%, transparent)',
         boxShadow: '0 8px 30px rgba(0,0,0,0.35)',
-        fontFamily: "'Space Grotesk', sans-serif",
+        fontFamily: "'Geist', sans-serif",
       }}
     >
       <img

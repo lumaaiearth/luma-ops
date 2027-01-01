@@ -1,12 +1,13 @@
 import { useState } from 'react'
+import LumaLogo from '../components/LumaLogo.jsx'
 import { useNavigate } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { A, BG, SURFACE, BORDER, FG, MUTED, CARD, DANGER, OK, A06, A10, A14 } from '../lib/theme.js'
 import { useIsMobile } from '../lib/useIsMobile.js'
 
-const MONO = "'Space Mono', monospace"
-const SANS = "'Space Grotesk', sans-serif"
+const MONO = "'Geist Mono', monospace"
+const SANS = "'Geist', sans-serif"
 
 // Mehrfarbiges Google-„G" (offizielle Markenfarben) für den Social-Button
 function GoogleIcon({ size = 18 }) {
@@ -99,8 +100,7 @@ export default function LoginPage() {
       }}>
         {/* Wortmarke oben links */}
         <div style={{ position: 'absolute', top: 28, left: isNarrow ? 22 : 40, display: 'flex', alignItems: 'baseline', gap: 8 }}>
-          <span style={{ fontFamily: MONO, fontSize: 11, color: A, letterSpacing: '0.24em', textTransform: 'uppercase' }}>LUMA</span>
-          <span style={{ fontFamily: SANS, fontSize: 14, fontWeight: 400, color: MUTED, letterSpacing: '-0.01em' }}>Operations</span>
+          <LumaLogo size={26} zusatz="Ops" />
         </div>
 
         <div style={{ width: '100%', maxWidth: 380 }}>
@@ -204,7 +204,7 @@ export default function LoginPage() {
           {/* Footer */}
           <p style={{ textAlign: 'center', fontSize: 11.5, color: MUTED, fontFamily: SANS, marginTop: 26, lineHeight: 1.6, opacity: 0.85 }}>
             Mit der Anmeldung stimmst du den Nutzungsbedingungen und der
-            Datenschutzerklärung von LUMA Biome zu.
+            Datenschutzerklärung von LUMA zu.
           </p>
         </div>
       </div>
@@ -225,16 +225,15 @@ export default function LoginPage() {
           <div style={{ position: 'relative', maxWidth: 520 }}>
             <div style={{ fontFamily: MONO, fontSize: 64, lineHeight: 0.4, color: A, opacity: 0.5, marginBottom: 8 }}>&ldquo;</div>
             <blockquote style={{ fontFamily: SANS, fontSize: 30, fontWeight: 400, color: FG, letterSpacing: '-0.02em', lineHeight: 1.32, margin: 0 }}>
-              Wir machen Städte messbar grün — jeder Baum, jeder Sensor und jedes
-              Projekt an einem Ort, in Echtzeit.
+              Wir machen urbane Räume klimaresilient und lebendig.
             </blockquote>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 34 }}>
               <div style={{ width: 40, height: 40, borderRadius: '50%', background: A, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <span style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, color: 'var(--luma-on-a)' }}>L</span>
               </div>
               <div>
-                <div style={{ fontFamily: SANS, fontSize: 14, fontWeight: 600, color: FG }}>LUMA Biome</div>
-                <div style={{ fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.05em' }}>Operations-Plattform</div>
+                <div style={{ fontFamily: SANS, fontSize: 14, fontWeight: 600, color: FG }}>Lebendige Städte.</div>
+                <div style={{ fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.05em' }}>LUMA Ops · Plattform für den Betrieb</div>
               </div>
             </div>
           </div>

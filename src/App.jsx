@@ -53,7 +53,7 @@ function RedirectToHub({ view }) {
 
 function RequireAuth({ children, kundeOk = false, gastOk = false }) {
   const { user, loading, profile, isKunde, isGast } = useAuth()
-  if (loading) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#08AA56', fontFamily: 'monospace' }}>...</div>
+  if (loading) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1F3D2E', fontFamily: 'monospace' }}>...</div>
   if (!user) return <Navigate to="/login" replace />
   // Gäste sehen ausschließlich die öffentliche BIOME-Ansicht (/explore).
   if (isGast) return gastOk ? children : <Navigate to="/explore" replace />
@@ -69,7 +69,7 @@ function RequireAuth({ children, kundeOk = false, gastOk = false }) {
 // haben. Verhindert, dass neue Google-Nutzer in einer leeren App landen.
 function PendingActivation() {
   const { user, logout } = useAuth()
-  const SANS = "'Space Grotesk', sans-serif", MONO = "'Space Mono', monospace"
+  const SANS = "'Geist', sans-serif", MONO = "'Geist Mono', monospace"
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, background: 'var(--luma-bg)' }}>
       <div style={{ width: '100%', maxWidth: 420, textAlign: 'center' }}>
@@ -99,7 +99,7 @@ function PendingActivation() {
 
 function PageLoader() {
   return (
-    <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#08AA56', fontFamily: "'Space Mono', monospace", fontSize: 12, letterSpacing: '0.15em', textTransform: 'uppercase', opacity: 0.7 }}>
+    <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1F3D2E', fontFamily: "'Geist Mono', monospace", fontSize: 12, letterSpacing: '0.15em', textTransform: 'uppercase', opacity: 0.7 }}>
       lädt…
     </div>
   )
@@ -184,7 +184,7 @@ function DbToast() {
   return (
     <div style={{ position: 'fixed', bottom: 20, right: 20, zIndex: 9999, display: 'flex', flexDirection: 'column', gap: 8 }}>
       {toasts.map(t => (
-        <div key={t.id} className="lu-fade-in" style={{ background: 'color-mix(in srgb, var(--luma-danger) 18%, var(--luma-card))', border: '1px solid color-mix(in srgb, var(--luma-danger) 50%, transparent)', color: 'var(--luma-danger)', padding: '10px 16px', borderRadius: 8, fontSize: 13, fontFamily: "'Space Grotesk', sans-serif", boxShadow: '0 4px 20px rgba(0,0,0,0.35)', maxWidth: 380 }}>
+        <div key={t.id} className="lu-fade-in" style={{ background: 'color-mix(in srgb, var(--luma-danger) 18%, var(--luma-card))', border: '1px solid color-mix(in srgb, var(--luma-danger) 50%, transparent)', color: 'var(--luma-danger)', padding: '10px 16px', borderRadius: 8, fontSize: 13, fontFamily: "'Geist', sans-serif", boxShadow: '0 4px 20px rgba(0,0,0,0.35)', maxWidth: 380 }}>
           {t.msg}
         </div>
       ))}
@@ -213,7 +213,7 @@ function OfflineBadge() {
   if (online && pending === 0) return null
   const offline = !online
   return (
-    <div className="lu-fade-in" style={{ position: 'fixed', bottom: 20, left: 20, zIndex: 9998, display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', borderRadius: 20, background: `color-mix(in srgb, ${offline ? 'var(--luma-warn)' : 'var(--luma-info)'} 14%, var(--luma-card))`, border: `1px solid ${offline ? 'var(--luma-warn)' : 'var(--luma-info)'}`, color: offline ? 'var(--luma-warn)' : 'var(--luma-info)', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", boxShadow: '0 4px 20px rgba(0,0,0,0.35)' }}>
+    <div className="lu-fade-in" style={{ position: 'fixed', bottom: 20, left: 20, zIndex: 9998, display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', borderRadius: 20, background: `color-mix(in srgb, ${offline ? 'var(--luma-warn)' : 'var(--luma-info)'} 14%, var(--luma-card))`, border: `1px solid ${offline ? 'var(--luma-warn)' : 'var(--luma-info)'}`, color: offline ? 'var(--luma-warn)' : 'var(--luma-info)', fontSize: 12, fontFamily: "'Geist', sans-serif", boxShadow: '0 4px 20px rgba(0,0,0,0.35)' }}>
       <span style={{ width: 8, height: 8, borderRadius: '50%', background: offline ? 'var(--luma-warn)' : 'var(--luma-info)' }} />
       {offline ? 'Offline' : 'Synchronisiere…'}{pending > 0 ? ` · ${pending} ausstehend` : ''}
     </div>

@@ -164,7 +164,7 @@ function SchutzstatusHinweis({ stammumfangCm, mehrstaemmig, staerksterStammCm })
     <div style={{ ...box, color: FG }}>
       <div style={{ fontWeight: 600, marginBottom: 3 }}>
         Umfangsschwelle {erreicht ? 'erreicht' : 'nicht erreicht'}
-        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, marginLeft: 7, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+        <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, marginLeft: 7, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
           berechnet
         </span>
       </div>
@@ -422,8 +422,8 @@ function DrawControl({ mode, onFeatureDrawn, onCancel, onLiveMeasure }) {
   return (
     <div style={{ position: 'absolute', bottom: 24, left: '50%', transform: 'translateX(-50%)', zIndex: 1000 }}>
       <button onClick={onCancel}
-        style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 14, background: SURFACE, border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Space Grotesk', sans-serif", boxShadow: '0 2px 12px rgba(0,0,0,0.4)' }}>
-        <X size={14} /> Abbrechen <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, opacity: 0.6 }}>Esc</span>
+        style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 14, background: SURFACE, border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif", boxShadow: '0 2px 12px rgba(0,0,0,0.4)' }}>
+        <X size={14} /> Abbrechen <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, opacity: 0.6 }}>Esc</span>
       </button>
     </div>
   )
@@ -474,9 +474,9 @@ function FeatureForm({ mode, project, color, existingFeature, draft, onSave, onC
   const inputStyle = {
     width: '100%', padding: '6px 10px', borderRadius: 6, border: `1px solid ${BORDER}`,
     background: 'rgba(255,255,255,0.04)', color: FG, fontSize: 12,
-    fontFamily: "'Space Grotesk', sans-serif", outline: 'none', boxSizing: 'border-box',
+    fontFamily: "'Geist', sans-serif", outline: 'none', boxSizing: 'border-box',
   }
-  const labelStyle = { fontSize: 10, color: MUTED, fontFamily: "'Space Mono', monospace", textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 3, display: 'block' }
+  const labelStyle = { fontSize: 10, color: MUTED, fontFamily: "'Geist Mono', monospace", textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 3, display: 'block' }
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.65)' }}
@@ -655,17 +655,17 @@ function FeatureForm({ mode, project, color, existingFeature, draft, onSave, onC
 
         <div style={{ display: 'flex', gap: 8, marginTop: 18 }}>
           <button onClick={handleSave}
-            className="lu-btn-primary" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px 18px', borderRadius: 8, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: "'Space Grotesk', sans-serif" }}>
+            className="lu-btn-primary" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px 18px', borderRadius: 8, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: "'Geist', sans-serif" }}>
             <Save size={13} /> Speichern
           </button>
           {(mode === 'bed' || mode === 'area') && areaM2 > 0 && (
             <button onClick={() => { onSave({ label: label || modeInfo.label, properties: form }, true) }}
-              style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '9px 12px', borderRadius: 8, background: '#22c55e20', border: '1px solid #22c55e40', color: '#22c55e', cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", whiteSpace: 'nowrap' }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '9px 12px', borderRadius: 8, background: '#22c55e20', border: '1px solid #22c55e40', color: '#22c55e', cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
               🌿 Florales™ →
             </button>
           )}
           <button onClick={onCancel}
-            style={{ padding: '9px 14px', borderRadius: 8, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Space Grotesk', sans-serif" }}>
+            style={{ padding: '9px 14px', borderRadius: 8, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>
             Abbrechen
           </button>
           {existingFeature && onDelete && (
@@ -809,8 +809,8 @@ function DroneImageModal({ project, color, onSave, onCancel, versteckt = false, 
     }
   }
 
-  const inputStyle = { width: '100%', padding: '6px 10px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'rgba(255,255,255,0.04)', color: FG, fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", outline: 'none', boxSizing: 'border-box' }
-  const labelStyle = { fontSize: 10, color: MUTED, fontFamily: "'Space Mono', monospace", textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 3, display: 'block' }
+  const inputStyle = { width: '100%', padding: '6px 10px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'rgba(255,255,255,0.04)', color: FG, fontSize: 12, fontFamily: "'Geist', sans-serif", outline: 'none', boxSizing: 'border-box' }
+  const labelStyle = { fontSize: 10, color: MUTED, fontFamily: "'Geist Mono', monospace", textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 3, display: 'block' }
 
   return (
     // Während der Rahmen aufgezogen wird, bleibt der Dialog geladen (Datei,
@@ -857,21 +857,21 @@ function DroneImageModal({ project, color, onSave, onCancel, versteckt = false, 
         <div style={{ marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
             <label style={{ ...labelStyle, marginBottom: 0 }}>Bounding Box (WGS84)</label>
-            {autoDetected && <span style={{ fontSize: 9, background: '#22c55e20', color: '#22c55e', border: '1px solid #22c55e40', borderRadius: 4, padding: '1px 6px', fontFamily: "'Space Mono', monospace" }}>AUTO</span>}
-            {rahmenGesetzt && !autoDetected && <span style={{ fontSize: 9, background: '#8b5cf620', color: '#8b5cf6', border: '1px solid #8b5cf640', borderRadius: 4, padding: '1px 6px', fontFamily: "'Space Mono', monospace" }}>AUF KARTE GESETZT</span>}
+            {autoDetected && <span style={{ fontSize: 9, background: '#22c55e20', color: '#22c55e', border: '1px solid #22c55e40', borderRadius: 4, padding: '1px 6px', fontFamily: "'Geist Mono', monospace" }}>AUTO</span>}
+            {rahmenGesetzt && !autoDetected && <span style={{ fontSize: 9, background: '#8b5cf620', color: '#8b5cf6', border: '1px solid #8b5cf640', borderRadius: 4, padding: '1px 6px', fontFamily: "'Geist Mono', monospace" }}>AUF KARTE GESETZT</span>}
           </div>
           {/* Ohne Georeferenz (JPG/PNG): Rahmen auf der Karte aufziehen statt
               vier Koordinaten abzutippen. */}
           {onRahmenAufziehen && (
             <button type="button" onClick={onRahmenAufziehen} data-test="rahmen-aufziehen"
-              style={{ width: '100%', marginBottom: 8, padding: '8px 10px', borderRadius: 7, border: '1px solid #8b5cf650', background: '#8b5cf612', color: '#8b5cf6', cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif" }}>
+              style={{ width: '100%', marginBottom: 8, padding: '8px 10px', borderRadius: 7, border: '1px solid #8b5cf650', background: '#8b5cf612', color: '#8b5cf6', cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif" }}>
               ▭ Rahmen auf der Karte aufziehen
             </button>
           )}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
             {[['north','Nord (max lat)'],['south','Süd (min lat)'],['west','West (min lng)'],['east','Ost (max lng)']].map(([k, ph]) => (
               <div key={k}>
-                <div style={{ fontSize: 9, color: MUTED, fontFamily: "'Space Mono', monospace", marginBottom: 2 }}>{k.toUpperCase()}</div>
+                <div style={{ fontSize: 9, color: MUTED, fontFamily: "'Geist Mono', monospace", marginBottom: 2 }}>{k.toUpperCase()}</div>
                 <input style={inputStyle} type="number" step="0.0000001" value={bounds[k]} onChange={e => { setEcken(null); setBounds(prev => ({ ...prev, [k]: e.target.value })) }} placeholder={ph} />
               </div>
             ))}
@@ -892,11 +892,11 @@ function DroneImageModal({ project, color, onSave, onCancel, versteckt = false, 
 
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={handleSave} disabled={uploading}
-            style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px 18px', borderRadius: 8, background: uploading ? BORDER : '#8b5cf6', border: 'none', color: '#fff', cursor: uploading ? 'default' : 'pointer', fontSize: 13, fontWeight: 600, fontFamily: "'Space Grotesk', sans-serif" }}>
+            style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px 18px', borderRadius: 8, background: uploading ? BORDER : '#8b5cf6', border: 'none', color: '#fff', cursor: uploading ? 'default' : 'pointer', fontSize: 13, fontWeight: 600, fontFamily: "'Geist', sans-serif" }}>
             {uploading ? '⏳ Wird hochgeladen...' : <><Upload size={13} /> Hochladen & speichern</>}
           </button>
           <button onClick={onCancel}
-            style={{ padding: '9px 14px', borderRadius: 8, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Space Grotesk', sans-serif" }}>
+            style={{ padding: '9px 14px', borderRadius: 8, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>
             Abbrechen
           </button>
         </div>
@@ -957,8 +957,8 @@ function OrthoTilesModal({ project, onSave, onCancel }) {
     })
   }
 
-  const inputStyle = { width: '100%', padding: '6px 10px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'rgba(255,255,255,0.04)', color: FG, fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", outline: 'none', boxSizing: 'border-box' }
-  const labelStyle = { fontSize: 10, color: MUTED, fontFamily: "'Space Mono', monospace", textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 3, display: 'block' }
+  const inputStyle = { width: '100%', padding: '6px 10px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'rgba(255,255,255,0.04)', color: FG, fontSize: 12, fontFamily: "'Geist', sans-serif", outline: 'none', boxSizing: 'border-box' }
+  const labelStyle = { fontSize: 10, color: MUTED, fontFamily: "'Geist Mono', monospace", textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 3, display: 'block' }
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.65)' }}
@@ -995,7 +995,7 @@ function OrthoTilesModal({ project, onSave, onCancel }) {
         <div style={{ marginBottom: 10 }}>
           <label style={labelStyle}>Kürzel / Ordner</label>
           <input style={inputStyle} value={slug} onChange={e => setSlug(e.target.value)} placeholder={slugify(label) || 'nordflaeche-2026-07'} />
-          <div style={{ fontSize: 10, color: MUTED, marginTop: 4, fontFamily: "'Space Mono', monospace", wordBreak: 'break-all' }}>Upload-Pfad: {uploadPath}</div>
+          <div style={{ fontSize: 10, color: MUTED, marginTop: 4, fontFamily: "'Geist Mono', monospace", wordBreak: 'break-all' }}>Upload-Pfad: {uploadPath}</div>
         </div>
 
         {/* Bounds mit optionalem GeoTIFF-Assist */}
@@ -1039,11 +1039,11 @@ function OrthoTilesModal({ project, onSave, onCancel }) {
 
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={handleSave}
-            style={{ flex: 1, padding: '9px 14px', borderRadius: 8, background: '#0ea5e9', border: 'none', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: "'Space Grotesk', sans-serif" }}>
+            style={{ flex: 1, padding: '9px 14px', borderRadius: 8, background: '#0ea5e9', border: 'none', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: "'Geist', sans-serif" }}>
             Kachel-Ebene speichern
           </button>
           <button onClick={onCancel}
-            style={{ padding: '9px 14px', borderRadius: 8, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Space Grotesk', sans-serif" }}>
+            style={{ padding: '9px 14px', borderRadius: 8, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>
             Abbrechen
           </button>
         </div>
@@ -1090,8 +1090,8 @@ function SensorFormModal({ project, position, onSave, onCancel }) {
     })
   }
 
-  const inputStyle = { width: '100%', padding: '6px 10px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'rgba(255,255,255,0.04)', color: FG, fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", outline: 'none', boxSizing: 'border-box' }
-  const labelStyle = { fontSize: 10, color: MUTED, fontFamily: "'Space Mono', monospace", textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 3, display: 'block' }
+  const inputStyle = { width: '100%', padding: '6px 10px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'rgba(255,255,255,0.04)', color: FG, fontSize: 12, fontFamily: "'Geist', sans-serif", outline: 'none', boxSizing: 'border-box' }
+  const labelStyle = { fontSize: 10, color: MUTED, fontFamily: "'Geist Mono', monospace", textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 3, display: 'block' }
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.65)' }}
@@ -1116,7 +1116,7 @@ function SensorFormModal({ project, position, onSave, onCancel }) {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 5 }}>
             {Object.entries(SENSOR_TYPE_LABELS).map(([t, label]) => (
               <button key={t} onClick={() => pickType(t)}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 9px', borderRadius: 7, border: `1px solid ${type === t ? '#38bdf860' : BORDER}`, background: type === t ? '#38bdf815' : 'transparent', color: type === t ? '#38bdf8' : MUTED, cursor: 'pointer', fontSize: 11, fontFamily: "'Space Grotesk', sans-serif", textAlign: 'left' }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 9px', borderRadius: 7, border: `1px solid ${type === t ? '#38bdf860' : BORDER}`, background: type === t ? '#38bdf815' : 'transparent', color: type === t ? '#38bdf8' : MUTED, cursor: 'pointer', fontSize: 11, fontFamily: "'Geist', sans-serif", textAlign: 'left' }}>
                 {SENSOR_TYPE_ICONS[t]} {label}
               </button>
             ))}
@@ -1138,7 +1138,7 @@ function SensorFormModal({ project, position, onSave, onCancel }) {
           </div>
         </div>
 
-        <div style={{ marginBottom: 14, fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>
+        <div style={{ marginBottom: 14, fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>
           GPS: {position.lat.toFixed(6)}, {position.lng.toFixed(6)}
         </div>
 
@@ -1146,11 +1146,11 @@ function SensorFormModal({ project, position, onSave, onCancel }) {
 
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={handleSave} className="lu-btn-primary"
-            style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px 18px', borderRadius: 8, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: "'Space Grotesk', sans-serif" }}>
+            style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px 18px', borderRadius: 8, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: "'Geist', sans-serif" }}>
             <Save size={13} /> Sensor speichern
           </button>
           <button onClick={onCancel}
-            style={{ padding: '9px 14px', borderRadius: 8, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Space Grotesk', sans-serif" }}>
+            style={{ padding: '9px 14px', borderRadius: 8, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>
             Abbrechen
           </button>
         </div>
@@ -1920,14 +1920,14 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
     <div>
       {GRUNDKARTEN_GRUPPEN.map(gr => (
         <div key={gr.id} style={{ marginBottom: 6 }}>
-          <div style={{ fontSize: 9.5, color: MUTED, margin: '2px 2px 4px', fontFamily: "'Space Grotesk', sans-serif" }}>{gr.label}</div>
+          <div style={{ fontSize: 9.5, color: MUTED, margin: '2px 2px 4px', fontFamily: "'Geist', sans-serif" }}>{gr.label}</div>
           <div role="radiogroup" aria-label={`Grundkarte: ${gr.label}`} style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 3 }}>
             {GRUNDKARTEN.filter(g => g.gruppe === gr.id).map(g => {
               const an = tileLayer === g.id
               return (
                 <button key={g.id} role="radio" aria-checked={an} onClick={() => { setTileLayer(g.id); if (ueberblend === g.id) setUeberblend(null) }} title={g.hinweis}
                   data-test={`grundkarte-${g.id}`}
-                  style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 7px', borderRadius: 6, border: `1px solid ${an ? `color-mix(in srgb, ${A} 38%, transparent)` : BORDER}`, background: an ? A14 : 'transparent', color: an ? A : MUTED, cursor: 'pointer', fontSize: 10.5, fontFamily: "'Space Grotesk', sans-serif", minWidth: 0, textAlign: 'left' }}>
+                  style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 7px', borderRadius: 6, border: `1px solid ${an ? `color-mix(in srgb, ${A} 38%, transparent)` : BORDER}`, background: an ? A14 : 'transparent', color: an ? A : MUTED, cursor: 'pointer', fontSize: 10.5, fontFamily: "'Geist', sans-serif", minWidth: 0, textAlign: 'left' }}>
                   {gr.id === 'luftbild' ? <Satellite size={12} style={{ flexShrink: 0 }} /> : <MapIcon size={12} style={{ flexShrink: 0 }} />}
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.kurz}</span>
                 </button>
@@ -1943,7 +1943,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
       <div style={{ marginTop: 10, padding: '8px 8px 6px', border: `1px solid ${BORDER}`, borderRadius: 8 }}>
         <label htmlFor="karte-ueberblenden" style={{ display: 'block', fontSize: 10, color: MUTED, marginBottom: 4 }}>Zweite Karte überblenden</label>
         <select id="karte-ueberblenden" value={ueberblend || ''} onChange={e => setUeberblend(e.target.value || null)} data-test="ueberblenden"
-          style={{ width: '100%', padding: '5px 6px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: FG, fontSize: 11, fontFamily: "'Space Grotesk', sans-serif" }}>
+          style={{ width: '100%', padding: '5px 6px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: FG, fontSize: 11, fontFamily: "'Geist', sans-serif" }}>
           <option value="">— keine —</option>
           {GRUNDKARTEN.filter(g => g.id !== tileLayer).map(g => <option key={g.id} value={g.id}>{g.label}</option>)}
         </select>
@@ -1952,7 +1952,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
             <input type="range" min={10} max={90} step={5} value={Math.round(ueberblendDeckkraft * 100)}
               onChange={e => setUeberblendDeckkraft(Number(e.target.value) / 100)} aria-label="Deckkraft der überblendeten Karte"
               style={{ flex: 1, accentColor: A }} />
-            <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, width: 32, textAlign: 'right' }}>{Math.round(ueberblendDeckkraft * 100)} %</span>
+            <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, width: 32, textAlign: 'right' }}>{Math.round(ueberblendDeckkraft * 100)} %</span>
           </div>
         )}
       </div>
@@ -1963,7 +1963,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
     const layers = OPEN_LAYERS.filter(l => l.cat === cat.id)
     return (
       <div key={cat.id} style={{ marginBottom: 10 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: cat.color, letterSpacing: '0.12em', textTransform: 'uppercase', padding: '4px 8px 5px' }}>{cat.label}</div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: cat.color, letterSpacing: '0.12em', textTransform: 'uppercase', padding: '4px 8px 5px' }}>{cat.label}</div>
         {layers.map(layer => {
           const on = activeLayers.has(layer.id)
           return (
@@ -1972,8 +1972,8 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                 style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '6px 10px', borderRadius: 6, border: `1px solid ${on ? layer.color + '60' : BORDER}`, background: on ? layer.color + '15' : 'transparent', color: on ? layer.color : MUTED, cursor: 'pointer', fontSize: 12, width: '100%', textAlign: 'left' }}>
                 <div style={{ width: 8, height: 8, borderRadius: 2, background: layer.color, flexShrink: 0 }} />
                 <span style={{ flex: 1 }}>{layer.label}</span>
-                {layer.region && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, opacity: 0.55, flexShrink: 0 }}>{layer.region}</span>}
-                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: on && layerIssues[layer.id] ? 'var(--luma-warn)' : undefined }}>
+                {layer.region && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, opacity: 0.55, flexShrink: 0 }}>{layer.region}</span>}
+                <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: on && layerIssues[layer.id] ? 'var(--luma-warn)' : undefined }}>
                   {on ? (layerIssues[layer.id] ? 'FEHLER' : 'AN') : 'AUS'}
                 </span>
               </button>
@@ -1991,7 +1991,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                     onChange={e => setEbenenDeckkraft(prev => ({ ...prev, [layer.id]: Number(e.target.value) / 100 }))}
                     aria-label={`Deckkraft ${layer.label}`} data-test={`deckkraft-${layer.id}`}
                     style={{ flex: 1, accentColor: layer.color }} />
-                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, width: 30, textAlign: 'right' }}>{Math.round(deckkraftVon(layer) * 100)} %</span>
+                  <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, width: 30, textAlign: 'right' }}>{Math.round(deckkraftVon(layer) * 100)} %</span>
                 </div>
               )}
               {/* Sonnen-Heatmap: Jahreszeiten-Umschalter + Legende */}
@@ -2000,13 +2000,13 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                   <div style={{ display: 'flex', gap: 3, marginBottom: 7, flexWrap: 'wrap' }}>
                     {[['fruehling', '🌱 21.3.'], ['sommer', '☀️ 21.6.'], ['herbst', '🍂 23.9.'], ['winter', '❄️ 21.12.']].map(([k, l]) => (
                       <button key={k} onClick={() => setHeatmapSeason(k)}
-                        style={{ padding: '3px 7px', borderRadius: 8, border: `1px solid ${heatmapSeason === k ? '#fbbf2460' : BORDER}`, background: heatmapSeason === k ? '#fbbf2415' : 'transparent', color: heatmapSeason === k ? '#fbbf24' : MUTED, cursor: 'pointer', fontSize: 10, fontFamily: "'Space Grotesk', sans-serif" }}>
+                        style={{ padding: '3px 7px', borderRadius: 8, border: `1px solid ${heatmapSeason === k ? '#fbbf2460' : BORDER}`, background: heatmapSeason === k ? '#fbbf2415' : 'transparent', color: heatmapSeason === k ? '#fbbf24' : MUTED, cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif" }}>
                         {l}
                       </button>
                     ))}
                   </div>
                   <div style={{ height: 8, borderRadius: 4, background: 'linear-gradient(to right, rgb(23,42,84) 0%, rgb(43,92,138) 25%, rgb(56,140,118) 45%, rgb(124,179,66) 65%, rgb(222,200,49) 82%, rgb(255,236,120) 100%)' }} />
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: "'Space Mono', monospace", fontSize: 8, color: MUTED, marginTop: 3 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: "'Geist Mono', monospace", fontSize: 8, color: MUTED, marginTop: 3 }}>
                     <span>0 h Sonne</span>
                     <span>{heatmapMax ? `${heatmapMax} h Tageslänge` : 'volle Sonne'}</span>
                   </div>
@@ -2027,17 +2027,17 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
         <Search size={12} color={MUTED} />
         <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
           placeholder="Bäume, Beete, Flächen suchen…"
-          style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: FG, fontSize: 12, fontFamily: "'Space Grotesk', sans-serif" }} />
+          style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: FG, fontSize: 12, fontFamily: "'Geist', sans-serif" }} />
         {searchQuery && <button onClick={() => setSearchQuery('')} style={{ background: 'none', border: 'none', color: MUTED, cursor: 'pointer', padding: 0, display: 'flex' }}><X size={11} /></button>}
       </div>
       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
         <button onClick={() => setTypeFilter(null)}
-          style={{ padding: '3px 8px', borderRadius: 10, border: `1px solid ${!typeFilter ? A+'60' : BORDER}`, background: !typeFilter ? A14 : 'transparent', color: !typeFilter ? A : MUTED, cursor: 'pointer', fontSize: 10, fontFamily: "'Space Grotesk', sans-serif" }}>
+          style={{ padding: '3px 8px', borderRadius: 10, border: `1px solid ${!typeFilter ? A+'60' : BORDER}`, background: !typeFilter ? A14 : 'transparent', color: !typeFilter ? A : MUTED, cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif" }}>
           Alle
         </button>
         {FEATURE_MODES.map(m => (
           <button key={m.id} onClick={() => setTypeFilter(typeFilter === m.id ? null : m.id)}
-            style={{ padding: '3px 8px', borderRadius: 10, border: `1px solid ${typeFilter === m.id ? m.color+'60' : BORDER}`, background: typeFilter === m.id ? m.color+'15' : 'transparent', color: typeFilter === m.id ? m.color : MUTED, cursor: 'pointer', fontSize: 10, fontFamily: "'Space Grotesk', sans-serif" }}>
+            style={{ padding: '3px 8px', borderRadius: 10, border: `1px solid ${typeFilter === m.id ? m.color+'60' : BORDER}`, background: typeFilter === m.id ? m.color+'15' : 'transparent', color: typeFilter === m.id ? m.color : MUTED, cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif" }}>
             {m.icon} {m.label}
           </button>
         ))}
@@ -2051,7 +2051,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
   const projektListe = (
     <>
         {/* Project folders */}
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', padding: '10px 8px 6px' }}>Projekte</div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', padding: '10px 8px 6px' }}>Projekte</div>
         {clientGroups.map(group => {
           const isExpanded = expandedClients.has(group.id)
           return (
@@ -2061,7 +2061,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                 {isExpanded ? <ChevronDown size={12} color={MUTED} /> : <ChevronRight size={12} color={MUTED} />}
                 {isExpanded ? <FolderOpen size={13} color={group.color} /> : <Folder size={13} color={group.color} />}
                 <span style={{ fontSize: 12, fontWeight: 600, color: FG, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{group.name}</span>
-                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED }}>{group.projects.length}</span>
+                <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED }}>{group.projects.length}</span>
               </button>
     
               {isExpanded && group.projects.map(p => {
@@ -2082,8 +2082,8 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                       }}>
                         <div style={{ width: 9, height: 9, borderRadius: '50%', background: color, flexShrink: 0, opacity: hidden ? 0.3 : 1 }} />
                         <span style={{ fontSize: 12, color: hidden ? MUTED : FG, fontWeight: isActive ? 600 : 400, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
-                        {pJobs.length > 0 && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: '#F6BF26', background: '#F6BF2618', padding: '1px 4px', borderRadius: 6, flexShrink: 0 }}>{pJobs.length}</span>}
-                        {allFeatures.length > 0 && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color, background: color+'18', padding: '1px 4px', borderRadius: 6, flexShrink: 0 }}>{allFeatures.length}</span>}
+                        {pJobs.length > 0 && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: '#F6BF26', background: '#F6BF2618', padding: '1px 4px', borderRadius: 6, flexShrink: 0 }}>{pJobs.length}</span>}
+                        {allFeatures.length > 0 && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color, background: color+'18', padding: '1px 4px', borderRadius: 6, flexShrink: 0 }}>{allFeatures.length}</span>}
                       </button>
                       <button onClick={() => toggleProjectVisibility(p.id)}
                         style={{ width: 24, height: 24, borderRadius: 4, border: 'none', background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -2120,11 +2120,11 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                                   <span style={{ fontSize: 10, flexShrink: 0 }}>{isDrone ? '🚁' : isOrtho ? '🗺️' : (modeInfo.icon || '●')}</span>
                                   <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                     {feat.label || modeInfo.label || feat.feature_type}
-                                    {feat.properties?.baumnummer ? <span style={{ color: MUTED, marginLeft: 4, fontFamily: "'Space Mono', monospace", fontSize: 9 }}>#{feat.properties.baumnummer}</span> : null}
+                                    {feat.properties?.baumnummer ? <span style={{ color: MUTED, marginLeft: 4, fontFamily: "'Geist Mono', monospace", fontSize: 9 }}>#{feat.properties.baumnummer}</span> : null}
                                   </span>
                                   {linkedPlanCount > 0 && (
                                     <span title={`${linkedPlanCount} Pflanzplan/-pläne in Florales™`}
-                                      style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: '#22c55e', background: '#22c55e18', border: '1px solid #22c55e40', padding: '0 4px', borderRadius: 6, flexShrink: 0 }}>
+                                      style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: '#22c55e', background: '#22c55e18', border: '1px solid #22c55e40', padding: '0 4px', borderRadius: 6, flexShrink: 0 }}>
                                       🌿{linkedPlanCount}
                                     </span>
                                   )}
@@ -2155,7 +2155,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                                     value={currentOpacity}
                                     onChange={e => setDroneOpacity(prev => ({ ...prev, [feat.id]: +e.target.value }))}
                                     style={{ flex: 1, accentColor: isOrtho ? '#0ea5e9' : '#8b5cf6', height: 3 }} />
-                                  <span style={{ fontSize: 9, color: MUTED, fontFamily: "'Space Mono', monospace", minWidth: 24 }}>{Math.round(currentOpacity * 100)}%</span>
+                                  <span style={{ fontSize: 9, color: MUTED, fontFamily: "'Geist Mono', monospace", minWidth: 24 }}>{Math.round(currentOpacity * 100)}%</span>
                                 </div>
                               )}
                             </div>
@@ -2175,7 +2175,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                                 style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 5, padding: '7px 5px', borderRadius: 5, fontSize: 11, minWidth: 0, color: FG, cursor: 'pointer' }}>
                                 <span style={{ fontSize: 10, flexShrink: 0 }}>📡</span>
                                 <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.name}</span>
-                                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: s.value == null ? MUTED : sColor, flexShrink: 0 }}>{s.value == null ? '—' : `${s.value}${s.unit}`}</span>
+                                <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: s.value == null ? MUTED : sColor, flexShrink: 0 }}>{s.value == null ? '—' : `${s.value}${s.unit}`}</span>
                               </div>
                               <button onClick={() => navigate(`/sensors/${s.id}`)} title="Sensorseite öffnen"
                                 style={{ width: 20, height: 20, borderRadius: 4, border: 'none', background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -2188,28 +2188,28 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                         {/* Draw mode selector */}
                         {canCapture && !drawMode && (
                           <div style={{ marginTop: 4, marginBottom: 6 }}>
-                            <div style={{ fontSize: 9, color: MUTED, fontFamily: "'Space Mono', monospace", textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: 4 }}>Erfassen</div>
+                            <div style={{ fontSize: 9, color: MUTED, fontFamily: "'Geist Mono', monospace", textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: 4 }}>Erfassen</div>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
                               {FEATURE_MODES.map(m => (
                                 <button key={m.id} onClick={() => startDraw(p, m.id)}
-                                  style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: `1px solid ${m.color}40`, background: m.color+'12', color: m.color, cursor: 'pointer', fontSize: 10, fontFamily: "'Space Grotesk', sans-serif", whiteSpace: 'nowrap' }}>
+                                  style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: `1px solid ${m.color}40`, background: m.color+'12', color: m.color, cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
                                   {m.icon} {m.label}
                                 </button>
                               ))}
                               <button onClick={() => startDraw(p, 'sensor')}
-                                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #38bdf840', background: '#38bdf812', color: '#38bdf8', cursor: 'pointer', fontSize: 10, fontFamily: "'Space Grotesk', sans-serif", whiteSpace: 'nowrap' }}>
+                                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #38bdf840', background: '#38bdf812', color: '#38bdf8', cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
                                 📡 Sensor
                               </button>
                               <button onClick={() => setDroneModal(p)}
-                                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #8b5cf640', background: '#8b5cf612', color: '#8b5cf6', cursor: 'pointer', fontSize: 10, fontFamily: "'Space Grotesk', sans-serif", whiteSpace: 'nowrap' }}>
+                                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #8b5cf640', background: '#8b5cf612', color: '#8b5cf6', cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
                                 🚁 Drohnenbild
                               </button>
                               <button onClick={() => setOrthoModal(p)}
-                                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #0ea5e940', background: '#0ea5e912', color: '#0ea5e9', cursor: 'pointer', fontSize: 10, fontFamily: "'Space Grotesk', sans-serif", whiteSpace: 'nowrap' }}>
+                                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #0ea5e940', background: '#0ea5e912', color: '#0ea5e9', cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
                                 🗺️ Orthomosaik
                               </button>
                               <button onClick={() => setOfflineProjekt(p)} data-test="offline-knopf" title="Kartenkacheln dieses Gebiets für die Arbeit ohne Netz speichern"
-                                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #64748b40', background: '#64748b12', color: '#94a3b8', cursor: 'pointer', fontSize: 10, fontFamily: "'Space Grotesk', sans-serif", whiteSpace: 'nowrap' }}>
+                                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #64748b40', background: '#64748b12', color: '#94a3b8', cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
                                 📥 Offline
                               </button>
                             </div>
@@ -2223,7 +2223,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                               const jtype = JOB_TYPES.find(t => t.id === j.job_type)
                               return (
                                 <div key={j.id} style={{ fontSize: 10, color: MUTED, display: 'flex', gap: 5, alignItems: 'center' }}>
-                                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: jtype?.color || MUTED, flexShrink: 0 }}>{j.date.slice(5)}</span>
+                                  <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: jtype?.color || MUTED, flexShrink: 0 }}>{j.date.slice(5)}</span>
                                   <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{j.title}</span>
                                 </div>
                               )
@@ -2245,7 +2245,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
     <div style={{ width: isMobile ? '100%' : 268, background: SURFACE, borderRight: isMobile ? 'none' : `1px solid ${BORDER}`, display: 'flex', flexDirection: 'column', overflow: 'hidden', height: '100%' }}>
       <div style={{ padding: '16px 14px 12px', borderBottom: `1px solid ${BORDER}` }}>
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: A, letterSpacing: '0.15em', textTransform: 'uppercase', flex: 1 }}>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A, letterSpacing: '0.15em', textTransform: 'uppercase', flex: 1 }}>
             BIOME™{location.pathname === '/earth' ? ' EARTH' : ''}
           </div>
           {!isMobile && location.pathname !== '/earth' && (
@@ -2269,14 +2269,14 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
           style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '6px 10px', borderRadius: 6, border: `1px solid ${showJobs ? `color-mix(in srgb, ${A} 31%, transparent)` : BORDER}`, background: showJobs ? A14 : 'transparent', color: showJobs ? A : MUTED, cursor: 'pointer', fontSize: 12, width: '100%' }}>
           <div style={{ width: 8, height: 8, borderRadius: 2, background: '#F59E0B' }} />
           Einsätze (14 Tage)
-          <span style={{ marginLeft: 'auto', fontFamily: "'Space Mono', monospace", fontSize: 10 }}>{upcomingJobs.length}</span>
+          <span style={{ marginLeft: 'auto', fontFamily: "'Geist Mono', monospace", fontSize: 10 }}>{upcomingJobs.length}</span>
         </button>
 
         <button onClick={() => setShowTasks(v => !v)}
           style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '6px 10px', borderRadius: 6, border: `1px solid ${showTasks ? `color-mix(in srgb, ${A} 31%, transparent)` : BORDER}`, background: showTasks ? A14 : 'transparent', color: showTasks ? A : MUTED, cursor: 'pointer', fontSize: 12, width: '100%', marginTop: 6 }}>
           <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#A78BFA' }} />
           Aufgaben mit Ort
-          <span style={{ marginLeft: 'auto', fontFamily: "'Space Mono', monospace", fontSize: 10 }}>{mappableTasks.length}</span>
+          <span style={{ marginLeft: 'auto', fontFamily: "'Geist Mono', monospace", fontSize: 10 }}>{mappableTasks.length}</span>
         </button>
       </div>
 
@@ -2375,13 +2375,13 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
           {searchPin && (
             <Marker position={[searchPin.lat, searchPin.lng]} icon={makeSearchPinIcon()} zIndexOffset={1100}>
               <Popup>
-                <div style={{ fontFamily: "'Space Grotesk', sans-serif", minWidth: 160 }}>
+                <div style={{ fontFamily: "'Geist', sans-serif", minWidth: 160 }}>
                   <div style={{ fontWeight: 600, fontSize: 13, color: '#e8f0f5', marginBottom: 3 }}>{searchPin.label}</div>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: 'rgba(232,240,245,0.45)', marginBottom: 6 }}>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: 'rgba(232,240,245,0.45)', marginBottom: 6 }}>
                     {searchPin.lat.toFixed(6)}, {searchPin.lng.toFixed(6)}
                   </div>
                   <button onClick={() => setSearchPin(null)}
-                    style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 5, background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', color: 'rgba(232,240,245,0.7)', cursor: 'pointer', fontSize: 11, fontFamily: "'Space Grotesk', sans-serif", width: '100%', justifyContent: 'center' }}>
+                    style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 5, background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', color: 'rgba(232,240,245,0.7)', cursor: 'pointer', fontSize: 11, fontFamily: "'Geist', sans-serif", width: '100%', justifyContent: 'center' }}>
                     <X size={11} /> Pin entfernen
                   </button>
                 </div>
@@ -2498,8 +2498,8 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                 // Verlauf erst beim ersten Popup laden, nicht beim Kartenaufbau
                 eventHandlers={{ click: () => setSensorHistOn(true) }}>
                 <Popup>
-                  <div style={{ fontFamily: "'Space Grotesk', sans-serif", minWidth: 170 }}>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: sColor, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 3 }}>
+                  <div style={{ fontFamily: "'Geist', sans-serif", minWidth: 170 }}>
+                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: sColor, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 3 }}>
                       {SENSOR_TYPE_ICONS[s.type] || '📡'} {SENSOR_TYPE_LABELS[s.type] || s.type}
                     </div>
                     <div style={{ fontWeight: 600, fontSize: 13, color: '#e8f0f5', marginBottom: 3 }}>{s.name}</div>
@@ -2510,9 +2510,9 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                     </div>
                     <SensorSparkRow sensor={s} series={sensorSeries[s.id]} loading={sensorSeriesLoading} />
                     {proj && <div style={{ fontSize: 11, color: 'rgba(232,240,245,0.5)', marginBottom: 2 }}>{proj.name}</div>}
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: 'rgba(232,240,245,0.4)' }}>{s.lat.toFixed(6)}, {s.lng.toFixed(6)}</div>
+                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: 'rgba(232,240,245,0.4)' }}>{s.lat.toFixed(6)}, {s.lng.toFixed(6)}</div>
                     <button onClick={() => navigate(`/sensors/${s.id}`)}
-                      style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 8, padding: '5px 10px', borderRadius: 5, background: sColor + '20', border: `1px solid ${sColor}50`, color: sColor, cursor: 'pointer', fontSize: 11, fontFamily: "'Space Grotesk', sans-serif", width: '100%', justifyContent: 'center' }}>
+                      style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 8, padding: '5px 10px', borderRadius: 5, background: sColor + '20', border: `1px solid ${sColor}50`, color: sColor, cursor: 'pointer', fontSize: 11, fontFamily: "'Geist', sans-serif", width: '100%', justifyContent: 'center' }}>
                       <ExternalLink size={11} /> Sensorseite
                     </button>
                   </div>
@@ -2529,12 +2529,12 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
             return (
               <Marker key={p.id} position={[p.lat, p.lng]} icon={makePin(color, isActive ? 20 : 14)}>
                 <Popup>
-                  <div style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                  <div style={{ fontFamily: "'Geist', sans-serif" }}>
                     <div style={{ fontWeight: 600, fontSize: 13, color: '#e8f0f5', marginBottom: 3 }}>{p.name}</div>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color, marginBottom: 4 }}>{p.client}</div>
+                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color, marginBottom: 4 }}>{p.client}</div>
                     <div style={{ fontSize: 11, color: 'rgba(232,240,245,0.5)', marginBottom: 4 }}>{p.location}</div>
                     {mapFeatures.filter(f => f.project_id === p.id).length > 0 && (
-                      <div style={{ fontSize: 10, color, fontFamily: "'Space Mono', monospace" }}>
+                      <div style={{ fontSize: 10, color, fontFamily: "'Geist Mono', monospace" }}>
                         {mapFeatures.filter(f => f.project_id === p.id).length} Objekte kartiert
                       </div>
                     )}
@@ -2544,7 +2544,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                       </div>
                     )}
                     <button onClick={() => navigate(`/projects/${p.id}`)}
-                      style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 8, padding: '5px 10px', borderRadius: 5, background: color + '20', border: `1px solid ${color}50`, color, cursor: 'pointer', fontSize: 11, fontFamily: "'Space Grotesk', sans-serif", width: '100%', justifyContent: 'center' }}>
+                      style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 8, padding: '5px 10px', borderRadius: 5, background: color + '20', border: `1px solid ${color}50`, color, cursor: 'pointer', fontSize: 11, fontFamily: "'Geist', sans-serif", width: '100%', justifyContent: 'center' }}>
                       <ExternalLink size={11} /> Projektseite
                     </button>
                   </div>
@@ -2563,9 +2563,9 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
             return (
               <Marker key={j.id} position={[proj.lat + offset, proj.lng + offset]} icon={makePin(color, 10)}>
                 <Popup>
-                  <div style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                  <div style={{ fontFamily: "'Geist', sans-serif" }}>
                     <div style={{ fontWeight: 500, fontSize: 12, color: '#e8f0f5', marginBottom: 2 }}>{j.title}</div>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color, marginBottom: 3 }}>{j.date} · {jtype?.label || j.job_type}</div>
+                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color, marginBottom: 3 }}>{j.date} · {jtype?.label || j.job_type}</div>
                     <div style={{ fontSize: 11, color: 'rgba(232,240,245,0.5)' }}>{proj.name}</div>
                     {(j.assigned_users || []).length > 0 && (
                       <div style={{ display: 'flex', gap: 4, marginTop: 5 }}>
@@ -2593,14 +2593,14 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
             return (
               <Marker key={`task-${t.id}`} position={[t.lat + offset, t.lng + offset]} icon={makePin(color, 12)}>
                 <Popup>
-                  <div style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 3 }}>Aufgabe{st ? ` · ${st.label}` : ''}</div>
+                  <div style={{ fontFamily: "'Geist', sans-serif" }}>
+                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 3 }}>Aufgabe{st ? ` · ${st.label}` : ''}</div>
                     <div style={{ fontWeight: 600, fontSize: 13, color: '#e8f0f5', marginBottom: 3 }}>{t.title}</div>
                     {proj && <div style={{ fontSize: 11, color: 'rgba(232,240,245,0.5)', marginBottom: 2 }}>{proj.name}</div>}
-                    {t.due_date && <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: 'rgba(232,240,245,0.6)' }}>fällig {t.due_date}</div>}
+                    {t.due_date && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: 'rgba(232,240,245,0.6)' }}>fällig {t.due_date}</div>}
                     {owner && <div style={{ fontSize: 11, color: 'rgba(232,240,245,0.6)', marginTop: 3 }}>👤 {owner.name}</div>}
                     <button onClick={() => navigate('/tasks')}
-                      style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 8, padding: '5px 10px', borderRadius: 5, background: color + '20', border: `1px solid ${color}50`, color, cursor: 'pointer', fontSize: 11, fontFamily: "'Space Grotesk', sans-serif", width: '100%', justifyContent: 'center' }}>
+                      style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 8, padding: '5px 10px', borderRadius: 5, background: color + '20', border: `1px solid ${color}50`, color, cursor: 'pointer', fontSize: 11, fontFamily: "'Geist', sans-serif", width: '100%', justifyContent: 'center' }}>
                       <ExternalLink size={11} /> Zu den Aufgaben
                     </button>
                   </div>
@@ -2635,32 +2635,32 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
             {/* Suche: Adresse (OSM-Geocoder), Projekte & Features */}
             <button onClick={() => searchOpen ? closeSearch() : setSearchOpen(true)}
               title="Suchen: Adresse, Projekt oder Feature" className="lu-chip"
-              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${searchOpen ? `color-mix(in srgb, ${A} 44%, transparent)` : 'transparent'}`, background: searchOpen ? A14 : 'transparent', color: searchOpen ? A : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${searchOpen ? `color-mix(in srgb, ${A} 44%, transparent)` : 'transparent'}`, background: searchOpen ? A14 : 'transparent', color: searchOpen ? A : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
               <Search size={13} />{!kompakt && !searchOpen && 'Suchen'}
             </button>
             {searchOpen && (
               <input autoFocus value={geoQuery} onChange={e => setGeoQuery(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Escape') closeSearch() }}
                 placeholder="Adresse, Projekt, Feature…"
-                style={{ width: isMobile ? 150 : 240, padding: '6px 8px', borderRadius: 7, border: `1px solid ${BORDER}`, background: 'transparent', color: FG, fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", outline: 'none', flexShrink: 0 }} />
+                style={{ width: isMobile ? 150 : 240, padding: '6px 8px', borderRadius: 7, border: `1px solid ${BORDER}`, background: 'transparent', color: FG, fontSize: 12, fontFamily: "'Geist', sans-serif", outline: 'none', flexShrink: 0 }} />
             )}
             <div style={{ width: 1, alignSelf: 'stretch', background: BORDER, margin: '2px 2px', flexShrink: 0 }} />
             {canCapture && (
               <>
                 <select value={drawProjectId || ''} onChange={e => setDrawProjectId(e.target.value || null)}
                   title="Projekt für neue Objekte"
-                  style={{ maxWidth: 130, padding: '5px 6px', borderRadius: 6, border: `1px solid ${projectHint ? 'var(--luma-danger)' : BORDER}`, background: 'transparent', color: drawProjectId ? FG : MUTED, fontSize: 11, fontFamily: "'Space Grotesk', sans-serif", outline: 'none', cursor: 'pointer', flexShrink: 0 }}>
+                  style={{ maxWidth: 130, padding: '5px 6px', borderRadius: 6, border: `1px solid ${projectHint ? 'var(--luma-danger)' : BORDER}`, background: 'transparent', color: drawProjectId ? FG : MUTED, fontSize: 11, fontFamily: "'Geist', sans-serif", outline: 'none', cursor: 'pointer', flexShrink: 0 }}>
                   <option value="">Projekt wählen…</option>
                   {[...projects].sort((a, b) => (a.name || '').localeCompare(b.name || '')).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
                 {FEATURE_MODES.map(m => (
                   <button key={m.id} onClick={() => startDrawFromToolbar(m.id)} title={`${m.label} — ${m.desc}`} className="lu-chip"
-                    style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: '1px solid transparent', background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
+                    style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: '1px solid transparent', background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
                     <span style={{ fontSize: 13 }}>{m.icon}</span>{!kompakt && m.label}
                   </button>
                 ))}
                 <button onClick={() => startDrawFromToolbar('sensor')} title="Sensor — an GPS-Position anlegen, verknüpft mit Sensorseite" className="lu-chip"
-                  style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: '1px solid transparent', background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
+                  style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: '1px solid transparent', background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
                   <span style={{ fontSize: 13 }}>📡</span>{!kompakt && 'Sensor'}
                 </button>
                 {/* Admin verschiebt alles; Mitarbeitende nur eigene Objekte der
@@ -2668,7 +2668,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                     Ziehen soll gewachsene Bestände nicht verfälschen */}
                 {canCapture && <button onClick={() => setEditMode(v => !v)} data-test="bearbeiten-knopf"
                   title={isAdmin ? 'Bearbeiten: Punkte verschieben, Eckpunkte ziehen' : `Bearbeiten: eigene Objekte der letzten ${FRIST_STUNDEN} h verschieben`}
-                  style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${editMode ? `color-mix(in srgb, ${A} 44%, transparent)` : 'transparent'}`, background: editMode ? A14 : 'transparent', color: editMode ? A : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
+                  style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${editMode ? `color-mix(in srgb, ${A} 44%, transparent)` : 'transparent'}`, background: editMode ? A14 : 'transparent', color: editMode ? A : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
                   <Move size={13} />{!kompakt && 'Bearbeiten'}
                 </button>}
                 <div style={{ width: 1, alignSelf: 'stretch', background: BORDER, margin: '2px 2px', flexShrink: 0 }} />
@@ -2681,7 +2681,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
               <button onClick={() => setObjektePanel(v => !v)}
                 title="Objekte: Projekte, Flächen, Bäume, Luftbilder" className="lu-chip"
                 aria-pressed={objektePanel} data-test="objekte-knopf"
-                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${objektePanel ? `color-mix(in srgb, ${A} 44%, transparent)` : 'transparent'}`, background: objektePanel ? A14 : 'transparent', color: objektePanel ? A : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${objektePanel ? `color-mix(in srgb, ${A} 44%, transparent)` : 'transparent'}`, background: objektePanel ? A14 : 'transparent', color: objektePanel ? A : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
                 <FolderOpen size={13} />{!kompakt && 'Objekte'}
               </button>
             )}
@@ -2689,20 +2689,20 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
             <button onClick={() => { setEbenenPanel(v => !v); setSensorPanel(false) }}
               title="Ebenen: Grundkarte (Luftbild, OpenStreetMap …) und Overlays wählen" className="lu-chip"
               aria-pressed={ebenenPanel} data-test="ebenen-knopf"
-              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${ebenenPanel ? `color-mix(in srgb, ${A} 44%, transparent)` : 'transparent'}`, background: ebenenPanel ? A14 : 'transparent', color: ebenenPanel ? A : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${ebenenPanel ? `color-mix(in srgb, ${A} 44%, transparent)` : 'transparent'}`, background: ebenenPanel ? A14 : 'transparent', color: ebenenPanel ? A : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
               <Layers size={13} />{!kompakt && 'Ebenen'}
               {activeLayers.size > 0 && <Badge color={A}>{activeLayers.size}</Badge>}
             </button>
             {/* Import/Export: GeoJSON, KML, CSV-Baumlisten */}
             <button onClick={() => setAustausch(true)}
               title="Import / Export: GeoJSON, KML, CSV-Baumliste" className="lu-chip" data-test="austausch-knopf"
-              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: '1px solid transparent', background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: '1px solid transparent', background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
               <ArrowUpDown size={13} />{!kompakt && 'Austausch'}
             </button>
             {/* Messen: Strecke ODER Fläche (nichts davon wird gespeichert) */}
             <div style={{ position: 'relative', flexShrink: 0 }}>
               <button onClick={() => setMeasureMenu(v => !v)} title="Messen: Strecke oder Fläche" className="lu-chip"
-                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${measureMenu ? BORDER : 'transparent'}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", whiteSpace: 'nowrap' }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${measureMenu ? BORDER : 'transparent'}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
                 <Ruler size={13} />{!kompakt && 'Messen'}
               </button>
               {measureMenu && (
@@ -2713,8 +2713,8 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                       style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', padding: '7px 9px', borderRadius: 7, border: 'none', background: 'transparent', cursor: 'pointer' }}>
                       <span style={{ fontSize: 14 }}>{icon}</span>
                       <span style={{ flex: 1 }}>
-                        <span style={{ display: 'block', fontSize: 12, color: FG, fontFamily: "'Space Grotesk', sans-serif" }}>{label}</span>
-                        <span style={{ display: 'block', fontFamily: "'Space Mono', monospace", fontSize: 8.5, color: MUTED }}>{hint}</span>
+                        <span style={{ display: 'block', fontSize: 12, color: FG, fontFamily: "'Geist', sans-serif" }}>{label}</span>
+                        <span style={{ display: 'block', fontFamily: "'Geist Mono', monospace", fontSize: 8.5, color: MUTED }}>{hint}</span>
                       </span>
                     </button>
                   ))}
@@ -2724,21 +2724,21 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
             {/* Sensor-Kacheln: aktueller Wert + Messverlauf je Sensor */}
             <button onClick={() => { setSensorPanel(v => !v); setSensorHistOn(true); setEbenenPanel(false) }}
               title="Sensor-Kacheln: aktueller Wert und Messverlauf je Sensor" className="lu-chip"
-              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${sensorPanel ? 'rgba(56,189,248,0.5)' : 'transparent'}`, background: sensorPanel ? 'rgba(56,189,248,0.14)' : 'transparent', color: sensorPanel ? '#38bdf8' : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${sensorPanel ? 'rgba(56,189,248,0.5)' : 'transparent'}`, background: sensorPanel ? 'rgba(56,189,248,0.14)' : 'transparent', color: sensorPanel ? '#38bdf8' : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
               <span style={{ fontSize: 13 }}>📡</span>{!kompakt && 'Sensoren'}
               {sensorAlarmCount > 0 && <Badge color={DANGER}>{sensorAlarmCount}</Badge>}
             </button>
             <button onClick={() => setShow3D(true)} title="3D-Schatten: Gebäude in 3D mit Sonnenstand-Simulation" className="lu-chip"
-              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: '1px solid transparent', background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: '1px solid transparent', background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
               <span style={{ fontSize: 13 }}>☀️</span>{!kompakt && '3D-Schatten'}
             </button>
             <button onClick={() => setGpsOn(v => !v)} title="Meinen Standort anzeigen (GPS)"
-              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${gpsOn ? 'rgba(59,130,246,0.5)' : 'transparent'}`, background: gpsOn ? 'rgba(59,130,246,0.14)' : 'transparent', color: gpsOn ? '#3b82f6' : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${gpsOn ? 'rgba(59,130,246,0.5)' : 'transparent'}`, background: gpsOn ? 'rgba(59,130,246,0.14)' : 'transparent', color: gpsOn ? '#3b82f6' : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
               <LocateFixed size={13} />{!kompakt && 'Standort'}
             </button>
             {canCapture && gpsOn && userPos && (
               <button onClick={captureTreeAtPosition} title="Baum an meiner aktuellen GPS-Position erfassen"
-                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 10px', borderRadius: 7, border: '1px solid #22c55e50', background: '#22c55e18', color: '#22c55e', cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", whiteSpace: 'nowrap', flexShrink: 0, fontWeight: 600 }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 10px', borderRadius: 7, border: '1px solid #22c55e50', background: '#22c55e18', color: '#22c55e', cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0, fontWeight: 600 }}>
                 🌳 Baum hier
               </button>
             )}
@@ -2758,7 +2758,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
               display: 'flex', flexDirection: 'column', boxShadow: ELEV[2],
             }}>
               <button onClick={() => setLegendeOffen(v => !v)} aria-expanded={legendeOffen}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px', border: 'none', background: 'transparent', color: FG, cursor: 'pointer', fontSize: 11.5, fontFamily: "'Space Grotesk', sans-serif" }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px', border: 'none', background: 'transparent', color: FG, cursor: 'pointer', fontSize: 11.5, fontFamily: "'Geist', sans-serif" }}>
                 <Layers size={12} /> Legende {legendeOffen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
               </button>
               {legendeOffen && (
@@ -2831,7 +2831,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                 </button>
               </div>
               <div style={{ overflowY: 'auto', padding: SPACE[2] }}>
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', padding: '2px 2px 6px' }}>Grundkarte</div>
+                <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', padding: '2px 2px 6px' }}>Grundkarte</div>
                 {grundkartenWahl}
                 <div style={{ height: 1, background: BORDER, margin: '12px 0 8px' }} />
                 {overlayListe}
@@ -2843,7 +2843,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                   return (
                     <div data-test="vergleich-abschnitt">
                       <div style={{ height: 1, background: BORDER, margin: '12px 0 8px' }} />
-                      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', padding: '2px 2px 6px' }}>Zeitvergleich</div>
+                      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', padding: '2px 2px 6px' }}>Zeitvergleich</div>
                       <div style={{ display: 'grid', gap: 6 }}>
                         <label style={{ fontSize: 11, color: MUTED }}>Vorher (links)
                           <select value={a} onChange={e => setVergleichWahl(w => ({ ...w, a: e.target.value }))} data-test="vergleich-a" style={selStyle}>{vergleichKandidaten.liste.map(option)}</select>
@@ -2926,12 +2926,12 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                     style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', textAlign: 'left', padding: '9px 12px', border: 'none', borderBottom: `1px solid ${BORDER}`, background: 'transparent', cursor: 'pointer' }}>
                     <div style={{ width: 10, height: 10, borderRadius: '50%', background: color, flexShrink: 0 }} />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 12, fontWeight: 600, color: FG, fontFamily: "'Space Grotesk', sans-serif", overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {p.name}{p.flaeche_code ? <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color, marginLeft: 6 }}>{p.flaeche_code}</span> : null}
+                      <div style={{ fontSize: 12, fontWeight: 600, color: FG, fontFamily: "'Geist', sans-serif", overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {p.name}{p.flaeche_code ? <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color, marginLeft: 6 }}>{p.flaeche_code}</span> : null}
                       </div>
                       {p.location && <div style={{ fontSize: 10, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.location}</div>}
                     </div>
-                    <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: MUTED, flexShrink: 0 }}>PROJEKT</span>
+                    <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: MUTED, flexShrink: 0 }}>PROJEKT</span>
                   </button>
                 )
               }
@@ -2943,30 +2943,30 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                   style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', textAlign: 'left', padding: '9px 12px', border: 'none', borderBottom: `1px solid ${BORDER}`, background: 'transparent', cursor: 'pointer' }}>
                   <span style={{ fontSize: 13, flexShrink: 0 }}>{modeInfo.icon || '●'}</span>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 12, fontWeight: 600, color: FG, fontFamily: "'Space Grotesk', sans-serif", overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: FG, fontFamily: "'Geist', sans-serif", overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {feat.label || modeInfo.label || feat.feature_type}
-                      {feat.properties?.baumnummer ? <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, marginLeft: 6 }}>#{feat.properties.baumnummer}</span> : null}
+                      {feat.properties?.baumnummer ? <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, marginLeft: 6 }}>#{feat.properties.baumnummer}</span> : null}
                     </div>
                     {proj && <div style={{ fontSize: 10, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{proj.name}</div>}
                   </div>
-                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: MUTED, flexShrink: 0 }}>FEATURE</span>
+                  <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: MUTED, flexShrink: 0 }}>FEATURE</span>
                 </button>
               )
             })}
 
             {/* Adressen (OSM) */}
             {geoLoading && (
-              <div style={{ padding: '10px 12px', fontSize: 11, color: MUTED, fontFamily: "'Space Mono', monospace" }}>Suche Adresse…</div>
+              <div style={{ padding: '10px 12px', fontSize: 11, color: MUTED, fontFamily: "'Geist Mono', monospace" }}>Suche Adresse…</div>
             )}
             {!geoLoading && (geoResults || []).map((r, i) => (
               <button key={`a-${i}`} onClick={() => pickSearchResult(r)} className="lu-option"
                 style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', textAlign: 'left', padding: '9px 12px', border: 'none', borderBottom: `1px solid ${BORDER}`, background: 'transparent', cursor: 'pointer' }}>
                 <span style={{ fontSize: 13, flexShrink: 0 }}>📍</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: FG, fontFamily: "'Space Grotesk', sans-serif", overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</div>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: FG, fontFamily: "'Geist', sans-serif", overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</div>
                   {r.subtitle && <div style={{ fontSize: 10, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.subtitle}</div>}
                 </div>
-                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: MUTED, flexShrink: 0 }}>ADRESSE</span>
+                <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: MUTED, flexShrink: 0 }}>ADRESSE</span>
               </button>
             ))}
             {!geoLoading && geoResults && geoResults.length === 0 && localSearchMatches.length === 0 && (
@@ -2974,7 +2974,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                 {geoError ? 'Adresssuche nicht erreichbar — Verbindung prüfen.' : 'Nichts gefunden. Tipp: Straße + Hausnummer + Ort.'}
               </div>
             )}
-            <div style={{ padding: '5px 12px', fontSize: 8, color: MUTED, fontFamily: "'Space Mono', monospace", opacity: 0.7 }}>
+            <div style={{ padding: '5px 12px', fontSize: 8, color: MUTED, fontFamily: "'Geist Mono', monospace", opacity: 0.7 }}>
               Adressen © OpenStreetMap (Photon)
             </div>
           </div>
@@ -2984,11 +2984,11 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
         {!drawMode && versteckt > 0 && (
           <div className="lu-fade-in" style={{ position: 'absolute', top: isMobile ? 102 : 58, right: 12, zIndex: 1001, display: 'flex', alignItems: 'center', gap: 8, background: SURFACE, border: `1px solid color-mix(in srgb, var(--luma-warn) 45%, transparent)`, borderRadius: 10, padding: '6px 10px', boxShadow: '0 2px 12px rgba(0,0,0,0.4)' }}>
             <EyeOff size={12} color="var(--luma-warn)" />
-            <span style={{ fontSize: 11.5, color: FG, fontFamily: "'Space Grotesk', sans-serif" }}>
+            <span style={{ fontSize: 11.5, color: FG, fontFamily: "'Geist', sans-serif" }}>
               {versteckt} {versteckt === 1 ? 'Objekt' : 'Objekte'} ausgeblendet
             </span>
             <button onClick={resetFilter} className="lu-btn-ghost"
-              style={{ padding: '3px 9px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 11, fontFamily: "'Space Grotesk', sans-serif" }}>
+              style={{ padding: '3px 9px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 11, fontFamily: "'Geist', sans-serif" }}>
               Alle zeigen
             </button>
           </div>
@@ -2996,7 +2996,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
 
         {/* Projekt-Hinweis */}
         {projectHint && (
-          <div className="lu-fade-in" style={{ position: 'absolute', top: isMobile ? 104 : 58, left: '50%', transform: 'translateX(-50%)', zIndex: 1000, background: 'color-mix(in srgb, var(--luma-danger) 15%, var(--luma-card))', border: '1px solid color-mix(in srgb, var(--luma-danger) 45%, transparent)', borderRadius: 8, padding: '6px 14px', fontSize: 12, color: 'var(--luma-danger)', fontFamily: "'Space Grotesk', sans-serif", boxShadow: '0 2px 12px rgba(0,0,0,0.4)' }}>
+          <div className="lu-fade-in" style={{ position: 'absolute', top: isMobile ? 104 : 58, left: '50%', transform: 'translateX(-50%)', zIndex: 1000, background: 'color-mix(in srgb, var(--luma-danger) 15%, var(--luma-card))', border: '1px solid color-mix(in srgb, var(--luma-danger) 45%, transparent)', borderRadius: 8, padding: '6px 14px', fontSize: 12, color: 'var(--luma-danger)', fontFamily: "'Geist', sans-serif", boxShadow: '0 2px 12px rgba(0,0,0,0.4)' }}>
             An dieser Stelle liegt kein Projekt — bitte oben in der Leiste ein Projekt wählen
           </div>
         )}
@@ -3017,7 +3017,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                 style={{ position: 'absolute', top: '50%', left: `${vergleichAktiv.anteil * 100}%`, width: 36, height: 36, margin: '-18px 0 0 -18px', borderRadius: '50%', background: '#fff', boxShadow: '0 2px 10px rgba(0,0,0,0.5)', cursor: 'ew-resize', pointerEvents: 'auto', touchAction: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#333', fontSize: 14, userSelect: 'none' }}>
                 ⇆
               </div>
-              <div style={{ position: 'absolute', left: '50%', bottom: isMobile ? 112 : 20, transform: 'translateX(-50%)', pointerEvents: 'auto', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '6px 10px', display: 'flex', alignItems: 'center', gap: 10, fontSize: 11.5, color: FG, fontFamily: "'Space Grotesk', sans-serif", boxShadow: '0 4px 18px rgba(0,0,0,0.45)', maxWidth: 'calc(100% - 24px)' }}>
+              <div style={{ position: 'absolute', left: '50%', bottom: isMobile ? 112 : 20, transform: 'translateX(-50%)', pointerEvents: 'auto', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '6px 10px', display: 'flex', alignItems: 'center', gap: 10, fontSize: 11.5, color: FG, fontFamily: "'Geist', sans-serif", boxShadow: '0 4px 18px rgba(0,0,0,0.45)', maxWidth: 'calc(100% - 24px)' }}>
                 <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>◀ {!isMobile && `${fa?.label || 'Vorher'} · `}{datumKurz(aufnahmeDatum(fa))}</span>
                 <input type="range" min="0" max="100" value={Math.round(vergleichAktiv.anteil * 100)} data-test="vergleich-regler" aria-label="Lage des Schiebers"
                   onChange={e => setVergleich(v => v && { ...v, anteil: +e.target.value / 100 })} style={{ width: isMobile ? 80 : 120, accentColor: A }} />
@@ -3031,7 +3031,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
 
         {/* Rückgängig nach dem Speichern */}
         {rueckgaengig && (
-          <div className="lu-fade-in" data-test="rueckgaengig" style={{ position: 'absolute', bottom: isMobile ? 84 : 24, left: '50%', transform: 'translateX(-50%)', zIndex: 1100, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '7px 8px 7px 14px', fontSize: 12, color: FG, fontFamily: "'Space Grotesk', sans-serif", boxShadow: '0 4px 18px rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', gap: 12, maxWidth: 'calc(100% - 24px)' }}>
+          <div className="lu-fade-in" data-test="rueckgaengig" style={{ position: 'absolute', bottom: isMobile ? 84 : 24, left: '50%', transform: 'translateX(-50%)', zIndex: 1100, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '7px 8px 7px 14px', fontSize: 12, color: FG, fontFamily: "'Geist', sans-serif", boxShadow: '0 4px 18px rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', gap: 12, maxWidth: 'calc(100% - 24px)' }}>
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rueckgaengig.text}</span>
             <button onClick={() => { rueckgaengig.aktion(); setRueckgaengig(null) }}
               style={{ padding: '4px 10px', borderRadius: 6, border: `1px solid ${A}`, background: 'transparent', color: A, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
@@ -3044,7 +3044,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
 
         {/* Bearbeiten-Modus Banner */}
         {editMode && !drawMode && (
-          <div style={{ position: 'absolute', top: isMobile ? 104 : 58, left: '50%', transform: 'translateX(-50%)', zIndex: 1000, background: SURFACE, border: `1px solid color-mix(in srgb, ${A} 38%, transparent)`, borderRadius: 14, padding: '7px 14px', fontSize: 12, color: FG, fontFamily: "'Space Grotesk', sans-serif", boxShadow: '0 2px 12px rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ position: 'absolute', top: isMobile ? 104 : 58, left: '50%', transform: 'translateX(-50%)', zIndex: 1000, background: SURFACE, border: `1px solid color-mix(in srgb, ${A} 38%, transparent)`, borderRadius: 14, padding: '7px 14px', fontSize: 12, color: FG, fontFamily: "'Geist', sans-serif", boxShadow: '0 2px 12px rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', gap: 10 }}>
             <Move size={13} color={A} />
             <span data-test="bearbeiten-hinweis">
               {isAdmin
@@ -3065,7 +3065,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
 
         {/* Draw mode indicator banner */}
         {drawMode && !pendingGeometry && (
-          <div style={{ position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 1000, background: SURFACE, border: `1px solid color-mix(in srgb, ${drawMode === 'measure' || drawMode === 'measure_area' || drawMode === 'sensor' ? '#38bdf8' : FEATURE_MODES.find(m => m.id === drawMode)?.color || A} 38%, transparent)`, borderRadius: 14, padding: '8px 16px', fontSize: 12, color: FG, fontFamily: "'Space Grotesk', sans-serif", boxShadow: '0 2px 12px rgba(0,0,0,0.5)', maxWidth: 'calc(100% - 24px)' }}>
+          <div style={{ position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 1000, background: SURFACE, border: `1px solid color-mix(in srgb, ${drawMode === 'measure' || drawMode === 'measure_area' || drawMode === 'sensor' ? '#38bdf8' : FEATURE_MODES.find(m => m.id === drawMode)?.color || A} 38%, transparent)`, borderRadius: 14, padding: '8px 16px', fontSize: 12, color: FG, fontFamily: "'Geist', sans-serif", boxShadow: '0 2px 12px rgba(0,0,0,0.5)', maxWidth: 'calc(100% - 24px)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span>{drawMode === 'measure' ? '📏' : drawMode === 'measure_area' ? '📐' : drawMode === 'sensor' ? '📡' : FEATURE_MODES.find(m => m.id === drawMode)?.icon}</span>
               <span>
@@ -3084,13 +3084,13 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                       : 'Eckpunkte setzen — ersten Punkt antippen oder Doppelklick zum Abschließen'}
               </span>
               {liveMeasure && (
-                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 12, color: A, fontWeight: 700, marginLeft: 6, whiteSpace: 'nowrap' }}>
+                <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 12, color: A, fontWeight: 700, marginLeft: 6, whiteSpace: 'nowrap' }}>
                   {liveMeasure.area > 0 ? `${fmtArea(liveMeasure.area)} · ` : ''}{fmtLen(liveMeasure.length)}
                 </span>
               )}
             </div>
             {drawMode !== 'tree' && drawMode !== 'point' && drawMode !== 'sensor' && (
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, marginTop: 4, letterSpacing: '0.04em' }}>
+              <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, marginTop: 4, letterSpacing: '0.04em' }}>
                 Backspace = letzter Punkt zurück · Esc = abbrechen
               </div>
             )}
@@ -3104,18 +3104,18 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
             {measureResult.area != null ? (
               <>
                 <div>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Gemessene Fläche</div>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 18, fontWeight: 700, color: '#38bdf8', lineHeight: 1.2 }}>{fmtArea(measureResult.area)}</div>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Gemessene Fläche</div>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 18, fontWeight: 700, color: '#38bdf8', lineHeight: 1.2 }}>{fmtArea(measureResult.area)}</div>
                 </div>
                 <div>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Umfang</div>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 18, fontWeight: 700, color: FG, lineHeight: 1.2 }}>{fmtLen(measureResult.perimeter)}</div>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Umfang</div>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 18, fontWeight: 700, color: FG, lineHeight: 1.2 }}>{fmtLen(measureResult.perimeter)}</div>
                 </div>
               </>
             ) : (
               <div>
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Gemessene Strecke</div>
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 18, fontWeight: 700, color: '#38bdf8', lineHeight: 1.2 }}>{fmtLen(measureResult.length)}</div>
+                <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Gemessene Strecke</div>
+                <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 18, fontWeight: 700, color: '#38bdf8', lineHeight: 1.2 }}>{fmtLen(measureResult.length)}</div>
               </div>
             )}
             <button onClick={() => startDrawFromToolbar(measureResult.area != null ? 'measure_area' : 'measure')} className="lu-btn-ghost" title="Erneut messen"
@@ -3132,7 +3132,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
         {/* Mobile toggle — bei offener Seitenleiste ausgeblendet (die hat ihr eigenes ✕) */}
         {isMobile && !sidebarOpen && (
           <button onClick={() => setSidebarOpen(true)}
-            style={{ position: 'absolute', top: 12, left: 12, zIndex: 1000, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: '8px 14px', color: FG, cursor: 'pointer', fontSize: 13, fontFamily: "'Space Grotesk', sans-serif", boxShadow: '0 2px 8px rgba(0,0,0,0.4)' }}>
+            style={{ position: 'absolute', top: 12, left: 12, zIndex: 1000, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: '8px 14px', color: FG, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif", boxShadow: '0 2px 8px rgba(0,0,0,0.4)' }}>
             ☰ Projekte
           </button>
         )}
@@ -3306,7 +3306,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
       {show3D && (
         <Suspense fallback={
           <div style={{ position: 'absolute', inset: 0, zIndex: 1500, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.55)' }}>
-            <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12, padding: '14px 22px', color: FG, fontSize: 13, fontFamily: "'Space Grotesk', sans-serif" }}>
+            <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12, padding: '14px 22px', color: FG, fontSize: 13, fontFamily: "'Geist', sans-serif" }}>
               Lade 3D-Ansicht…
             </div>
           </div>

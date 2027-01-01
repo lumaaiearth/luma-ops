@@ -124,12 +124,12 @@ function EventBlock({ job, projects, clients, onOpen, onPointerDown, isGhost }) 
             {job.title}
           </div>
           {job.start_time && (
-            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: compact ? 11 : 13, color: 'rgba(255,255,255,0.92)', lineHeight: 1, fontWeight: 600 }}>
+            <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: compact ? 11 : 13, color: 'rgba(255,255,255,0.92)', lineHeight: 1, fontWeight: 600 }}>
               {job.start_time}{job.end_time ? `–${job.end_time}` : ''}
             </div>
           )}
           {!compact && job.location && (
-            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: 'rgba(255,255,255,0.7)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '100%', lineHeight: 1 }}>
+            <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: 'rgba(255,255,255,0.7)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '100%', lineHeight: 1 }}>
               📍 {job.location.split(',')[0]}
             </div>
           )}
@@ -141,7 +141,7 @@ function EventBlock({ job, projects, clients, onOpen, onPointerDown, isGhost }) 
                   <Avatar key={u.id} title={u.name} initials={u.initials} size={compact ? 16 : 20} src={photo} style={{ border: '1.5px solid rgba(255,255,255,0.5)', background: 'rgba(0,0,0,0.28)' }} />
                 ) : (
                   <div key={u.id} title={u.name} style={{ width: compact ? 16 : 20, height: compact ? 16 : 20, borderRadius: '50%', background: 'rgba(0,0,0,0.28)', border: '1.5px solid rgba(255,255,255,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <span style={{ fontFamily: "'Space Mono', monospace", fontSize: compact ? 7 : 9, color: '#fff', fontWeight: 700, lineHeight: 1 }}>{u.initials}</span>
+                    <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: compact ? 7 : 9, color: '#fff', fontWeight: 700, lineHeight: 1 }}>{u.initials}</span>
                   </div>
                 )
               })}
@@ -175,7 +175,7 @@ function AllDayStrip({ jobs, gcalEvents, projects, clients, onOpen, date, tasks 
         )
       })}
       {dayJobs.length > 3 && (
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, paddingLeft: 4 }}>+{dayJobs.length - 3}</div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, paddingLeft: 4 }}>+{dayJobs.length - 3}</div>
       )}
       {/* Aufgaben mit Zeitraum als Ganztags-Chips */}
       {tasks.slice(0, 2).map(t => {
@@ -189,7 +189,7 @@ function AllDayStrip({ jobs, gcalEvents, projects, clients, onOpen, date, tasks 
         )
       })}
       {tasks.length > 2 && (
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, paddingLeft: 4 }}>+{tasks.length - 2} Aufgaben</div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, paddingLeft: 4 }}>+{tasks.length - 2} Aufgaben</div>
       )}
     </div>
   )
@@ -578,7 +578,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
               {viewSwitcher}
             </div>
           )}
-          {!isMobile && <button onClick={goTodayAll} className="lu-btn-ghost" style={{ padding: '5px 12px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", flexShrink: 0 }}>Heute</button>}
+          {!isMobile && <button onClick={goTodayAll} className="lu-btn-ghost" style={{ padding: '5px 12px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", flexShrink: 0 }}>Heute</button>}
           <button onClick={prevPeriod} title="Zurück" className="lu-btn-ghost" style={{ width: isMobile ? 32 : 30, height: isMobile ? 32 : 30, borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
             <ChevronLeft size={15} />
           </button>
@@ -592,7 +592,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
             <span style={{ flexShrink: 0 }}>{miniMonthOpen ? <ChevronUp size={13} color={MUTED} /> : <ChevronDown size={13} color={MUTED} />}</span>
           </button>
           {gcalConnected && !isMobile && (
-            <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Space Mono', monospace", fontSize: 10, color: gcalSyncing ? A : MUTED, flexShrink: 0 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Geist Mono', monospace", fontSize: 10, color: gcalSyncing ? A : MUTED, flexShrink: 0 }}>
               <CalendarDays size={10} /> {gcalSyncing ? 'sync…' : 'GCal'}
             </span>
           )}
@@ -610,7 +610,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
             </div>
           )}
           <button onClick={scrollToNow}
-            style={{ padding: '5px 10px', borderRadius: 6, border: 'none', background: '#FFD600', color: '#1a1200', cursor: 'pointer', fontSize: 12, fontWeight: 700, fontFamily: "'Space Mono', monospace", letterSpacing: '0.04em', boxShadow: '0 0 8px #FFD60066' }}>
+            style={{ padding: '5px 10px', borderRadius: 6, border: 'none', background: '#FFD600', color: '#1a1200', cursor: 'pointer', fontSize: 12, fontWeight: 700, fontFamily: "'Geist Mono', monospace", letterSpacing: '0.04em', boxShadow: '0 0 8px #FFD60066' }}>
             Now
           </button>
           {!isMobile && (
@@ -655,7 +655,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
               <div style={{ display: 'flex', borderBottom: `1px solid ${BORDER}` }}>
                 {/* Corner — timezone label, sticky-left */}
                 <div style={{ width: GUTTER, flexShrink: 0, position: 'sticky', left: 0, zIndex: 21, background: SURFACE, borderRight: `1px solid ${BORDER}`, display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-end', paddingBottom: 5, paddingRight: 6 }}>
-                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.05em' }}>GMT+2</span>
+                  <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.05em' }}>GMT+2</span>
                 </div>
                 {/* Day headers */}
                 {activeDays.map((date, i) => {
@@ -671,7 +671,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
                       style={{ flex: 1, borderRight: i < activeDays.length - 1 ? `1px solid ${BORDER}` : 'none', padding: isMobile ? '6px 4px' : '8px 6px', cursor: 'pointer', background: isToday ? A0a : 'transparent', textAlign: 'center', userSelect: 'none' }}
                       onMouseEnter={e => { if (!isToday) e.currentTarget.style.background = A06 }}
                       onMouseLeave={e => { if (!isToday) e.currentTarget.style.background = 'transparent' }}>
-                      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: isMobile ? 10 : 11, color: isToday ? A : MUTED, letterSpacing: '0.1em', textTransform: 'uppercase' }}>{dayName}</div>
+                      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: isMobile ? 10 : 11, color: isToday ? A : MUTED, letterSpacing: '0.1em', textTransform: 'uppercase' }}>{dayName}</div>
                       <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: isMobile ? 28 : 30, height: isMobile ? 28 : 30, borderRadius: '50%', background: isToday ? A : 'transparent', fontSize: isMobile ? 16 : 18, fontWeight: isToday ? 700 : 400, color: isToday ? 'var(--luma-on-a)' : FG, marginTop: 2 }}>
                         {d.getDate()}
                       </div>
@@ -692,7 +692,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
               {hasAllDay && (
                 <div style={{ display: 'flex', borderBottom: `1px solid ${BORDER}` }}>
                   <div style={{ width: GUTTER, flexShrink: 0, position: 'sticky', left: 0, zIndex: 21, background: SURFACE, borderRight: `1px solid ${BORDER}`, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '2px 6px 2px 0' }}>
-                    <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: MUTED }}>ganztags</span>
+                    <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: MUTED }}>ganztags</span>
                   </div>
                   {activeDays.map((date, i) => (
                     <div key={date} style={{ flex: 1, minWidth: 0, overflow: 'hidden', borderRight: i < activeDays.length - 1 ? `1px solid ${BORDER}` : 'none', minHeight: 24 }}>
@@ -727,10 +727,10 @@ export default function CalendarPage({ viewSwitcher = null }) {
                   opacity: 0.97,
                 }}>
                   <div style={{ fontSize: 13, fontWeight: 700, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{dl.job.title}</div>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 15, color: '#fff', fontWeight: 800, letterSpacing: '-0.02em' }}>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 15, color: '#fff', fontWeight: 800, letterSpacing: '-0.02em' }}>
                     {minToTime(dl.startMin)}–{minToTime(dl.endMin)}
                   </div>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: 'rgba(255,255,255,0.75)' }}>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: 'rgba(255,255,255,0.75)' }}>
                     {new Date(dl.date + 'T00:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })}
                   </div>
                 </div>
@@ -742,7 +742,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
               {/* Time labels column — sticky-left so it stays visible during horizontal scroll */}
               <div style={{ width: GUTTER, flexShrink: 0, position: 'sticky', left: 0, zIndex: 10, background: BG, borderRight: `1px solid ${BORDER}` }}>
                 {HOURS.map(h => (
-                  <div key={h} style={{ position: 'absolute', top: (h - HOUR_START) * PX_PER_HOUR - 8, right: 8, fontFamily: "'Space Mono', monospace", fontSize: 12, color: MUTED, userSelect: 'none' }}>
+                  <div key={h} style={{ position: 'absolute', top: (h - HOUR_START) * PX_PER_HOUR - 8, right: 8, fontFamily: "'Geist Mono', monospace", fontSize: 12, color: MUTED, userSelect: 'none' }}>
                     {String(h).padStart(2, '0')}
                   </div>
                 ))}
@@ -812,7 +812,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
                             borderRadius: 4, pointerEvents: 'none', zIndex: 0, boxSizing: 'border-box',
                             display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-start', padding: '2px 4px',
                           }}>
-                            <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: member.color, opacity: 0.8, fontWeight: 700 }}>{member.initials}</span>
+                            <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: member.color, opacity: 0.8, fontWeight: 700 }}>{member.initials}</span>
                           </div>
                         )
                       })
@@ -850,7 +850,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
         <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 16, display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, marginBottom: 8, flexShrink: 0 }}>
             {DAY_NAMES.map(d => (
-              <div key={d} style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, textAlign: 'center', padding: '4px 0' }}>{d}</div>
+              <div key={d} style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, textAlign: 'center', padding: '4px 0' }}>{d}</div>
             ))}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gridAutoRows: 'minmax(96px, 1fr)', gap: 4, flex: 1 }}>
@@ -890,12 +890,12 @@ export default function CalendarPage({ viewSwitcher = null }) {
                         onDragEnd={handleDragEnd}
                         onClick={e => { e.stopPropagation(); openJob(job) }}
                         style={{ fontSize: 11, color: FG, background: `${clientColor}20`, borderLeft: `2px solid ${type?.color || A}`, borderRadius: 2, padding: '1px 5px', marginBottom: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'grab' }}>
-                        {job.start_time && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, marginRight: 4 }}>{job.start_time}</span>}
+                        {job.start_time && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, marginRight: 4 }}>{job.start_time}</span>}
                         {job.title}
                       </div>
                     )
                   })}
-                  {dayJobs.length > 3 && <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED }}>+{dayJobs.length - 3}</div>}
+                  {dayJobs.length > 3 && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED }}>+{dayJobs.length - 3}</div>}
                   {tasksForDate(date).slice(0, 2).map(t => {
                     const color = TASK_P_CAL[t.priority]?.color || '#A78BFA'
                     return (
@@ -905,7 +905,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
                       </div>
                     )
                   })}
-                  {tasksForDate(date).length > 2 && <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED }}>+{tasksForDate(date).length - 2} Aufgaben</div>}
+                  {tasksForDate(date).length > 2 && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED }}>+{tasksForDate(date).length - 2} Aufgaben</div>}
                 </div>
               )
             })}
@@ -920,7 +920,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
           <div style={{ padding: '8px 12px 4px', flexShrink: 0 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: 4 }}>
               {DAY_NAMES.map(d => (
-                <div key={d} style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, textAlign: 'center', padding: '2px 0' }}>{d}</div>
+                <div key={d} style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, textAlign: 'center', padding: '2px 0' }}>{d}</div>
               ))}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 2 }}>
@@ -972,7 +972,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
                 <>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                     <div>
-                      <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 13, fontWeight: 500, color: FG }}>{label}</div>
+                      <div style={{ fontFamily: "'Geist', sans-serif", fontSize: 13, fontWeight: 500, color: FG }}>{label}</div>
                       {(() => {
                         const selWfc = getWeatherForDate(weatherForecast, selectedMonthDate)
                         if (!selWfc) return null
@@ -982,7 +982,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3 }}>
                             {isWarn && <AlertTriangle size={10} color={sc} />}
                             <WeatherLine wfc={selWfc} size="lg" />
-                            <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: isWarn ? sc : MUTED }}>{selWfc.label}</span>
+                            <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: isWarn ? sc : MUTED }}>{selWfc.label}</span>
                           </div>
                         )
                       })()}
@@ -1003,7 +1003,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
                         <CheckSquare size={14} color={color} style={{ flexShrink: 0 }} />
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: 13, fontWeight: 500, color: FG, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.title}</div>
-                          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, marginTop: 2 }}>Aufgabe{t.due_date ? ` · fällig ${t.due_date}` : ''}</div>
+                          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, marginTop: 2 }}>Aufgabe{t.due_date ? ` · fällig ${t.due_date}` : ''}</div>
                         </div>
                       </div>
                     )
@@ -1019,7 +1019,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: 13, fontWeight: 500, color: FG, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{job.title}</div>
                           {(job.start_time || job.location) && (
-                            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, marginTop: 2 }}>
+                            <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, marginTop: 2 }}>
                               {job.start_time && <span>{job.start_time}{job.end_time ? ` – ${job.end_time}` : ''}</span>}
                               {job.start_time && job.location && <span style={{ margin: '0 4px' }}>·</span>}
                               {job.location && <span>{job.location}</span>}
@@ -1114,7 +1114,7 @@ function MiniMonth({ displayMonth, today, onMonthChange, onSelectDate, BORDER, F
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 2 }}>
         {MINI_DAY_NAMES.map(d => (
-          <div key={d} style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, textAlign: 'center', padding: '2px 0' }}>{d}</div>
+          <div key={d} style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, textAlign: 'center', padding: '2px 0' }}>{d}</div>
         ))}
         {days.map((date, i) => {
           if (!date) return <div key={`e-${i}`} />
@@ -1165,7 +1165,7 @@ function CalendarSidebar({ view, setView, gcalConnected, gcalCalendars, enabledC
 
         <div style={{ padding: '16px 20px', flex: 1 }}>
           {/* Heute Button */}
-          <button onClick={goTodayAll} className="lu-btn-ghost" style={{ width: '100%', padding: '10px 0', borderRadius: 8, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Space Grotesk', sans-serif", marginBottom: 20 }}>
+          <button onClick={goTodayAll} className="lu-btn-ghost" style={{ width: '100%', padding: '10px 0', borderRadius: 8, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif", marginBottom: 20 }}>
             Heute
           </button>
 
@@ -1179,7 +1179,7 @@ function CalendarSidebar({ view, setView, gcalConnected, gcalCalendars, enabledC
                 background: view === v.id ? A14 : 'transparent',
                 color: view === v.id ? A : FG,
                 fontWeight: view === v.id ? 700 : 400, fontSize: 14,
-                fontFamily: "'Space Grotesk', sans-serif",
+                fontFamily: "'Geist', sans-serif",
               }}>
                 {v.id === 'schedule' ? <List size={16} /> : <CalendarDays size={16} />}
                 {v.label}
@@ -1282,7 +1282,7 @@ function ScheduleView({ startDate, jobs, gcalEvents, projects, clients, today, o
           <div key={date} style={{ display: 'flex', borderBottom: `1px solid ${BORDER}` }}>
             {/* Date sidebar */}
             <div style={{ width: 72, flexShrink: 0, padding: '16px 12px 16px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: isToday ? A : MUTED, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: isToday ? A : MUTED, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 {d.toLocaleDateString('de-DE', { weekday: 'short' })}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32, borderRadius: '50%', background: isToday ? A : 'transparent', fontSize: 18, fontWeight: isToday ? 700 : 400, color: isToday ? 'var(--luma-on-a)' : FG }}>
@@ -1302,7 +1302,7 @@ function ScheduleView({ startDate, jobs, gcalEvents, projects, clients, today, o
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 13, fontWeight: 600, color: FG, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ev.title}</div>
                       {(ev.start_time || ev.location) && (
-                        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, marginTop: 2 }}>
+                        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, marginTop: 2 }}>
                           {ev.start_time && <span>{ev.start_time}{ev.end_time ? `–${ev.end_time}` : ''}</span>}
                           {ev.start_time && ev.location && <span style={{ margin: '0 4px' }}>·</span>}
                           {ev.location && <span>{ev.location}</span>}

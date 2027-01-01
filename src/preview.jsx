@@ -29,7 +29,7 @@ import './styles/ui.css'
    damit die Vorschau bei jedem Aufruf gleich aussieht. */
 
 const MOCK_PROJECTS = [
-  { id: 'mv-bew',       name: 'MV Tiny Forest',   client_id: 'bew' },
+  { id: 'mv-bew',       name: 'MV Microforest',   client_id: 'bew' },
   { id: 'blankenburg',  name: 'BL Blankenburg',   client_id: 'bew' },
   { id: 'h14',          name: 'H14 Hermannstr.',  client_id: 'jope' },
   { id: 'preussenpark', name: 'Preußenpark',      client_id: 'gruenflaeche' },
@@ -115,7 +115,7 @@ function ThemeSwitcher({ value, onChange }) {
 }
 
 function Preview() {
-  const [themeId, setThemeId] = useState('light')
+  const [themeId, setThemeId] = useState('luma')
   const [tab, setTab] = useState('woche')
   const [chip, setChip] = useState('offen')
 

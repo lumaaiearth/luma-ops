@@ -21,7 +21,7 @@ function PillSelect({ options, value, onChange, allowNull = false }) {
         const active = value === o.id
         return (
           <button key={o.id} type="button" onClick={() => onChange(allowNull && active ? null : o.id)}
-            style={{ padding: '5px 12px', borderRadius: 20, cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif",
+            style={{ padding: '5px 12px', borderRadius: 20, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif",
               background: active ? `${o.color}22` : 'transparent', border: `1px solid ${active ? o.color + '90' : BORDER}`,
               color: active ? o.color : MUTED, fontWeight: active ? 600 : 400 }}>
             {o.label}
@@ -68,7 +68,7 @@ function TagInput({ id, tags, onChange, placeholder, historyKey }) {
       ))}
       <input id={id} list={`${id}-history`} value={input} onChange={onInput} onKeyDown={onKey}
         onBlur={() => input.trim() && add(input)} placeholder={tags.length === 0 ? placeholder : ''}
-        style={{ border: 'none', background: 'transparent', outline: 'none', color: FG, fontFamily: "'Space Grotesk', sans-serif", fontSize: 13, flexGrow: 1, minWidth: 90, padding: '2px' }} />
+        style={{ border: 'none', background: 'transparent', outline: 'none', color: FG, fontFamily: "'Geist', sans-serif", fontSize: 13, flexGrow: 1, minWidth: 90, padding: '2px' }} />
       <datalist id={`${id}-history`}>
         {history.filter(t => !tags.includes(t)).map(t => <option key={t} value={t} />)}
       </datalist>
@@ -352,7 +352,7 @@ export default function TaskModal({ initialTask, defaults, onSave, onClose }) {
               <label style={LABEL_STYLE}>Ort</label>
               {(form.lat && form.lng) || form.project_id ? (
                 <button type="button" onClick={showOnMap}
-                  style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', color: A, cursor: 'pointer', fontSize: 11, fontFamily: "'Space Mono', monospace", marginBottom: 6 }}>
+                  style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', color: A, cursor: 'pointer', fontSize: 11, fontFamily: "'Geist Mono', monospace", marginBottom: 6 }}>
                   <ExternalLink size={11} /> Auf Karte zeigen
                 </button>
               ) : null}
@@ -368,7 +368,7 @@ export default function TaskModal({ initialTask, defaults, onSave, onClose }) {
                       className="lu-option"
                       style={{ padding: '9px 14px', borderBottom: i < locSuggestions.length - 1 ? `1px solid ${BORDER}` : 'none' }}>
                       <div style={{ fontSize: 13, color: FG, lineHeight: 1.3 }}>{item.display_name.split(',').slice(0, 2).join(',')}</div>
-                      <div style={{ fontSize: 10, color: MUTED, fontFamily: "'Space Mono', monospace", marginTop: 2 }}>{[item.address?.city || item.address?.town, item.address?.postcode].filter(Boolean).join(' · ')}</div>
+                      <div style={{ fontSize: 10, color: MUTED, fontFamily: "'Geist Mono', monospace", marginTop: 2 }}>{[item.address?.city || item.address?.town, item.address?.postcode].filter(Boolean).join(' · ')}</div>
                     </div>
                   ))}
                 </div>
@@ -466,7 +466,7 @@ export default function TaskModal({ initialTask, defaults, onSave, onClose }) {
                     const u = findPerson(e.user_id)
                     return (
                       <div key={e.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: MUTED }}>
-                        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, minWidth: 64 }}>{e.date}</span>
+                        <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, minWidth: 64 }}>{e.date}</span>
                         {u && <span style={{ color: u.color, minWidth: 44 }}>{u.name}</span>}
                         <span style={{ color: FG, fontWeight: 600, minWidth: 34 }}>{e.hours}h</span>
                         <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.description}</span>
@@ -501,18 +501,18 @@ export default function TaskModal({ initialTask, defaults, onSave, onClose }) {
             left={
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <button type="button" onClick={convertToJob} title="Aus dieser Aufgabe einen terminierten Einsatz erstellen" className="lu-btn-ghost"
-                  style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 14px', borderRadius: 6, background: 'transparent', border: `1px solid color-mix(in srgb, ${A} 33%, transparent)`, color: A, cursor: 'pointer', fontSize: 13, fontFamily: "'Space Grotesk', sans-serif" }}>
+                  style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 14px', borderRadius: 6, background: 'transparent', border: `1px solid color-mix(in srgb, ${A} 33%, transparent)`, color: A, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>
                   <CalendarPlus size={14} /> In Einsatz umwandeln
                 </button>
                 {editing && (
                   <button type="button" onClick={handleArchiveToggle} title={isArchived ? 'Aufgabe wieder aktiv setzen' : 'Aufgabe ins Archiv verschieben'} className="lu-btn-ghost"
-                    style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 14px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Space Grotesk', sans-serif" }}>
+                    style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 14px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>
                     {isArchived ? <><ArchiveRestore size={14} /> Aus Archiv holen</> : <><Archive size={14} /> Archivieren</>}
                   </button>
                 )}
                 {editing && (
                   <button type="button" onClick={handleDelete} title={isArchived ? 'Aufgabe endgültig löschen' : 'Aufgabe in den Papierkorb verschieben'} className="lu-btn-danger"
-                    style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 14px', borderRadius: 6, background: 'transparent', border: `1px solid color-mix(in srgb, var(--luma-danger) 35%, transparent)`, color: 'var(--luma-danger)', cursor: 'pointer', fontSize: 13, fontFamily: "'Space Grotesk', sans-serif" }}>
+                    style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 14px', borderRadius: 6, background: 'transparent', border: `1px solid color-mix(in srgb, var(--luma-danger) 35%, transparent)`, color: 'var(--luma-danger)', cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>
                     <Trash2 size={14} /> {isArchived ? 'Endgültig löschen' : 'Löschen'}
                   </button>
                 )}

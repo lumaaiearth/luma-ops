@@ -60,18 +60,18 @@ export default function TaskFiles({ taskId, uploadedBy }) {
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+        <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
           Dateien {files.length > 0 && `(${files.length})`}
         </span>
         <button type="button" onClick={() => inputRef.current?.click()} disabled={uploading}
-          style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 5, border: `1px solid ${BORDER}`, background: 'transparent', color: uploading ? MUTED : A, cursor: uploading ? 'default' : 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif" }}>
+          style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 5, border: `1px solid ${BORDER}`, background: 'transparent', color: uploading ? MUTED : A, cursor: uploading ? 'default' : 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif" }}>
           {uploading ? <Loader size={13} style={{ animation: 'spin 1s linear infinite' }} /> : <Paperclip size={13} />}
           {uploading ? 'Hochladen…' : 'Datei anhängen'}
         </button>
         <input ref={inputRef} type="file" multiple style={{ display: 'none' }} onChange={e => handleFiles(e.target.files)} />
       </div>
       {error && (
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: '#ef4444', marginBottom: 6, padding: '4px 8px', background: 'rgba(239,68,68,0.1)', borderRadius: 4, border: '1px solid rgba(239,68,68,0.25)' }}>{error}</div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: '#ef4444', marginBottom: 6, padding: '4px 8px', background: 'rgba(239,68,68,0.1)', borderRadius: 4, border: '1px solid rgba(239,68,68,0.25)' }}>{error}</div>
       )}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         {files.map(f => (
@@ -79,14 +79,14 @@ export default function TaskFiles({ taskId, uploadedBy }) {
             <FileText size={14} color={A} style={{ flexShrink: 0 }} />
             <SpeicherLink href={f.url} target="_blank" rel="noreferrer" style={{ flex: 1, minWidth: 0, fontSize: 13, color: FG, textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</SpeicherLink>
             {f._pending && <span title="Wird bei Netz hochgeladen" style={{ fontSize: 10, color: '#f59e0b', flexShrink: 0 }}>⏳</span>}
-            {f.size ? <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, flexShrink: 0 }}>{fmtSize(f.size)}</span> : null}
+            {f.size ? <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, flexShrink: 0 }}>{fmtSize(f.size)}</span> : null}
             <SpeicherLink href={f.url} target="_blank" rel="noreferrer" download style={{ color: MUTED, display: 'flex', flexShrink: 0 }}><Download size={13} /></SpeicherLink>
             <button type="button" onClick={() => handleDelete(f)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: MUTED, display: 'flex', flexShrink: 0, padding: 0 }}><Trash2 size={12} /></button>
           </div>
         ))}
         {files.length === 0 && !uploading && (
           <div onClick={() => inputRef.current?.click()}
-            style={{ border: `1px dashed ${BORDER}`, borderRadius: 6, padding: '14px', textAlign: 'center', cursor: 'pointer', color: MUTED, fontSize: 12, fontFamily: "'Space Mono', monospace" }}
+            style={{ border: `1px dashed ${BORDER}`, borderRadius: 6, padding: '14px', textAlign: 'center', cursor: 'pointer', color: MUTED, fontSize: 12, fontFamily: "'Geist Mono', monospace" }}
             onMouseEnter={e => e.currentTarget.style.borderColor = `color-mix(in srgb, ${A} 38%, transparent)`}
             onMouseLeave={e => e.currentTarget.style.borderColor = BORDER}>
             PDF, Angebote, Lieferscheine… anhängen

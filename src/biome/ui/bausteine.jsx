@@ -14,8 +14,8 @@ import { SURFACE, BORDER, FG, MUTED, CARD, WARN } from '../../lib/theme.js'
 import { FEHLT } from '../format.js'
 
 
-export const MONO = "'Space Mono', monospace"
-export const SANS = "'Space Grotesk', sans-serif"
+export const MONO = "'Geist Mono', monospace"
+export const SANS = "'Geist', sans-serif"
 
 export const LABEL = {
   fontFamily: MONO, fontSize: 9, letterSpacing: '0.09em',

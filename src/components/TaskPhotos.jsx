@@ -82,18 +82,18 @@ export default function TaskPhotos({ taskId, uploadedBy }) {
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+        <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
           Fotos {photos.length > 0 && `(${photos.length})`}
         </span>
         <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading}
-          style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 5, border: `1px solid ${BORDER}`, background: 'transparent', color: uploading ? MUTED : A, cursor: uploading ? 'default' : 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif" }}>
+          style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 5, border: `1px solid ${BORDER}`, background: 'transparent', color: uploading ? MUTED : A, cursor: uploading ? 'default' : 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif" }}>
           {uploading ? <Loader size={13} style={{ animation: 'spin 1s linear infinite' }} /> : <Camera size={13} />}
           {uploading ? 'Hochladen…' : 'Foto hinzufügen'}
         </button>
         <input ref={fileRef} type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={e => handleFiles(e.target.files)} />
       </div>
       {uploadError && (
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: '#ef4444', marginTop: 4, padding: '4px 8px', background: 'rgba(239,68,68,0.1)', borderRadius: 4, border: '1px solid rgba(239,68,68,0.25)' }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: '#ef4444', marginTop: 4, padding: '4px 8px', background: 'rgba(239,68,68,0.1)', borderRadius: 4, border: '1px solid rgba(239,68,68,0.25)' }}>
           {uploadError}
         </div>
       )}
@@ -113,7 +113,7 @@ export default function TaskPhotos({ taskId, uploadedBy }) {
 
       {photos.length === 0 && !uploading && (
         <div onClick={() => fileRef.current?.click()}
-          style={{ border: `1px dashed ${BORDER}`, borderRadius: 6, padding: '20px', textAlign: 'center', cursor: 'pointer', color: MUTED, fontSize: 12, fontFamily: "'Space Mono', monospace" }}
+          style={{ border: `1px dashed ${BORDER}`, borderRadius: 6, padding: '20px', textAlign: 'center', cursor: 'pointer', color: MUTED, fontSize: 12, fontFamily: "'Geist Mono', monospace" }}
           onMouseEnter={e => e.currentTarget.style.borderColor = `color-mix(in srgb, ${A} 38%, transparent)`}
           onMouseLeave={e => e.currentTarget.style.borderColor = BORDER}>
           Fotos tippen oder ablegen

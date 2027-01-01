@@ -7,7 +7,7 @@
     <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <meta name="theme-color" content="#080f14" />
+    <meta name="theme-color" content="#F2EDE1" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="LUMA Ops" />
@@ -52,7 +52,7 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <script>
       // Boot-Farben passend zum gespeicherten Theme (Standard: hell),
       // damit der Ladebildschirm nicht in der falschen Farbe aufblitzt.
@@ -61,15 +61,13 @@
         // damit der Ladebildschirm nicht in einer anderen Farbe aufblitzt als
         // die App danach. Entfallene Theme-Ids zeigen auf ihren Nachfolger.
         var BOOT = {
-          forest:   { bg: '#070d12', fg: '#f0f7fc', a: '#09BE60', dark: 1 },
-          terminal: { bg: '#000000', fg: '#ffffff', a: '#00FF88', dark: 1 },
-          light:    { bg: '#f4f5f6', fg: '#15181b', a: '#047A3C', dark: 0 },
-          sand:     { bg: '#f8f5f0', fg: '#241c14', a: '#B4531F', dark: 0 },
+          'luma':        { bg: '#F2EDE1', fg: '#111111', a: '#1F3D2E', dark: 0 },
+          'luma-dunkel': { bg: '#14271E', fg: '#F2EDE1', a: '#F2EDE1', dark: 1 },
         }
-        var RETIRED = { navy: 'forest', ocean: 'forest', violet: 'forest', graphite: 'forest', sunset: 'forest', sky: 'light' }
-        var t = 'light'
-        try { t = localStorage.getItem('luma-theme') || 'light' } catch (e) {}
-        var c = BOOT[t] || BOOT[RETIRED[t]] || BOOT.light
+        var RETIRED = { navy: 'luma-dunkel', ocean: 'luma-dunkel', violet: 'luma-dunkel', graphite: 'luma-dunkel', sunset: 'luma-dunkel', forest: 'luma-dunkel', terminal: 'luma-dunkel', sky: 'luma', light: 'luma', sand: 'luma' }
+        var t = 'luma'
+        try { t = localStorage.getItem('luma-theme') || 'luma' } catch (e) {}
+        var c = BOOT[t] || BOOT[RETIRED[t]] || BOOT.luma
         var r = document.documentElement
         r.style.setProperty('--boot-bg', c.bg)
         r.style.setProperty('--boot-fg', c.fg)
@@ -93,7 +91,7 @@
       #root { overflow-y: auto; -webkit-overflow-scrolling: touch; }
       body {
         position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none;
-        font-family: 'Space Grotesk', sans-serif; background: var(--boot-bg, #eef0ec); color: var(--boot-fg, #0a1409); -webkit-font-smoothing: antialiased;
+        font-family: 'Geist', sans-serif; background: var(--boot-bg, #F2EDE1); color: var(--boot-fg, #111111); -webkit-font-smoothing: antialiased;
       }
       /* Scrollbars, Selects & Statusfarben sind theme-abhängig → src/styles/ui.css */
       button { font-family: inherit; }
@@ -102,20 +100,20 @@
       /* ── LUMA Loading Screen ── */
       #luma-loader {
         position: fixed; inset: 0; z-index: 99999;
-        background: var(--boot-bg, #eef0ec);
+        background: var(--boot-bg, #F2EDE1);
         display: flex; flex-direction: column; align-items: center; justify-content: center;
         gap: 0;
         transition: opacity 0.45s ease;
       }
       #luma-loader .ll-brand {
-        font-family: 'Space Mono', monospace;
-        font-size: 11px; color: var(--boot-a, #047A3C);
+        font-family: 'Geist Mono', monospace;
+        font-size: 11px; color: var(--boot-a, #1F3D2E);
         letter-spacing: 0.22em; text-transform: uppercase;
         margin-bottom: 4px;
       }
       #luma-loader .ll-ops {
-        font-family: 'Space Grotesk', sans-serif;
-        font-size: 32px; font-weight: 300; color: var(--boot-fg, #0a1409);
+        font-family: 'Geist', sans-serif;
+        font-size: 32px; font-weight: 300; color: var(--boot-fg, #111111);
         letter-spacing: -0.03em; margin-bottom: 44px;
       }
       #luma-loader .ll-track {
@@ -125,9 +123,9 @@
       }
       #luma-loader .ll-fill {
         height: 100%; width: 0%;
-        background: var(--boot-a, #047A3C);
+        background: var(--boot-a, #1F3D2E);
         border-radius: 2px;
-        box-shadow: 0 0 10px color-mix(in srgb, var(--boot-a, #047A3C) 45%, transparent);
+        box-shadow: 0 0 10px color-mix(in srgb, var(--boot-a, #1F3D2E) 45%, transparent);
         animation: ll-progress 1.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
         transition: width 0.3s ease;
       }

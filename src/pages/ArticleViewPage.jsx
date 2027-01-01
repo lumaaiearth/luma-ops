@@ -84,7 +84,7 @@ function renderMarkdown(text) {
                       borderBottom: `1px solid ${BORDER}`,
                       color: ri === 0 ? FG : MUTED,
                       fontWeight: ri === 0 ? 600 : 400,
-                      fontFamily: ri === 0 ? "'Space Mono', monospace" : 'inherit',
+                      fontFamily: ri === 0 ? "'Geist Mono', monospace" : 'inherit',
                       fontSize: ri === 0 ? 11 : 13,
                     }}>
                       {inlineFormat(cell.trim())}
@@ -189,14 +189,14 @@ export default function ArticleViewPage() {
       {/* Header bar */}
       <div style={{ background: SURFACE, borderBottom: `1px solid ${BORDER}`, padding: '16px 24px' }}>
         <button onClick={() => navigate('/analyse')}
-          style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', color: MUTED, cursor: 'pointer', fontSize: 13, marginBottom: 12, padding: 0, fontFamily: "'Space Grotesk', sans-serif" }}>
+          style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', color: MUTED, cursor: 'pointer', fontSize: 13, marginBottom: 12, padding: 0, fontFamily: "'Geist', sans-serif" }}>
           <ArrowLeft size={14} /> Analysen
         </button>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           {article.tags.map(t => (
             <span key={t} style={{ fontSize: 10, fontWeight: 700, background: `${color}18`, color, padding: '3px 10px', borderRadius: 100, letterSpacing: '0.06em', textTransform: 'uppercase', border: `1px solid ${color}30` }}>{t}</span>
           ))}
-          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>{article.region} · {article.date}</span>
+          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>{article.region} · {article.date}</span>
         </div>
       </div>
 
@@ -207,13 +207,13 @@ export default function ArticleViewPage() {
           {article.kpis.map(k => (
             <div key={k.label} style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: '14px 16px', textAlign: 'center' }}>
               <div style={{ fontSize: 22, fontWeight: 700, color, letterSpacing: '-0.03em', marginBottom: 4 }}>{k.value}</div>
-              <div style={{ fontSize: 10, color: MUTED, fontFamily: "'Space Mono', monospace", letterSpacing: '0.06em' }}>{k.label}</div>
+              <div style={{ fontSize: 10, color: MUTED, fontFamily: "'Geist Mono', monospace", letterSpacing: '0.06em' }}>{k.label}</div>
             </div>
           ))}
         </div>
 
         {/* Rendered article */}
-        <div style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+        <div style={{ fontFamily: "'Geist', sans-serif" }}>
           {renderMarkdown(article.content)}
         </div>
       </div>

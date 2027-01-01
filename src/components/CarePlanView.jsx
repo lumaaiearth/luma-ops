@@ -14,7 +14,7 @@ export default function CarePlanView({ plan = [], area_m2 = null, site = null, s
   if (!care) return null
 
   const card = { background: cardBg, borderRadius: 12, padding: '16px 18px', boxShadow: shadow, marginBottom: 12 }
-  const hd = { fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12, fontWeight: L ? 700 : 400 }
+  const hd = { fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12, fontWeight: L ? 700 : 400 }
   const eur = v => v.toLocaleString('de-DE') + ' €'
 
   return (
@@ -100,7 +100,7 @@ export default function CarePlanView({ plan = [], area_m2 = null, site = null, s
             border: `1px solid ${BORDER}`, borderRadius: 8, padding: '7px 9px',
             background: m.eintraege.length > 1 || (m.eintraege.length === 1 && !m.eintraege[0].startsWith('Ruhephase')) ? (L ? 'rgba(4,122,60,0.05)' : 'rgba(255,255,255,0.03)') : 'transparent',
           }}>
-            <div style={{ fontSize: 10, color: MUTED, fontFamily: "'Space Mono', monospace", marginBottom: 3 }}>{m.name}</div>
+            <div style={{ fontSize: 10, color: MUTED, fontFamily: "'Geist Mono', monospace", marginBottom: 3 }}>{m.name}</div>
             {m.eintraege.length
               ? m.eintraege.map((e, i) => <div key={i} style={{ fontSize: 11, color: FG, lineHeight: 1.4 }}>· {e}</div>)
               : <div style={{ fontSize: 11, color: MUTED }}>—</div>}

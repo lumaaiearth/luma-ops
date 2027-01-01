@@ -31,7 +31,7 @@ export function AvailabilityEditor({ teamId, color, availability, onChange }) {
 
   return (
     <div style={{ marginBottom: 10 }}>
-      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 8.5, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 5 }}>
+      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8.5, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 5 }}>
         Verfügbarkeit
       </div>
       <div style={{ display: 'flex', gap: 3, marginBottom: 5 }}>
@@ -41,7 +41,7 @@ export function AvailabilityEditor({ teamId, color, availability, onChange }) {
             <button key={key} onClick={() => toggleDay(key)} title={on ? 'verfügbar — klicken zum Entfernen' : 'klicken = verfügbar'}
               style={{
                 flex: 1, padding: '3px 0', borderRadius: 5, cursor: 'pointer', fontSize: 10,
-                fontFamily: "'Space Mono', monospace", fontWeight: on ? 700 : 400,
+                fontFamily: "'Geist Mono', monospace", fontWeight: on ? 700 : 400,
                 background: on ? `${color}22` : 'transparent',
                 border: `1px solid ${on ? color : BORDER}`,
                 color: on ? color : MUTED,
@@ -55,7 +55,7 @@ export function AvailabilityEditor({ teamId, color, availability, onChange }) {
         <div style={{ display: 'flex', gap: 4 }}>
           <input value={noteVal} onChange={e => setNoteVal(e.target.value)} autoFocus
             onKeyDown={e => { if (e.key === 'Enter') saveNote(); if (e.key === 'Escape') setEditingNote(false) }}
-            style={{ flex: 1, background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: 5, padding: '3px 7px', color: FG, fontSize: 11, outline: 'none', fontFamily: "'Space Grotesk', sans-serif" }} />
+            style={{ flex: 1, background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: 5, padding: '3px 7px', color: FG, fontSize: 11, outline: 'none', fontFamily: "'Geist', sans-serif" }} />
           <button onClick={saveNote} style={{ padding: '3px 9px', borderRadius: 5, border: 'none', background: A, color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 10 }}>OK</button>
         </div>
       ) : (
@@ -112,7 +112,7 @@ export default function TeamPage() {
                 <Avatar initials={u.initials} color={u.color} size={40} src={prof?.avatar_url || null} title={u.name} />
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: 15, fontWeight: 500, color: FG }}>{prof?.name || u.name}</div>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.1em' }}>{u.role}</div>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.1em' }}>{u.role}</div>
                 </div>
               </div>
 
@@ -141,19 +141,19 @@ export default function TeamPage() {
 
               {todayJob ? (
                 <div style={{ padding: '8px 10px', background: `${u.color}14`, border: `1px solid ${u.color}30`, borderRadius: 6, marginBottom: 8 }}>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: u.color, marginBottom: 2 }}>HEUTE</div>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: u.color, marginBottom: 2 }}>HEUTE</div>
                   <div style={{ fontSize: 12, color: FG }}>{todayJob.title}</div>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>
                     {projects.find(p => p.id === todayJob.project_id)?.name}
                   </div>
                 </div>
               ) : (
                 <div style={{ padding: '8px 10px', background: 'rgba(255,255,255,0.02)', border: `1px solid ${BORDER}`, borderRadius: 6, marginBottom: 8 }}>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>Heute kein Einsatz</div>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>Heute kein Einsatz</div>
                 </div>
               )}
 
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>
+              <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>
                 {myJobs.length} Einsätze nächste 7 Tage
               </div>
             </div>
@@ -163,11 +163,11 @@ export default function TeamPage() {
 
       {/* Freelancer / Selbstständige */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase' }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase' }}>
           Freelancer &amp; Selbstständige ({freelancers.filter(f => f.active !== false).length})
         </div>
         <button onClick={() => navigate('/data?tab=people')} className="lu-btn-ghost"
-          style={{ padding: '5px 12px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 11, fontFamily: "'Space Grotesk', sans-serif" }}>
+          style={{ padding: '5px 12px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 11, fontFamily: "'Geist', sans-serif" }}>
           Verwalten →
         </button>
       </div>
@@ -186,7 +186,7 @@ export default function TeamPage() {
                   <Avatar initials={p.initials} color={p.color} size={32} title={p.name} src={avatarFor(p.id)} />
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: 14, fontWeight: 500, color: FG, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</div>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.1em' }}>{p.firma || 'Freelancer'}</div>
+                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.1em' }}>{p.firma || 'Freelancer'}</div>
                   </div>
                 </div>
                 {(p.phone || p.email) && (
@@ -195,7 +195,7 @@ export default function TeamPage() {
                     {p.email && <a href={`mailto:${p.email}`} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: FG, textDecoration: 'none' }}><Mail size={11} color={p.color} /> {p.email}</a>}
                   </div>
                 )}
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: todayJob ? p.color : MUTED }}>
+                <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: todayJob ? p.color : MUTED }}>
                   {todayJob ? `Heute: ${todayJob.title}` : `${myJobs.length} Einsätze nächste 7 Tage`}
                 </div>
               </div>
@@ -205,7 +205,7 @@ export default function TeamPage() {
       )}
 
       {/* Telegram groups */}
-      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 12 }}>
+      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 12 }}>
         Telegram-Gruppen
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 24 }}>
@@ -216,7 +216,7 @@ export default function TeamPage() {
             </div>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 14, fontWeight: 500, color: FG, marginBottom: 2 }}>{g.name}</div>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>{g.desc}</div>
+              <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>{g.desc}</div>
             </div>
             <div style={{ display: 'flex', gap: 4 }}>
               {g.members.map(id => {
@@ -226,7 +226,7 @@ export default function TeamPage() {
                 ) : null
               })}
             </div>
-            <div style={{ padding: '4px 10px', borderRadius: 4, background: `${g.color}18`, border: `1px solid ${g.color}30`, fontFamily: "'Space Mono', monospace", fontSize: 9, color: g.color }}>
+            <div style={{ padding: '4px 10px', borderRadius: 4, background: `${g.color}18`, border: `1px solid ${g.color}30`, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: g.color }}>
               Verbinden →
             </div>
           </div>
@@ -235,7 +235,7 @@ export default function TeamPage() {
 
       {/* Telegram integration note */}
       <div style={{ padding: '16px 20px', background: A08, border: `1px solid ${A20}`, borderRadius: 8 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: A, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 6 }}>Telegram-Integration</div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 6 }}>Telegram-Integration</div>
         <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.65 }}>
           Geplant: Neue Einsätze werden automatisch in die passende Gruppe gepostet — Pflege-Jobs → LUMA Pflege, Projektthemen → LUMA PM. Einsatz-Bestätigung und Status-Updates direkt per Telegram möglich.
         </div>

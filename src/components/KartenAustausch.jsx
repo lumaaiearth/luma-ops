@@ -23,7 +23,7 @@ const dateiName = s => (s || 'karte').toLowerCase().replace(/[äöüß]/g, c => 
 const knopf = (aktiv = false) => ({
   display: 'flex', alignItems: 'center', gap: 6, padding: '7px 11px', borderRadius: 8, cursor: 'pointer',
   border: `1px solid ${aktiv ? A : BORDER}`, background: aktiv ? A14 : 'transparent', color: aktiv ? A : FG,
-  fontSize: 12, fontFamily: "'Space Grotesk', sans-serif",
+  fontSize: 12, fontFamily: "'Geist', sans-serif",
 })
 const ueberschrift = { fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', color: MUTED, margin: '0 0 8px' }
 
@@ -79,7 +79,7 @@ export default function KartenAustausch({ sichtbare, alleObjekte, projects, stan
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 3000, background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div onClick={e => e.stopPropagation()} data-test="austausch-dialog" className="lu-fade-in"
-        style={{ width: '100%', maxWidth: 460, maxHeight: '90vh', overflowY: 'auto', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 18, color: FG, fontFamily: "'Space Grotesk', sans-serif" }}>
+        style={{ width: '100%', maxWidth: 460, maxHeight: '90vh', overflowY: 'auto', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 18, color: FG, fontFamily: "'Geist', sans-serif" }}>
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: 14 }}>
           <div style={{ flex: 1, fontSize: 15, fontWeight: 600 }}>Import / Export</div>
           <button onClick={onClose} title="Schließen" style={{ background: 'none', border: 'none', color: MUTED, cursor: 'pointer' }}><X size={16} /></button>

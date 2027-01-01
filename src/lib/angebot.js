@@ -107,7 +107,7 @@ export function baueAngebotHtml(offer, opts = {}) {
     * { box-sizing: border-box; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
            color: #1a2b22; margin: 40px; font-size: 12px; line-height: 1.55; }
-    .brand { font-size: 11px; letter-spacing: 0.24em; color: #08AA56; font-weight: 700; text-transform: uppercase; }
+    .brand { font-size: 11px; letter-spacing: 0.24em; color: #1F3D2E; font-weight: 700; text-transform: uppercase; }
     .kopf { display: flex; justify-content: space-between; gap: 24px; margin: 18px 0 28px; }
     .kopf .meta { color: #6b7280; font-size: 11px; }
     h1 { font-size: 20px; margin: 0 0 4px; letter-spacing: -0.01em; }

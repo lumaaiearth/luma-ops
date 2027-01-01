@@ -588,7 +588,7 @@ Eine Metastudie (Dhote et al., 2021, *Ecological Engineering*) dokumentiert für
 
 Mehrere Berliner Bezirke haben in den letzten Jahren Miyawaki-Testpflanzungen realisiert:
 
-- **Neukölln**: Tiny Forest auf dem Tempelhofer Feld (2023) — 150 m², 300 Pflanzen aus 20 heimischen Arten
+- **Neukölln**: Microforest auf dem Tempelhofer Feld (2023) — 150 m², 300 Pflanzen aus 20 heimischen Arten
 - **Lichtenberg**: Schul-Miyawaki-Wald im Rahmen des Klimaschutzprogramms — pädagogisch genutzt
 - **Spandau**: Revitalisierung einer Industriebrache mit 400 m² Miyawaki-Wald — nach 2 Jahren erste Nachweise von Blaumeise, Haussperling und Kohlmeise als Brüter
 

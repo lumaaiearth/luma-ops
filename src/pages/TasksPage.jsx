@@ -121,7 +121,7 @@ export default function TasksPage() {
     setBoardModal(null)
   }
 
-  const SELECT_STYLE = { background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 6, padding: '7px 10px', color: FG, fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", outline: 'none', cursor: 'pointer' }
+  const SELECT_STYLE = { background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 6, padding: '7px 10px', color: FG, fontSize: 12, fontFamily: "'Geist', sans-serif", outline: 'none', cursor: 'pointer' }
 
   // ── Board switcher entry ──
   function BoardChip({ id, label, emoji, color, count, onEdit }) {
@@ -131,7 +131,7 @@ export default function TasksPage() {
         style={{ display: 'flex', alignItems: 'center', gap: 8, width: isMobile ? 'auto' : '100%', flexShrink: 0, padding: '8px 10px', borderRadius: 8, border: `1px solid ${active ? `color-mix(in srgb, ${color || A} 44%, transparent)` : 'transparent'}`, background: active ? `color-mix(in srgb, ${color || A} 10%, transparent)` : 'transparent', cursor: 'pointer', textAlign: 'left', whiteSpace: 'nowrap', color: MUTED }}>
         <span style={{ fontSize: 14, width: 18, textAlign: 'center' }}>{emoji}</span>
         <span style={{ fontSize: 13, color: active ? (color || A) : FG, fontWeight: active ? 600 : 400, flex: 1 }}>{label}</span>
-        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>{count}</span>
+        <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>{count}</span>
         {onEdit && active && !isMobile && (
           <span onClick={e => { e.stopPropagation(); onEdit() }} style={{ color: MUTED, display: 'flex', cursor: 'pointer' }}><Settings2 size={13} /></span>
         )}
@@ -141,10 +141,10 @@ export default function TasksPage() {
 
   const switcher = (
     <div style={{ display: 'flex', flexDirection: isMobile ? 'row' : 'column', gap: 3, overflowX: isMobile ? 'auto' : 'visible', paddingBottom: isMobile ? 4 : 0 }}>
-      {!isMobile && <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', padding: '4px 10px 6px' }}>Ansicht</div>}
+      {!isMobile && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', padding: '4px 10px 6px' }}>Ansicht</div>}
       <BoardChip id="all"  label="Alle Aufgaben" emoji={<Layers size={14} style={{ verticalAlign: 'middle' }} />} color={A} count={tasks.filter(t => showArchive || t.status !== 'archive').length} />
       <BoardChip id="mine" label="Meine" emoji={<Star size={14} style={{ verticalAlign: 'middle' }} />} color={A} count={tasks.filter(t => isMine(t) && isOpen(t)).length} />
-      {!isMobile && <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', padding: '10px 10px 6px' }}>Bereiche</div>}
+      {!isMobile && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', padding: '10px 10px 6px' }}>Bereiche</div>}
       {sortedBoards.map(b => (
         <BoardChip key={b.id} id={b.id} label={b.name} emoji={b.emoji} color={b.color}
           count={tasks.filter(t => t.board_id === b.id && isOpen(t)).length}
@@ -183,7 +183,7 @@ export default function TasksPage() {
                   : activeBoard === 'trash' ? 'Papierkorb'
                   : 'Offene Aufgaben'}
               </h1>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: MUTED, marginTop: 2 }}>
+              <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED, marginTop: 2 }}>
                 {activeBoard === 'trash' ? `${deletedTasks.length} gelöscht` : `${scoped.filter(isOpen).length} offen · ${scoped.length} gesamt`}
               </div>
             </div>
@@ -216,7 +216,7 @@ export default function TasksPage() {
               {kpis.map(([label, val, color]) => (
                 <div key={label} style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: '8px 16px', minWidth: 92 }}>
                   <div style={{ fontSize: 22, fontWeight: 300, color, letterSpacing: '-0.02em', lineHeight: 1 }}>{val}</div>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginTop: 4 }}>{label}</div>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginTop: 4 }}>{label}</div>
                 </div>
               ))}
             </div>
@@ -229,7 +229,7 @@ export default function TasksPage() {
           <div style={{ display: 'flex', gap: 2, background: SURFACE, borderRadius: 14, padding: 4, border: `1px solid ${BORDER}` }}>
             {[['board', 'Board', LayoutGrid], ['todo', 'ToDo', ListChecks], ['list', 'Liste', ListIcon]].map(([id, label, Icon]) => (
               <button key={id} onClick={() => setView(id)}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 6, border: 'none', background: view === id ? A : 'transparent', color: view === id ? 'var(--luma-on-a)' : MUTED, cursor: 'pointer', fontSize: 13, fontWeight: view === id ? 500 : 400, fontFamily: "'Space Grotesk', sans-serif" }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 6, border: 'none', background: view === id ? A : 'transparent', color: view === id ? 'var(--luma-on-a)' : MUTED, cursor: 'pointer', fontSize: 13, fontWeight: view === id ? 500 : 400, fontFamily: "'Geist', sans-serif" }}>
                 <Icon size={14} /> {label}
               </button>
             ))}
@@ -270,7 +270,7 @@ export default function TasksPage() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px 10px' }}>
                     <span style={{ width: 8, height: 8, borderRadius: '50%', background: col.color }} />
                     <span style={{ fontSize: 13, fontWeight: 600, color: FG }}>{col.label}</span>
-                    <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: MUTED, marginLeft: 'auto' }}>{colTasks.length}</span>
+                    <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED, marginLeft: 'auto' }}>{colTasks.length}</span>
                     <button onClick={() => setModal(newTaskDefaults({ status: col.id }))} title="Aufgabe hinzufügen"
                       style={{ background: 'transparent', border: 'none', color: MUTED, cursor: 'pointer', padding: 2, display: 'flex' }}><Plus size={14} /></button>
                   </div>
@@ -282,7 +282,7 @@ export default function TasksPage() {
                         onCycle={() => cycleStatus(t, setTaskStatus)}
                         draggable onDragStart={() => setDragId(t.id)} onDragEnd={() => { setDragId(null); setDragOver(null) }} />
                     ))}
-                    {colTasks.length === 0 && <div style={{ padding: '14px 8px', textAlign: 'center', color: MUTED, fontFamily: "'Space Mono', monospace", fontSize: 10, opacity: 0.6 }}>–</div>}
+                    {colTasks.length === 0 && <div style={{ padding: '14px 8px', textAlign: 'center', color: MUTED, fontFamily: "'Geist Mono', monospace", fontSize: 10, opacity: 0.6 }}>–</div>}
                   </div>
                 </div>
               )
@@ -308,7 +308,7 @@ export default function TasksPage() {
         {/* PAPIERKORB */}
         {activeBoard === 'trash' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: MUTED, marginBottom: 4 }}>
+            <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED, marginBottom: 4 }}>
               Gelöschte Aufgaben — wiederherstellen oder endgültig entfernen.
             </div>
             {deletedTasks.length === 0 && (
@@ -321,7 +321,7 @@ export default function TasksPage() {
                 <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 14px', background: SURFACE, border: `1px solid ${BORDER}`, borderLeft: `3px solid ${prio?.color || BORDER}`, borderRadius: 14 }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 13, color: FG, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.title}</div>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, marginTop: 2 }}>
+                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, marginTop: 2 }}>
                       {project ? project.name + ' · ' : ''}gelöscht {t.deleted_at ? formatDate(t.deleted_at.slice(0, 10)) : ''}
                     </div>
                   </div>
@@ -384,7 +384,7 @@ function LocationLink({ task, navigate }) {
   }
   return (
     <button onClick={go} title="Auf Karte zeigen"
-      style={{ display: 'inline-flex', alignItems: 'center', gap: 3, background: 'none', border: 'none', color: MUTED, cursor: 'pointer', fontFamily: "'Space Mono', monospace", fontSize: 9, padding: 0, maxWidth: 140, overflow: 'hidden' }}>
+      style={{ display: 'inline-flex', alignItems: 'center', gap: 3, background: 'none', border: 'none', color: MUTED, cursor: 'pointer', fontFamily: "'Geist Mono', monospace", fontSize: 9, padding: 0, maxWidth: 140, overflow: 'hidden' }}>
       <MapPin size={10} color={A} /><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label || 'Karte'}</span>
     </button>
   )
@@ -417,13 +417,13 @@ function TaskCard({ task, projects, clients, boards, today, navigate, weatherFor
       <div style={{ fontSize: 13, fontWeight: 500, color: done ? MUTED : FG, textDecoration: task.status === 'archive' ? 'line-through' : 'none', lineHeight: 1.35, paddingRight: 20, marginBottom: 8 }}>{task.title}</div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginBottom: 8 }}>
-        {showBoard && board && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: board.color, background: `${board.color}18`, border: `1px solid ${board.color}30`, padding: '1px 6px', borderRadius: 4 }}>{board.emoji} {board.name}</span>}
-        {client && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: client.color || A, background: `color-mix(in srgb, ${client.color || A} 10%, transparent)`, padding: '1px 6px', borderRadius: 4 }}>{client.name.split(' ')[0]}</span>}
-        {project && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, background: A06, padding: '1px 6px', borderRadius: 4 }}>{project.name}</span>}
-        {type && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: type.color, padding: '1px 4px' }}>{type.label}</span>}
+        {showBoard && board && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: board.color, background: `${board.color}18`, border: `1px solid ${board.color}30`, padding: '1px 6px', borderRadius: 4 }}>{board.emoji} {board.name}</span>}
+        {client && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: client.color || A, background: `color-mix(in srgb, ${client.color || A} 10%, transparent)`, padding: '1px 6px', borderRadius: 4 }}>{client.name.split(' ')[0]}</span>}
+        {project && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, background: A06, padding: '1px 6px', borderRadius: 4 }}>{project.name}</span>}
+        {type && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: type.color, padding: '1px 4px' }}>{type.label}</span>}
         {task.gang_id && (
           <span title="Aus dem Leistungsverzeichnis abgeleitet — Änderungen am LV ziehen automatisch nach"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontFamily: "'Space Mono', monospace", fontSize: 9, color: A, background: A06, border: `1px solid ${A}30`, padding: '1px 6px', borderRadius: 4 }}>
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: A, background: A06, border: `1px solid ${A}30`, padding: '1px 6px', borderRadius: 4 }}>
             <Sprout size={9} />LV{task.summary ? ` · ${task.summary}` : ''}
           </span>
         )}
@@ -431,27 +431,27 @@ function TaskCard({ task, projects, clients, boards, today, navigate, weatherFor
 
       {(zr || (task.location || (task.lat && task.lng))) && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8, flexWrap: 'wrap' }}>
-          {zr && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontFamily: "'Space Mono', monospace", fontSize: 9, color: overdue ? DANGER : MUTED, fontWeight: overdue ? 700 : 400 }}><CalendarClock size={10} />{zr}{overdue ? ' · überfällig' : ''}</span>}
+          {zr && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: overdue ? DANGER : MUTED, fontWeight: overdue ? 700 : 400 }}><CalendarClock size={10} />{zr}{overdue ? ' · überfällig' : ''}</span>}
           <LocationLink task={task} navigate={navigate} />
-          {wc && <span title="Wetterwarnung am Fälligkeitstag" style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontFamily: "'Space Mono', monospace", fontSize: 9, color: wc }}><AlertTriangle size={10} />Wetter</span>}
+          {wc && <span title="Wetterwarnung am Fälligkeitstag" style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: wc }}><AlertTriangle size={10} />Wetter</span>}
         </div>
       )}
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <button onClick={e => { e.stopPropagation(); onCycle() }} title="Status weiterschalten"
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 7px', borderRadius: 10, background: `${S[task.status]?.color}18`, border: `1px solid ${S[task.status]?.color}40`, color: S[task.status]?.color, cursor: 'pointer', fontFamily: "'Space Mono', monospace", fontSize: 9 }}>
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 7px', borderRadius: 10, background: `${S[task.status]?.color}18`, border: `1px solid ${S[task.status]?.color}40`, color: S[task.status]?.color, cursor: 'pointer', fontFamily: "'Geist Mono', monospace", fontSize: 9 }}>
           {S[task.status]?.short}
         </button>
         {task.checklist?.length > 0 && (
-          <span title="Teilaufgaben" style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontFamily: "'Space Mono', monospace", fontSize: 9, color: task.checklist.every(i => i.done) ? OK : MUTED }}>
+          <span title="Teilaufgaben" style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: task.checklist.every(i => i.done) ? OK : MUTED }}>
             <CheckSquare size={10} />{task.checklist.filter(i => i.done).length}/{task.checklist.length}
           </span>
         )}
-        {eff && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: eff.color }}>{eff.label}</span>}
+        {eff && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: eff.color }}>{eff.label}</span>}
         {task.gang_id && !task.job_id && !done && (
           <button onClick={e => { e.stopPropagation(); navigate(`/pflege?gang=${task.gang_id}`) }}
             title="Aus der Ankündigung einen festen Einsatz machen"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 10, background: A06, border: `1px solid ${A}35`, color: A, cursor: 'pointer', fontFamily: "'Space Mono', monospace", fontSize: 9 }}>
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 10, background: A06, border: `1px solid ${A}35`, color: A, cursor: 'pointer', fontFamily: "'Geist Mono', monospace", fontSize: 9 }}>
             <CalendarPlus size={10} />Terminieren
           </button>
         )}
@@ -498,8 +498,8 @@ function TodoList({ tasks, boards, today, isMobile, showBoard, onOpen, onToggle 
         return (
           <div key={g.id}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, padding: '0 2px' }}>
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: g.color, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: 700 }}>{g.label}</span>
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>{list.length}</span>
+              <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: g.color, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: 700 }}>{g.label}</span>
+              <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>{list.length}</span>
               <div style={{ flex: 1, height: 1, background: BORDER }} />
             </div>
             <div style={{ border: `1px solid ${BORDER}`, borderRadius: 10, overflow: 'hidden' }}>
@@ -518,15 +518,15 @@ function TodoList({ tasks, boards, today, isMobile, showBoard, onOpen, onToggle 
                     <span title={prio?.label} style={{ width: 6, height: 6, borderRadius: '50%', background: prio?.color || BORDER, flexShrink: 0 }} />
                     <span style={{ flex: 1, minWidth: 0, fontSize: 13, color: done ? MUTED : FG, textDecoration: done ? 'line-through' : 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.title}</span>
                     {t.checklist?.length > 0 && (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontFamily: "'Space Mono', monospace", fontSize: 9, color: t.checklist.every(i2 => i2.done) ? OK : MUTED, flexShrink: 0 }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: t.checklist.every(i2 => i2.done) ? OK : MUTED, flexShrink: 0 }}>
                         <CheckSquare size={10} />{t.checklist.filter(i2 => i2.done).length}/{t.checklist.length}
                       </span>
                     )}
                     {showBoard && board && !isMobile && (
-                      <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: board.color, flexShrink: 0 }}>{board.emoji} {board.name}</span>
+                      <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: board.color, flexShrink: 0 }}>{board.emoji} {board.name}</span>
                     )}
                     {t.due_date && (
-                      <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: overdue ? DANGER : MUTED, fontWeight: overdue ? 700 : 400, flexShrink: 0 }}>{formatDate(t.due_date)}</span>
+                      <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: overdue ? DANGER : MUTED, fontWeight: overdue ? 700 : 400, flexShrink: 0 }}>{formatDate(t.due_date)}</span>
                     )}
                     {!isMobile && <People ownerId={t.owner_id} collaborators={t.assigned_users} size={18} />}
                   </div>
@@ -558,7 +558,7 @@ function TaskTable({ tasks, projects, clients, boards, today, isMobile, navigate
   return (
     <div className="lu-scroll-x" style={{ border: `1px solid ${BORDER}`, borderRadius: 8, overflowX: 'auto', overflowY: 'hidden' }}>
       <div style={{ minWidth: 720 }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '2.2fr 1fr 1fr 0.9fr 1.1fr 0.9fr 40px', gap: 10, padding: '10px 14px', background: SURFACE, borderBottom: `1px solid ${BORDER}`, fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '2.2fr 1fr 1fr 0.9fr 1.1fr 0.9fr 40px', gap: 10, padding: '10px 14px', background: SURFACE, borderBottom: `1px solid ${BORDER}`, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
         <span>Aufgabe</span><span>Kunde / Projekt</span><span>Status</span><span>Prio</span><span>Zeitraum</span><span>Team</span><span />
       </div>
       {tasks.map(t => {
@@ -576,23 +576,23 @@ function TaskTable({ tasks, projects, clients, boards, today, isMobile, navigate
             <div style={{ minWidth: 0 }}>
               <div style={{ fontSize: 13, fontWeight: 500, color: done ? MUTED : FG, textDecoration: t.status === 'archive' ? 'line-through' : 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.title}</div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 2 }}>
-                {showBoard && board && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: board.color }}>{board.emoji} {board.name}</span>}
+                {showBoard && board && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: board.color }}>{board.emoji} {board.name}</span>}
                 <LocationLink task={t} navigate={navigate} />
-                {t.checklist?.length > 0 && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontFamily: "'Space Mono', monospace", fontSize: 9, color: t.checklist.every(i => i.done) ? OK : MUTED }}><CheckSquare size={10} />{t.checklist.filter(i => i.done).length}/{t.checklist.length}</span>}
+                {t.checklist?.length > 0 && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: t.checklist.every(i => i.done) ? OK : MUTED }}><CheckSquare size={10} />{t.checklist.filter(i => i.done).length}/{t.checklist.length}</span>}
               </div>
             </div>
             <div style={{ minWidth: 0, fontSize: 11 }}>
               {client && <div style={{ color: client.color || A, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{client.name}</div>}
-              {project && <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{project.name}</div>}
+              {project && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{project.name}</div>}
             </div>
             <div>
               <button onClick={e => { e.stopPropagation(); onCycle(t) }} title="Status weiterschalten"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 8px', borderRadius: 10, background: `${S[t.status]?.color}18`, border: `1px solid ${S[t.status]?.color}40`, color: S[t.status]?.color, cursor: 'pointer', fontFamily: "'Space Mono', monospace", fontSize: 9 }}>
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 8px', borderRadius: 10, background: `${S[t.status]?.color}18`, border: `1px solid ${S[t.status]?.color}40`, color: S[t.status]?.color, cursor: 'pointer', fontFamily: "'Geist Mono', monospace", fontSize: 9 }}>
                 {S[t.status]?.label}
               </button>
             </div>
             <div style={{ fontSize: 11, color: prio?.color }}>{prio?.label}</div>
-            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: overdue ? DANGER : MUTED, fontWeight: overdue ? 700 : 400, display: 'flex', alignItems: 'center', gap: 4 }}>{zr || '—'}{wc && <AlertTriangle size={10} color={wc} title="Wetterwarnung" />}</div>
+            <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: overdue ? DANGER : MUTED, fontWeight: overdue ? 700 : 400, display: 'flex', alignItems: 'center', gap: 4 }}>{zr || '—'}{wc && <AlertTriangle size={10} color={wc} title="Wetterwarnung" />}</div>
             <div><People ownerId={t.owner_id} collaborators={t.assigned_users} size={22} /></div>
             <button onClick={e => { e.stopPropagation(); onDelete(t.id) }} title="Löschen" className="lu-btn-danger"
               style={{ background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: 5, width: 26, height: 26, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

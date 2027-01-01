@@ -100,7 +100,7 @@ export default function PflegeStatistik({
   const SERIE = isLight ? SERIE_HELL : SERIE_DUNKEL
   const [zeigeTabelle, setZeigeTabelle] = useState(false)
 
-  const achse = { fill: MUTED, fontFamily: "'Space Mono', monospace", fontSize: 10 }
+  const achse = { fill: MUTED, fontFamily: "'Geist Mono', monospace", fontSize: 10 }
 
   /* Grunddaten: nur Flächen mit Pflegeplan, nur das gewählte Jahr */
   const basis = useMemo(() => {
@@ -301,7 +301,7 @@ export default function PflegeStatistik({
                       {i === beteiligte.length - 1 && (
                         <LabelList dataKey="gesamt" position="right"
                           formatter={(v) => std(v)}
-                          style={{ fill: FG, fontFamily: "'Space Mono', monospace", fontSize: 10.5 }} />
+                          style={{ fill: FG, fontFamily: "'Geist Mono', monospace", fontSize: 10.5 }} />
                       )}
                     </Bar>
                   ))}
@@ -354,7 +354,7 @@ export default function PflegeStatistik({
                     fill={`color-mix(in srgb, ${SERIE[0]} 28%, ${SURFACE})`} stroke={SURFACE} strokeWidth={2}
                     minPointSize={0.01} radius={[0, 4, 4, 0]}>
                     <LabelList dataKey="jahr" position="right" formatter={(v) => eur(v)}
-                      style={{ fill: FG, fontFamily: "'Space Mono', monospace", fontSize: 10.5 }} />
+                      style={{ fill: FG, fontFamily: "'Geist Mono', monospace", fontSize: 10.5 }} />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
@@ -380,7 +380,7 @@ export default function PflegeStatistik({
                     minPointSize={0.01} radius={[0, 4, 4, 0]}>
                     <LabelList dataKey="gewinn" position="right"
                       formatter={(v) => `${v >= 0 ? '+' : '−'}${eur(Math.abs(v))}`}
-                      style={{ fontFamily: "'Space Mono', monospace", fontSize: 10.5 }}
+                      style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10.5 }}
                       fill={FG} />
                   </Bar>
                 </BarChart>
@@ -420,7 +420,7 @@ export default function PflegeStatistik({
                     {i === beteiligte.length - 1 && (
                       <LabelList dataKey="gesamt" position="top"
                         formatter={(v) => (v > 0 ? Math.round(v) : '')}
-                        style={{ fill: MUTED, fontFamily: "'Space Mono', monospace", fontSize: 9.5 }} />
+                        style={{ fill: MUTED, fontFamily: "'Geist Mono', monospace", fontSize: 9.5 }} />
                     )}
                   </Bar>
                 ))}

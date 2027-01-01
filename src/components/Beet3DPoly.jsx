@@ -335,7 +335,7 @@ export default function Beet3DPoly({ placement: placementRaw, beetW, beetH, beet
 
   return (
     <div style={{ background: cardBg, borderRadius: 12, padding: 16, boxShadow: shadow, marginBottom: 16 }} ref={wrapRef}>
-      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10, fontWeight: L ? 700 : 400 }}>
+      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10, fontWeight: L ? 700 : 400 }}>
         🌿 3D-Jahresansicht — {beetW}m × {beetH}m · ziehen = drehen/neigen · tippen = Art
       </div>
       {/* Kennzahlen */}

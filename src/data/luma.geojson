@@ -108,7 +108,7 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "MV - M\u00e4rkisches Viertel, Tiny Forest",
+    "name": "MV - M\u00e4rkisches Viertel, Microforest",
     "projekt": "BEW",
     "standort": "MV",
     "geom_type": "area"
@@ -152,7 +152,7 @@
   {
    "type": "Feature",
    "properties": {
-    "name": "MV - Tiny Forest",
+    "name": "MV - Microforest",
     "projekt": "BEW",
     "standort": "MV",
     "geom_type": "area"

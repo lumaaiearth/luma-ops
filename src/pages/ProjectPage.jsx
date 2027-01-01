@@ -59,7 +59,7 @@ function StatCard({ icon: Icon, label, value, color }) {
         <Icon size={16} color={color || A} />
       </div>
       <div>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 2 }}>{label}</div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 2 }}>{label}</div>
         <div style={{ fontSize: 22, fontWeight: 300, color: color || FG, letterSpacing: '-0.02em' }}>{value}</div>
       </div>
     </div>
@@ -149,7 +149,7 @@ export default function ProjectPage() {
       {/* Header */}
       <div style={{ background: SURFACE, borderBottom: `1px solid ${BORDER}`, padding: '16px 24px' }}>
         <button onClick={() => navigate(-1)}
-          style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', color: MUTED, cursor: 'pointer', fontSize: 13, marginBottom: 12, padding: 0, fontFamily: "'Space Grotesk', sans-serif" }}>
+          style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', color: MUTED, cursor: 'pointer', fontSize: 13, marginBottom: 12, padding: 0, fontFamily: "'Geist', sans-serif" }}>
           <ArrowLeft size={14} /> Zurück
         </button>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
@@ -161,11 +161,11 @@ export default function ProjectPage() {
                 const dest = clientObj ? `/clients/${clientObj.id}` : null
                 return dest ? (
                   <button onClick={() => navigate(dest)}
-                    style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: A, background: A06, border: `1px solid color-mix(in srgb, ${A} 19%, transparent)`, padding: '3px 10px', borderRadius: 20, cursor: 'pointer', textDecoration: 'underline', textDecorationColor: `color-mix(in srgb, ${A} 25%, transparent)` }}>
+                    style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: A, background: A06, border: `1px solid color-mix(in srgb, ${A} 19%, transparent)`, padding: '3px 10px', borderRadius: 20, cursor: 'pointer', textDecoration: 'underline', textDecorationColor: `color-mix(in srgb, ${A} 25%, transparent)` }}>
                     {project.client}
                   </button>
                 ) : (
-                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: A, background: A06, border: `1px solid color-mix(in srgb, ${A} 19%, transparent)`, padding: '3px 10px', borderRadius: 20 }}>{project.client}</span>
+                  <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: A, background: A06, border: `1px solid color-mix(in srgb, ${A} 19%, transparent)`, padding: '3px 10px', borderRadius: 20 }}>{project.client}</span>
                 )
               })()}
               {project.location && (
@@ -173,13 +173,13 @@ export default function ProjectPage() {
                   <MapPin size={12} /> {project.location}
                 </span>
               )}
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: project.status === 'active' ? OK : MUTED, background: project.status === 'active' ? `color-mix(in srgb, ${OK} 10%, transparent)` : A06, border: `1px solid ${project.status === 'active' ? `color-mix(in srgb, ${OK} 25%, transparent)` : BORDER}`, padding: '2px 8px', borderRadius: 20 }}>
+              <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: project.status === 'active' ? OK : MUTED, background: project.status === 'active' ? `color-mix(in srgb, ${OK} 10%, transparent)` : A06, border: `1px solid ${project.status === 'active' ? `color-mix(in srgb, ${OK} 25%, transparent)` : BORDER}`, padding: '2px 8px', borderRadius: 20 }}>
                 {project.status || 'aktiv'}
               </span>
             </div>
           </div>
           <button onClick={() => navigate('/map', { state: { focusProjectId: id } })}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", flexShrink: 0 }}>
+            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", flexShrink: 0 }}>
             <ExternalLink size={13} /> Auf Karte zeigen
           </button>
         </div>
@@ -198,7 +198,7 @@ export default function ProjectPage() {
         <div style={{ display: 'flex', gap: 2, background: SURFACE, borderRadius: 14, padding: 4, border: `1px solid ${BORDER}`, marginBottom: 24, overflowX: 'auto' }}>
           {TABS.map(t => (
             <button key={t.id} onClick={() => setTab(t.id)}
-              style={{ display: 'flex', alignItems: 'center', gap: 6, flex: '1 0 auto', padding: '8px 14px', borderRadius: 6, border: 'none', background: tab === t.id ? A : 'transparent', color: tab === t.id ? 'var(--luma-on-a)' : MUTED, cursor: 'pointer', fontSize: 13, fontWeight: tab === t.id ? 500 : 400, whiteSpace: 'nowrap', fontFamily: "'Space Grotesk', sans-serif" }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 6, flex: '1 0 auto', padding: '8px 14px', borderRadius: 6, border: 'none', background: tab === t.id ? A : 'transparent', color: tab === t.id ? 'var(--luma-on-a)' : MUTED, cursor: 'pointer', fontSize: 13, fontWeight: tab === t.id ? 500 : 400, whiteSpace: 'nowrap', fontFamily: "'Geist', sans-serif" }}>
               <t.icon size={14} /> {t.label}
             </button>
           ))}
@@ -227,7 +227,7 @@ export default function ProjectPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {/* Info */}
               <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 16 }}>
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>Projektinfo</div>
+                <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>Projektinfo</div>
                 {lastVisit && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: 13 }}>
                     <span style={{ color: MUTED }}>Letzter Besuch</span>
@@ -237,13 +237,13 @@ export default function ProjectPage() {
                 {project.lat && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: 13 }}>
                     <span style={{ color: MUTED }}>Koordinaten</span>
-                    <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: FG }}>{project.lat.toFixed(4)}, {project.lng.toFixed(4)}</span>
+                    <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: FG }}>{project.lat.toFixed(4)}, {project.lng.toFixed(4)}</span>
                   </div>
                 )}
                 {project.geojson && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
                     <span style={{ color: MUTED }}>Fläche</span>
-                    <span style={{ color: OK, fontSize: 11, fontFamily: "'Space Mono', monospace" }}>● kartiert</span>
+                    <span style={{ color: OK, fontSize: 11, fontFamily: "'Geist Mono', monospace" }}>● kartiert</span>
                   </div>
                 )}
               </div>
@@ -251,7 +251,7 @@ export default function ProjectPage() {
               {/* Team */}
               {allWorkers.size > 0 && (
                 <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 16 }}>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>Team</div>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>Team</div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     {[...allWorkers].map(uid => {
                       const u = findPerson(uid)
@@ -278,18 +278,18 @@ export default function ProjectPage() {
               {project.plant_plan?.length > 0 && (
                 <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 16 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>Pflanzplan</div>
-                    <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: A }}>{project.plant_plan.reduce((s, p) => s + p.count, 0)} Pflanzen · {project.plant_plan.length} Arten</span>
+                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>Pflanzplan</div>
+                    <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A }}>{project.plant_plan.reduce((s, p) => s + p.count, 0)} Pflanzen · {project.plant_plan.length} Arten</span>
                   </div>
                   <button onClick={createTasksFromPlan}
-                    style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', justifyContent: 'center', padding: '8px 12px', borderRadius: 6, background: A06, border: `1px solid color-mix(in srgb, ${A} 25%, transparent)`, color: A, cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", marginBottom: 10 }}>
+                    style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', justifyContent: 'center', padding: '8px 12px', borderRadius: 6, background: A06, border: `1px solid color-mix(in srgb, ${A} 25%, transparent)`, color: A, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", marginBottom: 10 }}>
                     <ListTodo size={13} /> Aufgaben erzeugen (Bestellung + Pflanzung)
                   </button>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                     {project.plant_plan.map(p => (
                       <div key={p.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 13, padding: '4px 0', borderBottom: `1px solid ${BORDER}` }}>
                         <span style={{ color: FG }}>{p.name}</span>
-                        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: A }}>×{p.count}</span>
+                        <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: A }}>×{p.count}</span>
                       </div>
                     ))}
                   </div>
@@ -299,7 +299,7 @@ export default function ProjectPage() {
               {/* Notes */}
               <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>Notizen</div>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>Notizen</div>
                   {isAdmin && !editingNotes && (
                     <button onClick={() => setEditingNotes(true)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: MUTED, padding: 2 }}><Edit3 size={13} /></button>
                   )}
@@ -307,7 +307,7 @@ export default function ProjectPage() {
                 {editingNotes ? (
                   <div>
                     <textarea value={notesVal} onChange={e => setNotesVal(e.target.value)}
-                      style={{ width: '100%', background: BG, border: `1px solid ${BORDER}`, borderRadius: 6, padding: '8px 10px', color: FG, fontSize: 13, resize: 'vertical', minHeight: 80, fontFamily: "'Space Grotesk', sans-serif", outline: 'none' }} />
+                      style={{ width: '100%', background: BG, border: `1px solid ${BORDER}`, borderRadius: 6, padding: '8px 10px', color: FG, fontSize: 13, resize: 'vertical', minHeight: 80, fontFamily: "'Geist', sans-serif", outline: 'none' }} />
                     <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', marginTop: 6 }}>
                       <button onClick={() => { setEditingNotes(false); setNotesVal(project.notes || '') }}
                         style={{ padding: '5px 12px', borderRadius: 5, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12 }}><X size={12} /></button>
@@ -326,7 +326,7 @@ export default function ProjectPage() {
               {isAdmin && (
                 <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 16 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>Öffentlichkeit · BIOME</div>
+                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>Öffentlichkeit · BIOME</div>
                     <Globe size={13} color={project.is_public ? A : MUTED} />
                   </div>
                   <PubToggle on={!!project.is_public} onChange={v => updateProject(id, { is_public: v })}
@@ -344,7 +344,7 @@ export default function ProjectPage() {
                           <div>
                             <textarea value={pubDescVal} onChange={e => setPubDescVal(e.target.value)}
                               placeholder="Kurzer, öffentlicher Text (keine internen/sensiblen Infos)…"
-                              style={{ width: '100%', background: BG, border: `1px solid ${BORDER}`, borderRadius: 6, padding: '8px 10px', color: FG, fontSize: 13, resize: 'vertical', minHeight: 70, fontFamily: "'Space Grotesk', sans-serif", outline: 'none' }} />
+                              style={{ width: '100%', background: BG, border: `1px solid ${BORDER}`, borderRadius: 6, padding: '8px 10px', color: FG, fontSize: 13, resize: 'vertical', minHeight: 70, fontFamily: "'Geist', sans-serif", outline: 'none' }} />
                             <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', marginTop: 6 }}>
                               <button onClick={() => { setEditingPubDesc(false); setPubDescVal(project.public_description || '') }}
                                 style={{ padding: '5px 12px', borderRadius: 5, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12 }}><X size={12} /></button>
@@ -374,7 +374,7 @@ export default function ProjectPage() {
         {tab === 'tasks' && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: MUTED }}>{openTasks.length} offen · {projectTasks.length} gesamt</div>
+              <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED }}>{openTasks.length} offen · {projectTasks.length} gesamt</div>
               <button onClick={() => setTaskModal({ defaults: { project_id: id, client_id: clientOfProject?.id || '' } })}
                 className="lu-btn-primary" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 7, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
                 <Plus size={14} /> Aufgabe
@@ -403,8 +403,8 @@ export default function ProjectPage() {
                         <div style={{ fontSize: 14, fontWeight: 500, color: done ? MUTED : FG, textDecoration: t.status === 'archive' ? 'line-through' : 'none', marginBottom: 3 }}>{t.title}</div>
                         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                           <button onClick={e => { e.stopPropagation(); const order = TASK_STATUSES.map(s => s.id); setTaskStatus(t.id, order[(order.indexOf(t.status) + 1) % order.length]) }}
-                            style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: st?.color, background: st?.color + '18', border: `1px solid ${st?.color}40`, padding: '1px 7px', borderRadius: 10, cursor: 'pointer' }}>{st?.label}</button>
-                          {zr && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: overdue ? DANGER : MUTED }}>{zr}{overdue ? ' · überfällig' : ''}</span>}
+                            style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: st?.color, background: st?.color + '18', border: `1px solid ${st?.color}40`, padding: '1px 7px', borderRadius: 10, cursor: 'pointer' }}>{st?.label}</button>
+                          {zr && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: overdue ? DANGER : MUTED }}>{zr}{overdue ? ' · überfällig' : ''}</span>}
                         </div>
                       </div>
                       <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
@@ -436,14 +436,14 @@ export default function ProjectPage() {
               return (
                 <div key={job.id} style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderLeft: `3px solid ${type?.color || A}`, borderRadius: 14, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 16 }}>
                   <div style={{ minWidth: 64, textAlign: 'center' }}>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>{new Date(job.date + 'T00:00:00').toLocaleDateString('de-DE', { weekday: 'short' })}</div>
+                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>{new Date(job.date + 'T00:00:00').toLocaleDateString('de-DE', { weekday: 'short' })}</div>
                     <div style={{ fontSize: 16, fontWeight: 400, color: isUpcoming ? A : FG }}>{new Date(job.date + 'T00:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}</div>
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 14, fontWeight: 500, color: FG, marginBottom: 2 }}>{job.title}</div>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                      {type && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: type.color }}>{type.label}</span>}
-                      <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: STATUS_COLOR[job.status], background: `color-mix(in srgb, ${STATUS_COLOR[job.status]} 10%, transparent)`, padding: '1px 6px', borderRadius: 10 }}>{STATUS_LABEL[job.status]}</span>
+                      {type && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: type.color }}>{type.label}</span>}
+                      <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: STATUS_COLOR[job.status], background: `color-mix(in srgb, ${STATUS_COLOR[job.status]} 10%, transparent)`, padding: '1px 6px', borderRadius: 10 }}>{STATUS_LABEL[job.status]}</span>
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
@@ -503,7 +503,7 @@ export default function ProjectPage() {
                       <div style={{ background: A06, borderRadius: 4, height: 4, overflow: 'hidden' }}>
                         <div style={{ width: `${pct}%`, height: '100%', background: statusColor, borderRadius: 4, transition: 'width 0.3s' }} />
                       </div>
-                      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, marginTop: 6 }}>{s.type} · {s.last_updated ? new Date(s.last_updated).toLocaleDateString('de-DE') : 'kein Update'}</div>
+                      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, marginTop: 6 }}>{s.type} · {s.last_updated ? new Date(s.last_updated).toLocaleDateString('de-DE') : 'kein Update'}</div>
                     </div>
                   )
                 })}
@@ -533,8 +533,8 @@ export default function ProjectPage() {
 }
 
 /* ─── FLÄCHEN-INFOBLATT ────────────────────────────────────────────────── */
-const IB_LABEL = { fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.1em', width: 110, flexShrink: 0, paddingTop: 2 }
-const IB_INPUT = { width: '100%', background: BG, border: `1px solid ${BORDER}`, borderRadius: 6, padding: '7px 9px', color: FG, fontSize: 12.5, fontFamily: "'Space Grotesk', sans-serif", outline: 'none', resize: 'vertical' }
+const IB_LABEL = { fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.1em', width: 110, flexShrink: 0, paddingTop: 2 }
+const IB_INPUT = { width: '100%', background: BG, border: `1px solid ${BORDER}`, borderRadius: 6, padding: '7px 9px', color: FG, fontSize: 12.5, fontFamily: "'Geist', sans-serif", outline: 'none', resize: 'vertical' }
 
 function InfoblattRow({ label, children }) {
   if (!children) return null
@@ -577,7 +577,7 @@ function InfoblattCard({ project, canEdit, onSave }) {
   return (
     <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 16 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
           Flächen-Infoblatt{project.flaeche_code ? ` · ${project.flaeche_code}` : ''}
         </div>
         {canEdit && !editing && (
@@ -668,7 +668,7 @@ function ZugangCard({ projectId }) {
   return (
     <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 16 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
           🔑 Zugang — vertraulich, nie weitergeben
         </div>
         {!editing && (
@@ -688,7 +688,7 @@ function ZugangCard({ projectId }) {
           <div style={{ fontSize: 12.5, color: FG, whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{row.zugang}</div>
         ) : (
           <button onClick={() => setRevealed(true)}
-            style={{ width: '100%', padding: '10px 12px', borderRadius: 6, background: A06, border: `1px dashed ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif" }}>
+            style={{ width: '100%', padding: '10px 12px', borderRadius: 6, background: A06, border: `1px dashed ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif" }}>
             ••••• Zugangsdaten anzeigen (Klick) — bitte diskret behandeln
           </button>
         )
@@ -728,10 +728,10 @@ function AlarmVorlageCard({ project, sensoren, boards, canEdit, onSave }) {
   return (
     <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 18, marginTop: 16 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 6 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
           🔔 Alarmvorlage
         </div>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>
           gilt für {folgen.length} von {sensoren.length} Sensoren{eigene > 0 ? ` · ${eigene} mit eigener Regel` : ''}
         </div>
       </div>
@@ -751,7 +751,7 @@ function AlarmVorlageCard({ project, sensoren, boards, canEdit, onSave }) {
         ? <SpeichernLeiste dirty={dirty} gespeichert={gespeichert}
             onSpeichern={() => { onSave(regelFelder(form)); setGespeichert(true) }}
             onVerwerfen={() => setForm(alarmRegel(leer))} />
-        : <div style={{ marginTop: 14, fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>Nur das LUMA-Team kann die Vorlage ändern.</div>}
+        : <div style={{ marginTop: 14, fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>Nur das LUMA-Team kann die Vorlage ändern.</div>}
     </div>
   )
 }

@@ -5,8 +5,8 @@ import { X, ChevronsRight, Check, SlidersHorizontal } from 'lucide-react'
 import { A, SURFACE, BORDER, FG, MUTED } from '../lib/theme.js'
 import { TREE_SPECIES, speciesHistory, rememberSpecies, matchSpecies } from '../data/treeSpecies.js'
 
-const MONO = "'Space Mono', monospace"
-const SANS = "'Space Grotesk', sans-serif"
+const MONO = "'Geist Mono', monospace"
+const SANS = "'Geist', sans-serif"
 
 const INPUT = {
   width: '100%', padding: '8px 10px', borderRadius: 6, border: `1px solid ${BORDER}`,

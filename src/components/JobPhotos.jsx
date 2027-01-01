@@ -38,7 +38,7 @@ function Kachel({ photo, onOeffnen }) {
       onClick={() => onOeffnen(photo)}>
       <SpeicherBild src={photo.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
       {photo._pending && (
-        <span style={{ position: 'absolute', bottom: 3, right: 3, fontFamily: "'Space Mono', monospace", fontSize: 8, color: '#fff', background: 'rgba(0,0,0,0.55)', padding: '1px 4px', borderRadius: 3 }}>wartet</span>
+        <span style={{ position: 'absolute', bottom: 3, right: 3, fontFamily: "'Geist Mono', monospace", fontSize: 8, color: '#fff', background: 'rgba(0,0,0,0.55)', padding: '1px 4px', borderRadius: 3 }}>wartet</span>
       )}
     </div>
   )
@@ -128,7 +128,7 @@ export default function JobPhotos({ jobId, uploadedBy, kompakt = false }) {
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+        <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
           Fotos {photos.length > 0 && `(${photos.length})`}
         </span>
         {uploading && (
@@ -140,7 +140,7 @@ export default function JobPhotos({ jobId, uploadedBy, kompakt = false }) {
           onChange={e => { handleFiles(e.target.files); e.target.value = '' }} />
       </div>
       {uploadError && (
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: '#ef4444', marginTop: 4, padding: '4px 8px', background: 'rgba(239,68,68,0.1)', borderRadius: 4, border: '1px solid rgba(239,68,68,0.25)' }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: '#ef4444', marginTop: 4, padding: '4px 8px', background: 'rgba(239,68,68,0.1)', borderRadius: 4, border: '1px solid rgba(239,68,68,0.25)' }}>
           {uploadError}
         </div>
       )}
@@ -153,11 +153,11 @@ export default function JobPhotos({ jobId, uploadedBy, kompakt = false }) {
           return (
             <div key={g.key}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
-                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9.5, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+                <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9.5, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
                   {g.label} {bilder.length > 0 && `(${bilder.length})`}
                 </span>
                 <button type="button" onClick={() => waehle(g.key)} disabled={uploading}
-                  style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 8px', borderRadius: 5, border: `1px solid ${BORDER}`, background: 'transparent', color: uploading ? MUTED : A, cursor: uploading ? 'default' : 'pointer', fontSize: 11, fontFamily: "'Space Grotesk', sans-serif" }}>
+                  style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 8px', borderRadius: 5, border: `1px solid ${BORDER}`, background: 'transparent', color: uploading ? MUTED : A, cursor: uploading ? 'default' : 'pointer', fontSize: 11, fontFamily: "'Geist', sans-serif" }}>
                   <Camera size={11} />{g.label}
                 </button>
               </div>
@@ -167,7 +167,7 @@ export default function JobPhotos({ jobId, uploadedBy, kompakt = false }) {
                 </div>
               ) : (
                 <div onClick={() => { if (!uploading) waehle(g.key) }}
-                  style={{ border: `1px dashed ${BORDER}`, borderRadius: 6, padding: '14px 8px', textAlign: 'center', cursor: uploading ? 'default' : 'pointer', color: MUTED, opacity: uploading ? 0.5 : 1, fontSize: 11, fontFamily: "'Space Mono', monospace" }}>
+                  style={{ border: `1px dashed ${BORDER}`, borderRadius: 6, padding: '14px 8px', textAlign: 'center', cursor: uploading ? 'default' : 'pointer', color: MUTED, opacity: uploading ? 0.5 : 1, fontSize: 11, fontFamily: "'Geist Mono', monospace" }}>
                   {g.label}-Foto
                 </div>
               )}
@@ -179,7 +179,7 @@ export default function JobPhotos({ jobId, uploadedBy, kompakt = false }) {
       {/* Fotos ohne Zuordnung (älter oder ohne Phase hochgeladen) */}
       {ohnePhase.length > 0 && (
         <div style={{ marginTop: 10 }}>
-          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9.5, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9.5, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
             Ohne Zuordnung ({ohnePhase.length})
           </span>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(72px, 1fr))', gap: 5, marginTop: 5 }}>

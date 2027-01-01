@@ -59,7 +59,7 @@ function TimePicker({ value, onChange }) {
                 className={sel ? undefined : 'lu-option'}
                 style={{
                   padding: '8px 14px', cursor: 'pointer',
-                  fontFamily: "'Space Mono', monospace", fontSize: 12,
+                  fontFamily: "'Geist Mono', monospace", fontSize: 12,
                   color: sel ? A : FG,
                   background: sel ? A14 : 'transparent',
                   borderLeft: sel ? `2px solid ${A}` : '2px solid transparent',
@@ -264,7 +264,7 @@ export default function JobModal({ initialDate, initialJob, initialStartTime, in
           {/* Title */}
           <div>
             <label style={LABEL_STYLE}>Titel *</label>
-            <input style={INPUT_STYLE} value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="z.B. Wochenpflege Tiny Forest" required autoFocus={!editing} />
+            <input style={INPUT_STYLE} value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="z.B. Wochenpflege Microforest" required autoFocus={!editing} />
           </div>
 
           {/* Project + Type */}
@@ -281,7 +281,7 @@ export default function JobModal({ initialDate, initialJob, initialStartTime, in
                 <option value="__new__">+ Neues Projekt anlegen</option>
               </select>
               {clientName && (
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: `color-mix(in srgb, ${typeColor} 60%, transparent)`, marginTop: 4, paddingLeft: 2 }}>
+                <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: `color-mix(in srgb, ${typeColor} 60%, transparent)`, marginTop: 4, paddingLeft: 2 }}>
                   {clientName}
                 </div>
               )}
@@ -307,7 +307,7 @@ export default function JobModal({ initialDate, initialJob, initialStartTime, in
                   )}
                 </div>
               </div>
-              {form.color && <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, marginTop: 4 }}>Doppelklick auf Swatch → Projektfarbe</div>}
+              {form.color && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, marginTop: 4 }}>Doppelklick auf Swatch → Projektfarbe</div>}
             </div>
           </div>
 
@@ -379,10 +379,10 @@ export default function JobModal({ initialDate, initialJob, initialStartTime, in
                       className="lu-option"
                       style={{ padding: '9px 14px', borderBottom: i < locationSuggestions.length - 1 ? `1px solid ${BORDER}` : 'none' }}
                     >
-                      <div style={{ fontSize: 13, color: FG, fontFamily: "'Space Grotesk', sans-serif", lineHeight: 1.3 }}>
+                      <div style={{ fontSize: 13, color: FG, fontFamily: "'Geist', sans-serif", lineHeight: 1.3 }}>
                         {item.address?.road ? `${item.address.road}${item.address.house_number ? ' ' + item.address.house_number : ''}` : item.display_name.split(',')[0]}
                       </div>
-                      <div style={{ fontSize: 10, color: MUTED, fontFamily: "'Space Mono', monospace", marginTop: 2 }}>
+                      <div style={{ fontSize: 10, color: MUTED, fontFamily: "'Geist Mono', monospace", marginTop: 2 }}>
                         {[item.address?.suburb, item.address?.city || item.address?.town, item.address?.postcode].filter(Boolean).join(', ')}
                       </div>
                     </div>
@@ -410,7 +410,7 @@ export default function JobModal({ initialDate, initialJob, initialStartTime, in
                     <button key={v.id} type="button" onClick={() => toggleVehicle(v.id)}
                       style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 20, background: active ? `color-mix(in srgb, ${A} 9%, transparent)` : 'rgba(255,255,255,0.05)', border: `1px solid ${active ? `color-mix(in srgb, ${A} 44%, transparent)` : BORDER}`, cursor: 'pointer', transition: 'all 0.15s' }}>
                       <span style={{ fontSize: 13, color: active ? A : MUTED }}>{v.name}</span>
-                      {v.plate && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: active ? `color-mix(in srgb, ${A} 60%, transparent)` : MUTED + '80' }}>{v.plate}</span>}
+                      {v.plate && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: active ? `color-mix(in srgb, ${A} 60%, transparent)` : MUTED + '80' }}>{v.plate}</span>}
                     </button>
                   )
                 })}
@@ -442,13 +442,13 @@ export default function JobModal({ initialDate, initialJob, initialStartTime, in
                 onKeyDown={handleToolKey}
                 onBlur={() => { if (toolInput.trim()) addTool(toolInput) }}
                 placeholder={form.tools.length === 0 ? 'Sense, Schubkarre, Mulch…' : ''}
-                style={{ border: 'none', background: 'transparent', outline: 'none', color: FG, fontFamily: "'Space Grotesk', sans-serif", fontSize: 13, flexGrow: 1, minWidth: 100, padding: '2px 2px' }}
+                style={{ border: 'none', background: 'transparent', outline: 'none', color: FG, fontFamily: "'Geist', sans-serif", fontSize: 13, flexGrow: 1, minWidth: 100, padding: '2px 2px' }}
               />
               <datalist id="luma-tools-history">
                 {toolsHistory.filter(t => !form.tools.includes(t)).map(t => <option key={t} value={t} />)}
               </datalist>
             </div>
-            <div style={{ fontSize: 10, color: MUTED, marginTop: 4, fontFamily: "'Space Mono', monospace", letterSpacing: '0.05em' }}>Enter oder Komma → Tag hinzufügen · Backspace → letztes entfernen</div>
+            <div style={{ fontSize: 10, color: MUTED, marginTop: 4, fontFamily: "'Geist Mono', monospace", letterSpacing: '0.05em' }}>Enter oder Komma → Tag hinzufügen · Backspace → letztes entfernen</div>
           </div>
 
           {/* Notes */}

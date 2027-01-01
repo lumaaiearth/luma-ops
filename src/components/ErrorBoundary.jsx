@@ -42,7 +42,7 @@ export default class ErrorBoundary extends Component {
   render() {
     if (this.state.error) {
       return (
-        <div style={{ padding: 48, textAlign: 'center', color: 'rgba(232,240,245,0.5)', fontFamily: "'Space Mono', monospace" }}>
+        <div style={{ padding: 48, textAlign: 'center', color: 'rgba(232,240,245,0.5)', fontFamily: "'Geist Mono', monospace" }}>
           <div style={{ fontSize: 13, marginBottom: 8 }}>Fehler beim Laden</div>
           <div style={{ fontSize: 11, opacity: 0.6, marginBottom: 24 }}>{this.state.error.message}</div>
           <button

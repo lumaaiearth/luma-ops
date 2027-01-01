@@ -8,8 +8,8 @@ import { sb } from '../lib/supabase.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { A, BG, SURFACE, BORDER, FG, MUTED, A06, OK, WARN, DANGER } from '../lib/theme.js'
 
-const MONO = "'Space Mono', monospace"
-const SANS = "'Space Grotesk', sans-serif"
+const MONO = "'Geist Mono', monospace"
+const SANS = "'Geist', sans-serif"
 
 function pin(color) {
   return L.divIcon({

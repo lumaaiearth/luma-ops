@@ -12,7 +12,7 @@
 
 import { formatStunden, formatDatum, formatProzent, nachweisAlsText } from './leistungsnachweis.js'
 
-const GRUEN = '#047A3C'
+const GRUEN = '#1F3D2E'
 const TEXT  = '#1a2b22'
 const GRAU  = '#6b7280'
 const LINIE = '#e5e7eb'

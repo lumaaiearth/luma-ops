@@ -156,12 +156,12 @@ export default function KundenPortalPage() {
   ]
 
   return (
-    <div style={{ minHeight: '100vh', background: BG, color: FG, fontFamily: "'Space Grotesk', sans-serif" }}>
+    <div style={{ minHeight: '100vh', background: BG, color: FG, fontFamily: "'Geist', sans-serif" }}>
       {/* Header */}
       <div style={{ borderBottom: `1px solid ${BORDER}`, padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: SURFACE, flexWrap: 'wrap', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <Leaf size={20} color={A} />
-          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: A, letterSpacing: '0.2em', textTransform: 'uppercase' }}>LUMA BIOME</span>
+          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: A, letterSpacing: '0.2em', textTransform: 'uppercase' }}>LUMA BIOME</span>
           <span style={{ fontSize: 11, color: MUTED }}>/ Kundenportal</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
@@ -417,7 +417,7 @@ function ObjektKarte({ objekt: o, offen, onToggle, anteilJahr, erwartet }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 10 }}>
               {o.termine.map((t, i) => (
                 <div key={`${t.datum}-${i}`} style={{ display: 'flex', gap: 12, padding: '9px 0', borderBottom: i < o.termine.length - 1 ? `1px solid ${BORDER}` : 'none', alignItems: 'flex-start' }}>
-                  <div style={{ fontSize: 12, color: MUTED, minWidth: 78, fontFamily: "'Space Mono', monospace" }}>
+                  <div style={{ fontSize: 12, color: MUTED, minWidth: 78, fontFamily: "'Geist Mono', monospace" }}>
                     {formatDatum(t.datum)}
                   </div>
                   <div style={{ fontSize: 12, fontWeight: 700, color: A, minWidth: 56, textAlign: 'right' }}>
@@ -519,7 +519,7 @@ function TabFlaechen({ projekte, gaenge, einsaetze, plaene, jahr }) {
               const p = projekte.find(x => x.id === e.project_id)
               return (
                 <div key={e.id} style={{ display: 'flex', gap: 12, alignItems: 'center', fontSize: 13 }}>
-                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 12, color: A, minWidth: 78 }}>
+                  <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 12, color: A, minWidth: 78 }}>
                     {formatDatum(e.date)}
                   </span>
                   <span style={{ color: FG, flex: 1 }}>{e.title || 'Einsatz'}</span>

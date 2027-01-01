@@ -12,8 +12,8 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { A, SURFACE, BORDER, FG, MUTED, OK, WARN, DANGER } from '../lib/theme.js'
 import { Avatar } from './ui.jsx'
 
-const MONO = "'Space Mono', monospace"
-const SANS = "'Space Grotesk', sans-serif"
+const MONO = "'Geist Mono', monospace"
+const SANS = "'Geist', sans-serif"
 
 const ROLES = [
   ['admin', 'Admin'],

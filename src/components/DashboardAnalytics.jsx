@@ -92,7 +92,7 @@ function bucketRange(fromIso, toIso, bucket) {
 
 /* ─── Diagrammbausteine ───────────────────────────────────────────────────── */
 
-const AXIS_TICK = { fill: 'var(--luma-muted)', fontSize: 11, fontFamily: 'Space Grotesk, sans-serif' }
+const AXIS_TICK = { fill: 'var(--luma-muted)', fontSize: 11, fontFamily: 'Geist, sans-serif' }
 
 /** Tooltip: Wert führt, Serienname folgt; Serie wird über einen kurzen
  *  Farbstrich ausgewiesen statt über eingefärbten Text. */
@@ -175,7 +175,7 @@ function RankChart({ data, unit, color, height = 260 }) {
         <YAxis type="category" dataKey="label" tick={AXIS_TICK} axisLine={false} tickLine={false} width={132} />
         <Tooltip cursor={{ fill: 'var(--luma-surface-2)' }} content={<ChartTooltip unit={unit} />} />
         <Bar dataKey="value" name="Wert" fill={color} radius={[0, 4, 4, 0]} maxBarSize={20}
-          label={{ position: 'right', fill: 'var(--luma-muted)', fontSize: 11, fontFamily: 'Space Grotesk, sans-serif',
+          label={{ position: 'right', fill: 'var(--luma-muted)', fontSize: 11, fontFamily: 'Geist, sans-serif',
                    formatter: v => formatValue(v, unit) }} />
       </BarChart>
     </ResponsiveContainer>

@@ -73,14 +73,14 @@ export default function BoardModal({ initialBoard, onSave, onClose, onDelete }) 
               <option value="">— kein fester Kunde —</option>
               {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
-            <div style={{ fontSize: 10, color: MUTED, marginTop: 4, fontFamily: "'Space Mono', monospace" }}>Neue Aufgaben in diesem Bereich bekommen diesen Kunden voreingestellt.</div>
+            <div style={{ fontSize: 10, color: MUTED, marginTop: 4, fontFamily: "'Geist Mono', monospace" }}>Neue Aufgaben in diesem Bereich bekommen diesen Kunden voreingestellt.</div>
           </div>
 
           {/* Members */}
           <div>
             <label style={LABEL_STYLE}>Mitglieder <span style={{ color: MUTED, fontWeight: 400, fontSize: 9 }}>(wen betrifft dieser Bereich)</span></label>
             <PeoplePicker multi value={form.members} onChange={ids => setForm(f => ({ ...f, members: ids }))} />
-            <div style={{ fontSize: 10, color: MUTED, marginTop: 4, fontFamily: "'Space Mono', monospace" }}>Leer = betrifft alle.</div>
+            <div style={{ fontSize: 10, color: MUTED, marginTop: 4, fontFamily: "'Geist Mono', monospace" }}>Leer = betrifft alle.</div>
           </div>
 
           <ModalActions

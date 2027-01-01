@@ -4,13 +4,13 @@ import { A, SURFACE, BORDER, FG, MUTED, CARD, A06, A14 } from '../lib/theme.js'
 import { sb, sbUpsert, sbDelete } from '../lib/supabase.js'
 
 const LABEL_STYLE = {
-  fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED,
+  fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED,
   letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 6, display: 'block',
 }
 const INPUT_STYLE = {
   width: '100%', background: SURFACE, border: `1px solid ${BORDER}`,
   borderRadius: 6, padding: '9px 12px', color: FG,
-  fontFamily: "'Space Grotesk', sans-serif", fontSize: 13, outline: 'none', boxSizing: 'border-box',
+  fontFamily: "'Geist', sans-serif", fontSize: 13, outline: 'none', boxSizing: 'border-box',
 }
 
 const DEFAULT_FOLDERS = [
@@ -114,12 +114,12 @@ export default function DrivePage() {
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 28 }}>
         <div>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: A, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 4 }}>Google Drive</div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 4 }}>Google Drive</div>
           <div style={{ fontSize: 20, fontWeight: 500, color: FG, letterSpacing: '-0.02em' }}>Projektordner</div>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: MUTED, marginTop: 4 }}>{folders.length} Ordner gespeichert</div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED, marginTop: 4 }}>{folders.length} Ordner gespeichert</div>
         </div>
         <button onClick={openAdd}
-          className="lu-btn-primary" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 500, fontFamily: "'Space Grotesk', sans-serif" }}>
+          className="lu-btn-primary" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 500, fontFamily: "'Geist', sans-serif" }}>
           <Plus size={14} /> Ordner hinzufügen
         </button>
       </div>
@@ -153,12 +153,12 @@ export default function DrivePage() {
             <div style={{ minWidth: 0 }}>
               <div style={{ fontSize: 14, fontWeight: 500, color: FG, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{folder.name}</div>
               {folder.description && (
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{folder.description}</div>
+                <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{folder.description}</div>
               )}
             </div>
 
             <a href={folder.url} target="_blank" rel="noopener noreferrer"
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '7px 12px', borderRadius: 6, border: `1px solid color-mix(in srgb, ${A} 27%, transparent)`, background: A06, color: A, textDecoration: 'none', fontSize: 12, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 500, transition: 'background 0.15s' }}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '7px 12px', borderRadius: 6, border: `1px solid color-mix(in srgb, ${A} 27%, transparent)`, background: A06, color: A, textDecoration: 'none', fontSize: 12, fontFamily: "'Geist', sans-serif", fontWeight: 500, transition: 'background 0.15s' }}
               onMouseEnter={e => e.currentTarget.style.background = A14}
               onMouseLeave={e => e.currentTarget.style.background = A06}>
               <ExternalLink size={12} /> In Drive öffnen
@@ -173,7 +173,7 @@ export default function DrivePage() {
             onMouseEnter={e => { e.currentTarget.style.borderColor = `color-mix(in srgb, ${A} 38%, transparent)`; e.currentTarget.style.color = A }}
             onMouseLeave={e => { e.currentTarget.style.borderColor = BORDER; e.currentTarget.style.color = MUTED }}>
             <Plus size={22} />
-            <span style={{ fontSize: 12, fontFamily: "'Space Grotesk', sans-serif" }}>Ordner hinzufügen</span>
+            <span style={{ fontSize: 12, fontFamily: "'Geist', sans-serif" }}>Ordner hinzufügen</span>
           </div>
         )}
       </div>
@@ -184,7 +184,7 @@ export default function DrivePage() {
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.72)', backdropFilter: 'blur(4px)' }} />
           <form onSubmit={handleSubmit} onClick={e => e.stopPropagation()}
             style={{ position: 'relative', background: CARD, border: `1px solid ${BORDER}`, borderRadius: 8, padding: 24, width: '100%', maxWidth: 420, maxHeight: '92vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, boxShadow: '0 24px 60px rgba(0,0,0,0.6)' }}>
-            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: A, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 2 }}>
+            <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 2 }}>
               {isEditing ? 'Ordner bearbeiten' : 'Ordner hinzufügen'}
             </div>
             <div>
@@ -201,11 +201,11 @@ export default function DrivePage() {
             </div>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
               <button type="button" onClick={() => setModal(null)}
-                style={{ padding: '8px 16px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Space Grotesk', sans-serif" }}>
+                style={{ padding: '8px 16px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>
                 Abbrechen
               </button>
               <button type="submit"
-                className="lu-btn-primary" style={{ padding: '8px 16px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 500, fontFamily: "'Space Grotesk', sans-serif" }}>
+                className="lu-btn-primary" style={{ padding: '8px 16px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 500, fontFamily: "'Geist', sans-serif" }}>
                 {isEditing ? 'Speichern' : 'Hinzufügen'}
               </button>
             </div>

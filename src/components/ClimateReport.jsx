@@ -12,8 +12,8 @@ import { fetchKlimaProfil, empfehlungen } from '../lib/klimaProfil.js'
 import { renderMapSnapshot } from '../lib/mapSnapshot.js'
 import { HELLE_KARTE_URL } from '../data/biomeLayers.js'
 
-const MONO = "'Space Mono', monospace"
-const SANS = "'Space Grotesk', sans-serif"
+const MONO = "'Geist Mono', monospace"
+const SANS = "'Geist', sans-serif"
 
 // Bewusst feste, helle Druckfarben (unabhängig vom App-Theme) — der Bericht
 // soll auf Papier und als PDF identisch aussehen.
@@ -145,7 +145,7 @@ export default function ClimateReport({ feature, project, heatmapEntry, onClose 
             {/* Erst drucken, wenn Klimadaten und Kartenbilder da sind — sonst
                 fehlen im PDF genau die Teile, wegen derer es gedruckt wird. */}
             <button onClick={() => window.print()} disabled={nochNichtFertig}
-              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 8, border: 'none', background: nochNichtFertig ? LINE : '#08AA56', color: nochNichtFertig ? SOFT : '#fff', cursor: nochNichtFertig ? 'default' : 'pointer', fontSize: 13, fontWeight: 600, fontFamily: SANS }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 8, border: 'none', background: nochNichtFertig ? LINE : '#1F3D2E', color: nochNichtFertig ? SOFT : '#fff', cursor: nochNichtFertig ? 'default' : 'pointer', fontSize: 13, fontWeight: 600, fontFamily: SANS }}>
               <Printer size={14} /> Drucken / als PDF speichern
             </button>
             <button onClick={onClose}
@@ -158,7 +158,7 @@ export default function ClimateReport({ feature, project, heatmapEntry, onClose 
           <header style={{ borderBottom: `2px solid ${INK}`, paddingBottom: 12, marginBottom: 18 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
               <div>
-                <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: '0.22em', color: '#08AA56', textTransform: 'uppercase', marginBottom: 6 }}>
+                <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: '0.22em', color: '#1F3D2E', textTransform: 'uppercase', marginBottom: 6 }}>
                   LUMA BIOME™ · Klima-Steckbrief
                 </div>
                 <h1 style={{ fontFamily: SANS, fontSize: 24, fontWeight: 600, margin: '0 0 4px', letterSpacing: '-0.02em' }}>

@@ -15,7 +15,7 @@ export default function BioReport({ plan = [], area_m2 = null, site = null, cand
 
   const { score, stufe, teil, monthly, kennzahlen: k, empfehlungen } = report
   const card = { background: cardBg, borderRadius: 12, padding: '16px 18px', boxShadow: shadow, marginBottom: 12 }
-  const hd = { fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12, fontWeight: L ? 700 : 400 }
+  const hd = { fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12, fontWeight: L ? 700 : 400 }
   const maxIdx = Math.max(1, ...monthly.map(m => m.index))
 
   return (
@@ -75,7 +75,7 @@ export default function BioReport({ plan = [], area_m2 = null, site = null, cand
         })}
       </div>
       <div style={{ display: 'flex', gap: 4, marginBottom: 14 }}>
-        {monthly.map(m => <span key={m.monat} style={{ flex: 1, textAlign: 'center', fontSize: 8.5, color: MUTED, fontFamily: "'Space Mono', monospace" }}>{m.name}</span>)}
+        {monthly.map(m => <span key={m.monat} style={{ flex: 1, textAlign: 'center', fontSize: 8.5, color: MUTED, fontFamily: "'Geist Mono', monospace" }}>{m.name}</span>)}
       </div>
 
       {/* Kennzahlen-Kacheln */}

@@ -20,8 +20,8 @@ import { sampleScopePoints, fetchGebietsProfil, fetchSensorCluster, CLUSTER } fr
 import { idwRaster, rasterZuDataUrl } from '../lib/idw.js'
 import { DUNKLE_KARTE_URL } from '../data/biomeLayers.js'
 
-const MONO = "'Space Mono', monospace"
-const SANS = "'Space Grotesk', sans-serif"
+const MONO = "'Geist Mono', monospace"
+const SANS = "'Geist', sans-serif"
 
 const RANGES = [
   { id: '24h', label: '24 Stunden', hours: 24, bucketMin: 60 },

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import LumaLogo, { LumaZeichen } from './LumaLogo.jsx'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { LayoutDashboard, CalendarDays, Radio, Users, Settings, LogOut, Clock, Map, Database, FolderOpen, MoreHorizontal, BarChart2, Flower2, ListTodo, UserCircle, Search, PanelLeftOpen, PanelLeftClose, Radar, Sprout, Thermometer, TreeDeciduous } from 'lucide-react'
@@ -123,7 +124,7 @@ export default function Layout({ children, fullHeight = false }) {
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', background: SURFACE, borderRight: `1px solid ${BORDER}`, padding: '14px 0 12px', gap: 4 }}>
       {/* Brand-Mark */}
       <NavLink to="/dashboard" title="LUMA Ops" style={{ width: 42, height: 42, borderRadius: 14, background: A, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', marginBottom: 8, flexShrink: 0 }}>
-        <span style={{ fontFamily: MONO, fontSize: 12, fontWeight: 700, color: 'var(--luma-on-a)', letterSpacing: '0.02em' }}>LU</span>
+        <LumaZeichen size={24} style={{ color: 'var(--luma-on-a)' }} />
       </NavLink>
 
       {/* Menü aufklappen */}
@@ -185,8 +186,7 @@ export default function Layout({ children, fullHeight = false }) {
       {/* Brand */}
       <div style={{ padding: desktop ? '18px 14px 14px 20px' : '24px 20px 20px', borderBottom: `1px solid ${BORDER}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <div>
-          <div style={{ fontFamily: MONO, fontSize: 11, color: A, letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: 2 }}>LUMA</div>
-          <div style={{ fontFamily: SANS, fontSize: 18, fontWeight: 400, color: FG, letterSpacing: '-0.02em' }}>Ops</div>
+          <LumaLogo size={26} zusatz="Ops" />
         </div>
         {desktop && (
           <button onClick={toggleNav} title="Menü zuklappen" aria-label="Menü zuklappen" className="lu-rail-link"
@@ -282,7 +282,7 @@ export default function Layout({ children, fullHeight = false }) {
         {/* Mobile topbar — hidden on fullHeight pages (they have their own controls) */}
         {!fullHeight && (
           <div className="mobile-topbar" style={{ display: 'none', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', borderBottom: `1px solid ${BORDER}`, background: SURFACE, flexShrink: 0 }}>
-            <div style={{ fontFamily: MONO, fontSize: 12, color: A, letterSpacing: '0.18em' }}>LUMA OPS</div>
+            <LumaLogo size={22} zusatz="Ops" />
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <button onClick={() => window.__lumaSearch?.()} aria-label="Suchen" style={{ width: 32, height: 32, borderRadius: 9, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Search size={16} />

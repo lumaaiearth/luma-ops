@@ -22,8 +22,8 @@ import { analyzeSunAsync, SEASONS, LICHT_KLASSEN } from '../lib/solar.js'
 import { ROLOFF_VS, STAMMUMFANG, KONTROLLE_HINWEIS, schutzschwelleErreicht } from '../biome/baumStandards.js'
 import { checkStarkregen, SZENARIEN, AMPEL } from '../lib/starkregen.js'
 
-const MONO = "'Space Mono', monospace"
-const SANS = "'Space Grotesk', sans-serif"
+const MONO = "'Geist Mono', monospace"
+const SANS = "'Geist', sans-serif"
 
 const TYPE_INFO = {
   tree:  { icon: '🌳', label: 'Baum' },

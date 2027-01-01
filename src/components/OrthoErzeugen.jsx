@@ -8,7 +8,7 @@ import { SUPABASE_URL, sbUploadKachel } from '../lib/supabase.js'
 // Mehr soll ein einzelnes Orthomosaik vom Speicher (Free-Plan 1 GB) nicht belegen
 export const MAX_MB = 300
 
-const knopf = { padding: '9px 14px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: "'Space Grotesk', sans-serif" }
+const knopf = { padding: '9px 14px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: "'Geist', sans-serif" }
 
 export default function OrthoErzeugen({ project, kuerzel, aufDateiName, onFertig }) {
   const [kopf, setKopf] = useState(null)
@@ -85,7 +85,7 @@ export default function OrthoErzeugen({ project, kuerzel, aufDateiName, onFertig
 
       {kopf && (
         <div data-test="ortho-kopf" style={{ marginTop: 10, fontSize: 12, color: FG, display: 'grid', gap: 8 }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: MUTED }}>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED }}>
             {kopf.dateiname} · EPSG:{kopf.epsg} · {kopf.breite.toLocaleString('de-DE')} × {kopf.hoehe.toLocaleString('de-DE')} px · {(kopf.mProPx * 100).toFixed(1)} cm/px
           </div>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

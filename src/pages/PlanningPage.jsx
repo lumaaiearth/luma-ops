@@ -449,7 +449,7 @@ export default function PlanningPage() {
       {fromMapFeature && (
         <div style={{ background: '#22c55e18', borderBottom: `1px solid #22c55e30`, padding: '8px 24px', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
           <span style={{ fontSize: 14 }}>🗺️</span>
-          <span style={{ fontSize: 12, color: '#22c55e', fontFamily: "'Space Grotesk', sans-serif" }}>
+          <span style={{ fontSize: 12, color: '#22c55e', fontFamily: "'Geist', sans-serif" }}>
             <b>{fromMapFeature.label}</b> aus BIOME
             {shapeMeta
               ? ` · ${shapeMeta.area_m2} m² · Umfang ${shapeMeta.perimeter_m} m${shapeMeta.centroid ? ` · ${shapeMeta.centroid.lat.toFixed(5)}, ${shapeMeta.centroid.lng.toFixed(5)}` : ''}`
@@ -467,7 +467,7 @@ export default function PlanningPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 7, background: A14, border: `1px solid ${A20}`, borderRadius: 8, padding: '5px 12px' }}>
               <Leaf size={12} color={A} />
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: A, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: L ? 700 : 400 }}>
+              <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: L ? 700 : 400 }}>
                 Florales™ · {PLANTS.length} Arten · {HABITATS.length} Habitate
               </span>
             </div>
@@ -513,7 +513,7 @@ export default function PlanningPage() {
             {shapeMeta?.local ? (
               <div style={{ background: cardBg, borderRadius: 12, padding: 14, boxShadow: shadow, marginBottom: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10, flexWrap: 'wrap' }}>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: L ? 700 : 400, flex: 1 }}>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: L ? 700 : 400, flex: 1 }}>
                     🗺️ {fromMapFeature?.label || 'Fläche'} · {shapeMeta.area_m2} m²
                   </div>
                   {[['raster', '🔤 Rasterplan'], ['3d', '🧊 3D-Modelle']].map(([v, lbl]) => (
@@ -592,7 +592,7 @@ export default function PlanningPage() {
 
           {/* Pflanzen-Palette (nach Standort passend, ohne Filter) */}
           <div style={{ padding: isMobile ? '0 12px 24px' : '0 24px 24px' }}>
-            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', margin: '2px 0 10px', fontWeight: L ? 700 : 400 }}>
+            <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', margin: '2px 0 10px', fontWeight: L ? 700 : 400 }}>
               🌱 Passende Pflanzen ({filtered.length}) — antippen zum Hinzufügen
             </div>
             {filtered.length === 0 ? (
@@ -780,7 +780,7 @@ export default function PlanningPage() {
               {/* Freiform mit Bepflanzung — durchgängiger Anker (wie Modul 1 & 2) */}
               {shapeMeta?.local && (
                 <div style={{ background: L ? '#fff' : SURFACE, borderRadius: 12, padding: 14, boxShadow: shadow, marginBottom: 12 }}>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10, fontWeight: L ? 700 : 400 }}>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10, fontWeight: L ? 700 : 400 }}>
                     🗺️ {fromMapFeature?.label || 'Fläche'} · {shapeMeta.area_m2} m² · Umfang {shapeMeta.perimeter_m} m
                   </div>
                   <ShapeView shapeMeta={shapeMeta} plan={plan} height={isMobile ? 240 : 320} L={L} cardBg={cardBg} showCodes showLegend viewDir={viewDir} cluster={cluster} />
@@ -798,7 +798,7 @@ export default function PlanningPage() {
               {/* Standort & Pflege (wissenschaftliche Indikatoren) */}
               {site && (
                 <div style={{ background: L ? '#fff' : SURFACE, borderRadius: 12, padding: '16px 18px', boxShadow: shadow, marginBottom: 12 }}>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12, fontWeight: L ? 700 : 400 }}>🌍 Standort & Anwuchspflege</div>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12, fontWeight: L ? 700 : 400 }}>🌍 Standort & Anwuchspflege</div>
                   <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2,1fr)' : 'repeat(4,1fr)', gap: 10, marginBottom: 12 }}>
                     {shapeMeta?.centroid && <Meta label="GPS" value={`${shapeMeta.centroid.lat.toFixed(4)}, ${shapeMeta.centroid.lng.toFixed(4)}`} L={L} />}
                     <Meta label="Höhe ü. NHN" value={site.elevation != null ? `${site.elevation} m` : '—'} L={L} />
@@ -828,7 +828,7 @@ export default function PlanningPage() {
               <ForageCalendar plan={plan} L={L} shadow={shadow} />
 
               {/* Plant Rows */}
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', margin: '16px 0 8px', fontWeight: L ? 700 : 400 }}>Pflanzliste</div>
+              <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', margin: '16px 0 8px', fontWeight: L ? 700 : 400 }}>Pflanzliste</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 16 }}>
                 {plan.map(p => (
                   <PlanRow key={p.id} plant={p} onAdd={() => addToPlan(p)} onRemove={() => setCount(p.id, p.count - 1)} L={L} shadow={shadow} cardBg={cardBg} />
@@ -843,7 +843,7 @@ export default function PlanningPage() {
                     <StatCard label="Habitat-Elemente" value={totalHabitats} emoji="🪵" color="#92400e" L={L} shadow={shadow} />
                     <StatCard label="Aufwand ca." value={`${habitatPlan.reduce((s, h) => s + (h.aufwand_h || 0) * h.count, 0)} h`} emoji="⏱️" color="#0369a1" L={L} shadow={shadow} />
                   </div>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', margin: '4px 0 8px', fontWeight: L ? 700 : 400 }}>Habitatelemente</div>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', margin: '4px 0 8px', fontWeight: L ? 700 : 400 }}>Habitatelemente</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                     {habitatPlan.map(h => (
                       <HabitatPlanRow key={h.id} habitat={h} onAdd={() => addHabitat(h)} onRemove={() => setHabitatCount(h.id, h.count - 1)} L={L} shadow={shadow} cardBg={cardBg} />
@@ -855,7 +855,7 @@ export default function PlanningPage() {
               {/* Kalkulation (intern) */}
               <div style={{ background: L ? '#f9fafb' : '#0f1a22', border: `1px solid ${BORDER}`, borderRadius: 10, padding: '12px 14px', marginBottom: 16 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
-                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: L ? 700 : 400 }}>Kalkulation (intern)</span>
+                  <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: L ? 700 : 400 }}>Kalkulation (intern)</span>
                   <span style={{ fontSize: 11, color: MUTED }}>EK {angebot.ek_summe.toLocaleString('de-DE', { minimumFractionDigits: 2 })} €</span>
                 </div>
                 <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'baseline' }}>
@@ -1153,14 +1153,14 @@ function Generator({ L, shadow, cardBg, onApply }) {
 function BloomCalendar({ plan, L, shadow }) {
   return (
     <div style={{ background: L ? '#fff' : SURFACE, borderRadius: 12, padding: '16px 18px', boxShadow: shadow, marginBottom: 4 }}>
-      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 14, fontWeight: L ? 700 : 400 }}>📅 Blühkalender</div>
+      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 14, fontWeight: L ? 700 : 400 }}>📅 Blühkalender</div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12,1fr)', gap: 3 }}>
         {MONTHS.map((m, mi) => {
           const mp = plan.filter(p => p.bluete_monate?.includes(mi + 1))
           const intensity = mp.length / Math.max(plan.length, 1)
           return (
             <div key={m} style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: 8, color: MUTED, marginBottom: 4, fontFamily: "'Space Mono', monospace", fontWeight: L ? 700 : 400 }}>{m}</div>
+              <div style={{ fontSize: 8, color: MUTED, marginBottom: 4, fontFamily: "'Geist Mono', monospace", fontWeight: L ? 700 : 400 }}>{m}</div>
               <div style={{
                 height: 32, borderRadius: 4,
                 background: mp.length > 0
@@ -1186,7 +1186,7 @@ function BloomCalendar({ plan, L, shadow }) {
 // steuern Filter & Auto-Auswahl auf Screen 2.
 function StandortScreen({ L, shadow, cardBg, isMobile, shapeMeta, fromMapFeature, site, plan, viewDir, cluster, licht, setLicht, wasser, setWasser, boden, setBoden, drainage, setDrainage, ph, setPh, onOpenBiome, onNext }) {
   const card = { background: cardBg, borderRadius: 12, padding: '16px 18px', boxShadow: shadow, marginBottom: 14 }
-  const hd = { fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12, fontWeight: L ? 700 : 400 }
+  const hd = { fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12, fontWeight: L ? 700 : 400 }
   const hasShape = !!shapeMeta
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: isMobile ? '12px 12px 24px' : '16px 24px 24px' }}>
@@ -1573,7 +1573,7 @@ function BeetPlaner({ plan, beetW, setBeetW, beetH, setBeetH, beetForm, setBeetF
           {/* ── DRIFT-KARTE (kontinuierliche Blühfolge) ── */}
           {view === 'drift' && (
             <div style={{ background: cardBg, borderRadius: 12, padding: 16, boxShadow: shadow, marginBottom: 16 }}>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12, fontWeight: L ? 700 : 400 }}>
+              <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12, fontWeight: L ? 700 : 400 }}>
                 🗺️ Drift-Karte — {beetW}m × {beetH}m
               </div>
               {/* Saison-Regler: Blühfolge sichtbar machen */}
@@ -1612,7 +1612,7 @@ function BeetPlaner({ plan, beetW, setBeetW, beetH, setBeetH, beetForm, setBeetF
 
           {/* Pflanzabstände & Mengen (immer sichtbar) */}
           <div style={{ background: cardBg, borderRadius: 12, padding: '16px 18px', boxShadow: shadow }}>
-            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4, fontWeight: L ? 700 : 400 }}>
+            <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4, fontWeight: L ? 700 : 400 }}>
               📏 Pflanzabstände & Mengen
             </div>
             <div style={{ fontSize: 11, color: MUTED, marginBottom: 12 }}>
@@ -1626,7 +1626,7 @@ function BeetPlaner({ plan, beetW, setBeetW, beetH, setBeetH, beetForm, setBeetF
                   <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 12 }}>
                     <div style={{ width: 8, height: 8, borderRadius: '50%', background: p.bluete_farbe || A, flexShrink: 0 }} />
                     <span style={{ flex: 1, color: FG, fontWeight: L ? 600 : 400 }}>{p.name}</span>
-                    <span style={{ color: MUTED, fontFamily: "'Space Mono', monospace", fontSize: 10 }}>Ø {spacing}cm · ~{flaeche.toFixed(1)}m²</span>
+                    <span style={{ color: MUTED, fontFamily: "'Geist Mono', monospace", fontSize: 10 }}>Ø {spacing}cm · ~{flaeche.toFixed(1)}m²</span>
                     <span style={{ color: A, fontWeight: 700, minWidth: 40, textAlign: 'right' }}>{p.count}×</span>
                   </div>
                 )
@@ -1656,13 +1656,13 @@ function ForageCalendar({ plan, L, shadow }) {
 
   return (
     <div style={{ background: L ? '#fff' : SURFACE, borderRadius: 12, padding: '16px 18px', boxShadow: shadow, marginBottom: 4, marginTop: 12 }}>
-      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4, fontWeight: L ? 700 : 400 }}>🐝 Trachtkalender — was blüht wann für wen</div>
+      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4, fontWeight: L ? 700 : 400 }}>🐝 Trachtkalender — was blüht wann für wen</div>
       <div style={{ fontSize: 11, color: MUTED, marginBottom: 12 }}>Arten im Plan, die je Gruppe & Monat Nahrung bieten. Rot = Lücke in der Hauptflugzeit (Apr–Sep).</div>
       <div style={{ overflowX: 'auto' }}>
         <div style={{ minWidth: 420 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '96px repeat(12,1fr)', gap: 3, marginBottom: 3 }}>
             <span />
-            {MONTHS.map(m => <span key={m} style={{ textAlign: 'center', fontSize: 8, color: MUTED, fontFamily: "'Space Mono', monospace", fontWeight: L ? 700 : 400 }}>{m}</span>)}
+            {MONTHS.map(m => <span key={m} style={{ textAlign: 'center', fontSize: 8, color: MUTED, fontFamily: "'Geist Mono', monospace", fontWeight: L ? 700 : 400 }}>{m}</span>)}
           </div>
           {groups.map(g => (
             <div key={g.key} style={{ display: 'grid', gridTemplateColumns: '96px repeat(12,1fr)', gap: 3, marginBottom: 3, alignItems: 'center' }}>
@@ -1813,7 +1813,7 @@ function RasterPlan({ plan, beetW, beetH, beetArea, L, shadow, cardBg, label, po
 
   return (
     <div style={{ background: cardBg, borderRadius: 12, padding: 16, boxShadow: shadow, marginBottom: 16 }} ref={wrapRef}>
-      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4, fontWeight: L ? 700 : 400 }}>
+      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4, fontWeight: L ? 700 : 400 }}>
         🧭 Pflanzanleitung — Raster {grid.cols}×{grid.rows}
       </div>
       <div style={{ fontSize: 11, color: MUTED, marginBottom: 10 }}>
@@ -1919,7 +1919,7 @@ function PlantImage({ plant }) {
   const [error, setError] = useState(false)
   if (!plant.wiki_img || error) return (
     <div style={{ width: '100%', height: 60, background: BORDER, borderRadius: 8, opacity: 0.12, marginBottom: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, opacity: 0.4 }}>Kein Bild</span>
+      <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, opacity: 0.4 }}>Kein Bild</span>
     </div>
   )
   return (
@@ -1963,7 +1963,7 @@ function PlantGallery({ plant }) {
 
   if (images.length === 0) return (
     <div style={{ width: '100%', height: 200, background: BORDER, borderRadius: 12, opacity: 0.12, marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>Kein Bild verfügbar</span>
+      <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>Kein Bild verfügbar</span>
     </div>
   )
 
@@ -2038,7 +2038,7 @@ function PlantCard({ plant: p, onTap, onAdd, onRemove, inPlan, isMobile, L, shad
         {inPlan ? (
           <div onClick={e => e.stopPropagation()} style={{ position: 'absolute', top: 8, right: 8, display: 'flex', gap: 4, alignItems: 'center' }}>
             <button onClick={onRemove} style={{ width: 24, height: 24, borderRadius: 6, background: 'rgba(0,0,0,0.5)', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Minus size={11} /></button>
-            <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 12, fontWeight: 700, color: '#fff', minWidth: 14, textAlign: 'center', textShadow: '0 1px 3px rgba(0,0,0,0.6)' }}>{inPlan.count}</span>
+            <span style={{ fontFamily: "'Geist Mono',monospace", fontSize: 12, fontWeight: 700, color: '#fff', minWidth: 14, textAlign: 'center', textShadow: '0 1px 3px rgba(0,0,0,0.6)' }}>{inPlan.count}</span>
             <button onClick={onAdd} style={{ width: 24, height: 24, borderRadius: 6, background: '#047A3C', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Plus size={11} /></button>
           </div>
         ) : (
@@ -2118,7 +2118,7 @@ function PlantListRow({ plant: p, onTap, onAdd, onRemove, inPlan, L, shadow, car
       {inPlan ? (
         <div onClick={e => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', gap: 4, marginRight: 10, flexShrink: 0 }}>
           <button onClick={onRemove} style={{ width: 28, height: 28, borderRadius: 7, background: 'none', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Minus size={12} /></button>
-          <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 13, fontWeight: 700, color: FG, minWidth: 18, textAlign: 'center' }}>{inPlan.count}</span>
+          <span style={{ fontFamily: "'Geist Mono',monospace", fontSize: 13, fontWeight: 700, color: FG, minWidth: 18, textAlign: 'center' }}>{inPlan.count}</span>
           <button onClick={onAdd} style={{ width: 28, height: 28, borderRadius: 7, background: '#047A3C', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Plus size={12} /></button>
         </div>
       ) : (
@@ -2148,7 +2148,7 @@ function PlanRow({ plant: p, onAdd, onRemove, L, shadow, cardBg }) {
         <button onClick={onRemove} style={{ width: 24, height: 24, borderRadius: 6, background: 'none', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Minus size={11} />
         </button>
-        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 14, fontWeight: 700, color: FG, minWidth: 20, textAlign: 'center' }}>{p.count}</span>
+        <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 14, fontWeight: 700, color: FG, minWidth: 20, textAlign: 'center' }}>{p.count}</span>
         <button onClick={onAdd} style={{ width: 24, height: 24, borderRadius: 6, background: A14, border: `1px solid ${A20}`, color: A, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Plus size={11} />
         </button>
@@ -2173,7 +2173,7 @@ function WorkflowStepper({ active, setActive, isMobile, L, planCount, hasPlan })
     return (
       <div style={{ marginBottom: 4 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
-          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: A, fontWeight: 700 }}>Schritt {cur + 1}/{STEPS.length}</span>
+          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: A, fontWeight: 700 }}>Schritt {cur + 1}/{STEPS.length}</span>
           <span style={{ fontSize: 14, fontWeight: 700, color: FG }}>{s.emoji} {s.label}</span>
           {active === 'plan' && planCount > 0 && <span style={{ fontSize: 11, color: MUTED }}>· {planCount}</span>}
         </div>
@@ -2203,7 +2203,7 @@ function WorkflowStepper({ active, setActive, isMobile, L, planCount, hasPlan })
             }}>
               <span style={{
                 width: 22, height: 22, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 11, fontWeight: 800, fontFamily: "'Space Mono', monospace",
+                fontSize: 11, fontWeight: 800, fontFamily: "'Geist Mono', monospace",
                 background: isCur ? A : (isDone ? A : (L ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)')),
                 color: (isCur || isDone) ? 'var(--luma-on-a, #fff)' : MUTED,
               }}>{isDone ? '✓' : (i + 1)}</span>

@@ -14,10 +14,10 @@ import { useIsMobile } from '../lib/useBreakpoint.js'
 const INPUT = {
   background: SURFACE, border: `1px solid ${BORDER}`,
   borderRadius: 6, padding: '9px 12px', color: FG,
-  fontFamily: "'Space Grotesk', sans-serif", fontSize: 13, outline: 'none', width: '100%',
+  fontFamily: "'Geist', sans-serif", fontSize: 13, outline: 'none', width: '100%',
 }
 const LABEL = {
-  fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED,
+  fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED,
   letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 5, display: 'block',
 }
 
@@ -136,7 +136,7 @@ function LogForm({ onSave, prefill, onClose }) {
           {projects.map(p => <option key={p.id} value={p.id}>{p.name}{p.client ? ` · ${p.client}` : ''}</option>)}
         </select>
         {selectedProject?.client && (
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, marginTop: 4 }}>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, marginTop: 4 }}>
             Auftraggeber: {selectedProject.client}
           </div>
         )}
@@ -184,7 +184,7 @@ function LogForm({ onSave, prefill, onClose }) {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 6 }}>
           {chips.map(chip => (
             <button key={chip} type="button" onClick={() => appendChip(chip)} className="lu-chip"
-              style={{ padding: '3px 9px', borderRadius: 12, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 11, fontFamily: "'Space Grotesk', sans-serif" }}>
+              style={{ padding: '3px 9px', borderRadius: 12, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 11, fontFamily: "'Geist', sans-serif" }}>
               {chip}
             </button>
           ))}
@@ -214,7 +214,7 @@ function TabErfassen({ onSaved }) {
   return (
     <div style={{ maxWidth: 640, margin: '0 auto' }}>
       <div style={{ padding: '20px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: A, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 16 }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 16 }}>
           Stunden eintragen
         </div>
         <LogForm onSave={save} />
@@ -222,7 +222,7 @@ function TabErfassen({ onSaved }) {
       {savedMsg && (
         <div className="lu-fade-in" style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, padding: '10px 14px', background: `color-mix(in srgb, ${OK} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${OK} 30%, transparent)`, borderRadius: 10, color: OK, fontSize: 13 }}>
           <Check size={14} /> Eintrag gespeichert
-          <button onClick={onSaved} style={{ marginLeft: 'auto', background: 'transparent', border: 'none', color: OK, cursor: 'pointer', fontSize: 12, textDecoration: 'underline', fontFamily: "'Space Grotesk', sans-serif" }}>
+          <button onClick={onSaved} style={{ marginLeft: 'auto', background: 'transparent', border: 'none', color: OK, cursor: 'pointer', fontSize: 12, textDecoration: 'underline', fontFamily: "'Geist', sans-serif" }}>
             Zu den Einträgen →
           </button>
         </div>
@@ -303,7 +303,7 @@ function TabEintraege() {
           <input style={{ ...INPUT, gridColumn: isMobile ? '1 / -1' : 'auto' }} value={fText} onChange={e => setFText(e.target.value)} placeholder="Suche in Tätigkeit/Projekt…" />
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
-          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, flex: 1 }}>
+          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, flex: 1 }}>
             {filtered.length} Einträge · {Math.round(totalH * 100) / 100}h
           </span>
           <button onClick={() => exportCSV(filtered, invoices, projects)} disabled={!filtered.length}
@@ -323,7 +323,7 @@ function TabEintraege() {
               <tr>
                 {ENTRY_COLS.map(c => (
                   <th key={c.id} onClick={() => toggleSort(c.id)}
-                    style={{ textAlign: 'left', padding: '10px 12px', borderBottom: `1px solid ${BORDER}`, fontFamily: "'Space Mono', monospace", fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.1em', color: sort.col === c.id ? A : MUTED, cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' }}>
+                    style={{ textAlign: 'left', padding: '10px 12px', borderBottom: `1px solid ${BORDER}`, fontFamily: "'Geist Mono', monospace", fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.1em', color: sort.col === c.id ? A : MUTED, cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' }}>
                     {c.label}{sort.col === c.id && (sort.dir === 'asc' ? <ChevronUp size={10} style={{ verticalAlign: -1 }} /> : <ChevronDown size={10} style={{ verticalAlign: -1 }} />)}
                   </th>
                 ))}
@@ -335,20 +335,20 @@ function TabEintraege() {
                 const u = findPerson(e.user_id)
                 return (
                   <tr key={e.id} className="lu-row">
-                    <td style={{ padding: '8px 12px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)`, fontFamily: "'Space Mono', monospace", fontSize: 11, color: MUTED, whiteSpace: 'nowrap' }}>{e.date}</td>
+                    <td style={{ padding: '8px 12px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)`, fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED, whiteSpace: 'nowrap' }}>{e.date}</td>
                     <td style={{ padding: '8px 12px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)`, fontSize: 12, color: FG, whiteSpace: 'nowrap' }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                         <Avatar initials={u?.initials} color={u?.color} size={16} src={avatarFor(u?.id)} />
                         {u?.name || e.user_id}
                       </span>
                     </td>
-                    <td style={{ padding: '8px 12px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)`, fontFamily: "'Space Mono', monospace", fontSize: 10, color: A, whiteSpace: 'nowrap' }}>{projName(e.project_id) || '—'}</td>
-                    <td style={{ padding: '8px 12px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)`, fontFamily: "'Space Mono', monospace", fontSize: 11, color: MUTED }}>{e.start_time || '—'}</td>
-                    <td style={{ padding: '8px 12px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)`, fontFamily: "'Space Mono', monospace", fontSize: 11, color: MUTED }}>{e.end_time || '—'}</td>
+                    <td style={{ padding: '8px 12px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)`, fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A, whiteSpace: 'nowrap' }}>{projName(e.project_id) || '—'}</td>
+                    <td style={{ padding: '8px 12px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)`, fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED }}>{e.start_time || '—'}</td>
+                    <td style={{ padding: '8px 12px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)`, fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED }}>{e.end_time || '—'}</td>
                     <td style={{ padding: '8px 12px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)`, fontSize: 12, color: FG, fontWeight: 600 }}>{e.hours}h</td>
                     <td style={{ padding: '8px 12px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)`, fontSize: 12, color: MUTED, maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={e.description}>
                       {e.description || '—'}
-                      {e.invoice_id && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: OK, marginLeft: 6 }}>abgerechnet</span>}
+                      {e.invoice_id && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: OK, marginLeft: 6 }}>abgerechnet</span>}
                     </td>
                     <td style={{ padding: '8px 8px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)` }}>
                       {!e.invoice_id && (
@@ -412,20 +412,20 @@ function PersonCard({ uid, entries, projects, range, rule }) {
         <Avatar initials={u.initials} color={u.color} size={38} src={avatarFor(u.id)} />
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 15, fontWeight: 500, color: FG }}>{u.name}</div>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED }}>{ROLE_LABELS[u.role] || u.role}</div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED }}>{ROLE_LABELS[u.role] || u.role}</div>
         </div>
         {konto !== null && (
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 20, fontWeight: 700, color: kColor, lineHeight: 1 }}>
+            <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 20, fontWeight: 700, color: kColor, lineHeight: 1 }}>
               {konto > 0 ? '+' : ''}{konto}h
             </div>
-            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: MUTED, marginTop: 2 }}>Kontostand {new Date().getFullYear()}</div>
+            <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: MUTED, marginTop: 2 }}>Kontostand {new Date().getFullYear()}</div>
           </div>
         )}
         {t?.type === 'balance' && (
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 20, fontWeight: 700, color: u.color, lineHeight: 1 }}>{yearH}h</div>
-            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: MUTED, marginTop: 2 }}>Jahrestotal</div>
+            <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 20, fontWeight: 700, color: u.color, lineHeight: 1 }}>{yearH}h</div>
+            <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: MUTED, marginTop: 2 }}>Jahrestotal</div>
           </div>
         )}
       </div>
@@ -433,20 +433,20 @@ function PersonCard({ uid, entries, projects, range, rule }) {
       {/* KPI row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
         <div style={{ background: `color-mix(in srgb, ${FG} 3%, transparent)`, borderRadius: 6, padding: '8px 10px' }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 16, fontWeight: 700, color: u.color }}>{rangeH}h</div>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: MUTED, marginTop: 2 }}>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 16, fontWeight: 700, color: u.color }}>{rangeH}h</div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: MUTED, marginTop: 2 }}>
             {range === 'woche' ? 'Diese Woche' : range === 'monat' ? 'Dieser Monat' : range === 'quartal' ? 'Dieses Quartal' : 'Dieses Jahr'}
           </div>
         </div>
         <div style={{ background: `color-mix(in srgb, ${FG} 3%, transparent)`, borderRadius: 6, padding: '8px 10px' }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 16, fontWeight: 700, color: FG }}>{weekH}h</div>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: MUTED, marginTop: 2 }}>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 16, fontWeight: 700, color: FG }}>{weekH}h</div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: MUTED, marginTop: 2 }}>
             {t?.type === 'weekly' ? `Ziel: ${t.weekly}h/Wo` : t?.type === 'monthly' ? `Soll: ${t.monthly}h/bez. Monat` : 'Diese Woche'}
           </div>
         </div>
         <div style={{ background: `color-mix(in srgb, ${FG} 3%, transparent)`, borderRadius: 6, padding: '8px 10px' }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 16, fontWeight: 700, color: FG }}>{yearH}h</div>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: MUTED, marginTop: 2 }}>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 16, fontWeight: 700, color: FG }}>{yearH}h</div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: MUTED, marginTop: 2 }}>
             {annualTarget ? `Soll: ${annualTarget}h` : 'Jahrestotal'}
           </div>
         </div>
@@ -456,14 +456,14 @@ function PersonCard({ uid, entries, projects, range, rule }) {
       {annualPct !== null && (
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
-            <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED }}>Jahresfortschritt</span>
-            <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: annualPct >= 100 ? OK : u.color }}>{annualPct.toFixed(0)}%</span>
+            <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED }}>Jahresfortschritt</span>
+            <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: annualPct >= 100 ? OK : u.color }}>{annualPct.toFixed(0)}%</span>
           </div>
           <div style={{ background: `color-mix(in srgb, ${FG} 6%, transparent)`, borderRadius: 4, height: 7, overflow: 'hidden' }}>
             <div style={{ height: '100%', width: `${annualPct}%`, background: annualPct >= 100 ? OK : u.color, borderRadius: 4, transition: 'width 0.4s' }} />
           </div>
           {konto !== null && (
-            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: kColor, marginTop: 4 }}>
+            <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: kColor, marginTop: 4 }}>
               {konto === 0 ? '✓ Ausgeglichen' : konto > 0 ? `+${konto}h Guthaben` : `${konto}h Rückstand`}
             </div>
           )}
@@ -473,13 +473,13 @@ function PersonCard({ uid, entries, projects, range, rule }) {
       {/* Top projects */}
       {topProjects.length > 0 && (
         <div>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 8, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 8 }}>Top Projekte</div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 8 }}>Top Projekte</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
             {topProjects.map(p => (
               <div key={p.id}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 2 }}>
                   <span style={{ fontSize: 11, color: FG, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '75%' }}>{p.name}</span>
-                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: u.color, flexShrink: 0 }}>{p.h}h</span>
+                  <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: u.color, flexShrink: 0 }}>{p.h}h</span>
                 </div>
                 <div style={{ background: `color-mix(in srgb, ${FG} 6%, transparent)`, borderRadius: 2, height: 3 }}>
                   <div style={{ width: `${(p.h / maxPH) * 100}%`, height: '100%', background: u.color, borderRadius: 2, opacity: 0.7 }} />
@@ -490,7 +490,7 @@ function PersonCard({ uid, entries, projects, range, rule }) {
         </div>
       )}
       {topProjects.length === 0 && (
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>Keine Einträge im gewählten Zeitraum</div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>Keine Einträge im gewählten Zeitraum</div>
       )}
     </div>
   )
@@ -507,8 +507,8 @@ function KontostandCard({ uid, entries, rule }) {
   const kColor = konto > 0 ? OK : konto < 0 ? WARN : MUTED
   const carryover = rule?.carryover || 0
 
-  const ROWSTYLE = { fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, paddingRight: 12, textTransform: 'uppercase', whiteSpace: 'nowrap', verticalAlign: 'middle', paddingBottom: 3 }
-  const CELLSTYLE = (i) => ({ fontFamily: "'Space Mono', monospace", fontSize: 10, textAlign: 'center', padding: '2px 5px', background: i + 1 === nowMonth ? `color-mix(in srgb, ${A} 7%, transparent)` : 'transparent', verticalAlign: 'middle' })
+  const ROWSTYLE = { fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, paddingRight: 12, textTransform: 'uppercase', whiteSpace: 'nowrap', verticalAlign: 'middle', paddingBottom: 3 }
+  const CELLSTYLE = (i) => ({ fontFamily: "'Geist Mono', monospace", fontSize: 10, textAlign: 'center', padding: '2px 5px', background: i + 1 === nowMonth ? `color-mix(in srgb, ${A} 7%, transparent)` : 'transparent', verticalAlign: 'middle' })
 
   return (
     <div style={{ padding: '16px 20px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14 }}>
@@ -516,17 +516,17 @@ function KontostandCard({ uid, entries, rule }) {
         <Avatar initials={u.initials} color={u.color} size={28} src={avatarFor(u.id)} />
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 14, fontWeight: 500, color: FG }}>{u.name}</div>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED }}>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED }}>
             Jahres-Kontostand {year}
             {rule?.type === 'monthly' && ` · Soll ${rule.monthly}h je bezahltem Monat (${rule.paid_months.length} Monate)`}
             {carryover !== 0 && ` · Übertrag ${new Date().getFullYear() - 1}: −${carryover}h`}
           </div>
         </div>
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 24, fontWeight: 700, color: kColor, lineHeight: 1 }}>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 24, fontWeight: 700, color: kColor, lineHeight: 1 }}>
             {konto > 0 ? '+' : ''}{konto}h
           </div>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, marginTop: 2 }}>{konto >= 0 ? 'Guthaben' : 'Rückstand'}</div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, marginTop: 2 }}>{konto >= 0 ? 'Guthaben' : 'Rückstand'}</div>
         </div>
       </div>
 
@@ -536,7 +536,7 @@ function KontostandCard({ uid, entries, rule }) {
             <tr>
               <td style={ROWSTYLE}></td>
               {MONTHS.map((label, i) => (
-                <td key={i} style={{ ...CELLSTYLE(i), fontFamily: "'Space Mono', monospace", fontSize: 9, color: i + 1 === nowMonth ? A : MUTED, fontWeight: i + 1 === nowMonth ? 700 : 400, paddingBottom: 6 }}>{label}</td>
+                <td key={i} style={{ ...CELLSTYLE(i), fontFamily: "'Geist Mono', monospace", fontSize: 9, color: i + 1 === nowMonth ? A : MUTED, fontWeight: i + 1 === nowMonth ? 700 : 400, paddingBottom: 6 }}>{label}</td>
               ))}
             </tr>
           </thead>
@@ -645,11 +645,11 @@ function PersonenStats() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* Range selector */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.12em' }}>Zeitraum:</span>
+        <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.12em' }}>Zeitraum:</span>
         <div style={{ display: 'flex', gap: 4 }}>
           {RANGE_OPTS.map(opt => (
             <button key={opt.id} onClick={() => setRange(opt.id)} className={range === opt.id ? undefined : 'lu-chip'}
-              style={{ padding: '5px 13px', borderRadius: 20, border: `1px solid ${range === opt.id ? A : BORDER}`, background: range === opt.id ? A : 'transparent', color: range === opt.id ? 'var(--luma-on-a)' : MUTED, cursor: 'pointer', fontSize: 12, fontWeight: range === opt.id ? 500 : 400, fontFamily: "'Space Grotesk', sans-serif" }}>
+              style={{ padding: '5px 13px', borderRadius: 20, border: `1px solid ${range === opt.id ? A : BORDER}`, background: range === opt.id ? A : 'transparent', color: range === opt.id ? 'var(--luma-on-a)' : MUTED, cursor: 'pointer', fontSize: 12, fontWeight: range === opt.id ? 500 : 400, fontFamily: "'Geist', sans-serif" }}>
               {opt.label}
             </button>
           ))}
@@ -659,7 +659,7 @@ function PersonenStats() {
       {/* GF balance — admin only */}
       {isAdmin && (
         <div style={{ padding: '12px 16px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.12em' }}>GF Balance {new Date().getFullYear()}</div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.12em' }}>GF Balance {new Date().getFullYear()}</div>
           {['malte', 'lukas'].map(uid => {
             const u = TEAM.find(t => t.id === uid)
             const h = uid === 'malte' ? maltH : lukasH
@@ -667,11 +667,11 @@ function PersonenStats() {
               <div key={uid} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Avatar initials={u.initials} color={u.color} size={22} src={avatarFor(u.id)} />
                 <span style={{ fontSize: 13, color: FG }}>{u.name}</span>
-                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 16, fontWeight: 700, color: u.color }}>{h}h</span>
+                <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 16, fontWeight: 700, color: u.color }}>{h}h</span>
               </div>
             )
           })}
-          <div style={{ marginLeft: 'auto', fontFamily: "'Space Mono', monospace", fontSize: 11, color: Math.abs(balanceDiff) < 5 ? OK : WARN }}>
+          <div style={{ marginLeft: 'auto', fontFamily: "'Geist Mono', monospace", fontSize: 11, color: Math.abs(balanceDiff) < 5 ? OK : WARN }}>
             {Math.abs(balanceDiff) < 2 ? '✓ Ausgeglichen' : balanceDiff > 0 ? `Malte +${balanceDiff.toFixed(1)}h` : `Lukas +${Math.abs(balanceDiff).toFixed(1)}h`}
           </div>
         </div>
@@ -687,7 +687,7 @@ function PersonenStats() {
       {/* Verlaufs-Chart */}
       {visibleTeam.length > 0 && (
         <div style={{ padding: '16px 20px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14 }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 16 }}>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 16 }}>
             {RANGE_CHART_LABELS[range]}
           </div>
           <StackedBarChart weeks={chartBuckets} persons={visibleTeam} />
@@ -695,7 +695,7 @@ function PersonenStats() {
             {visibleTeam.map(p => (
               <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
                 <div style={{ width: 10, height: 10, borderRadius: 2, background: p.color, opacity: 0.85 }} />
-                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED }}>{p.name}</span>
+                <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED }}>{p.name}</span>
               </div>
             ))}
           </div>
@@ -705,7 +705,7 @@ function PersonenStats() {
       {/* Kontostand monthly detail tables for field workers */}
       {fieldUids.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>Monatliche Soll / Ist / Saldo</div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>Monatliche Soll / Ist / Saldo</div>
           {fieldUids.map(uid => <KontostandCard key={uid} uid={uid} entries={entries} rule={ruleFor(hourRules, uid)} />)}
         </div>
       )}
@@ -957,7 +957,7 @@ function TabAbrechnung() {
     <div>
       {/* Filters + Export */}
       <div style={{ padding: '16px 20px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, marginBottom: 20 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 10 }}>Filter &amp; Export</div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 10 }}>Filter &amp; Export</div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 8, marginBottom: 12 }}>
           <select style={INPUT} value={filterProject} onChange={e => setFilterProject(e.target.value)}>
             <option value="">Alle Projekte</option>
@@ -971,7 +971,7 @@ function TabAbrechnung() {
           <DateInput style={INPUT} value={filterTo} onChange={setFilterTo} placeholder="Bis (TT.MM.JJJJ)" title="Bis Datum" />
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, flex: 1 }}>
+          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, flex: 1 }}>
             {filteredForExport.length} Einträge · {filteredForExport.reduce((s, e) => s + Number(e.hours), 0)}h
           </span>
           <button
@@ -993,7 +993,7 @@ function TabAbrechnung() {
       <div style={{ padding: '16px 20px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, marginBottom: 20 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
           <FileBarChart size={14} color={A} />
-          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: A, letterSpacing: '0.15em', textTransform: 'uppercase' }}>Kundenreport pro Standort</span>
+          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A, letterSpacing: '0.15em', textTransform: 'uppercase' }}>Kundenreport pro Standort</span>
         </div>
         <div style={{ fontSize: 11, color: MUTED, marginBottom: 12 }}>
           Druckbarer Report für Kund:innen: alle Einsätze, Jahresverlauf, Stunden nach Tätigkeit — ohne interne €-Sätze (außer explizit aktiviert).
@@ -1050,22 +1050,22 @@ function TabAbrechnung() {
       {/* Unbilled hours */}
       {unbilledByProject.length > 0 && (
         <div style={{ marginBottom: 28 }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 10 }}>Nicht abgerechnet</div>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 10 }}>Nicht abgerechnet</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {unbilledByProject.filter(g => !filterProject || g.project.id === filterProject).map(({ project, entries: pEntries, costs: pCosts, totalHours, materialSum, suggestion }) => (
               <div key={project.id} style={{ padding: '14px 16px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, flexWrap: 'wrap', gap: 8 }}>
                   <div>
                     <div style={{ fontSize: 14, fontWeight: 500, color: FG }}>{project.name}</div>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>
+                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>
                       {project.client} · {rateFor(project)} €/h
                       {materialSum > 0 && ` · Material ${fmtEur(materialSum)}`}
                     </div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 16, fontWeight: 700, color: WARN }}>{fmtEur(suggestion)}</div>
-                      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED }}>{totalHours}h × {rateFor(project)} € {materialSum > 0 ? '+ Material' : ''}</div>
+                      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 16, fontWeight: 700, color: WARN }}>{fmtEur(suggestion)}</div>
+                      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED }}>{totalHours}h × {rateFor(project)} € {materialSum > 0 ? '+ Material' : ''}</div>
                     </div>
                     <button
                       onClick={() => openInvoiceForm(project.id, pEntries.map(e => e.id), pCosts.map(c => c.id), suggestion)}
@@ -1078,9 +1078,9 @@ function TabAbrechnung() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 3, marginBottom: 6 }}>
                     {pCosts.map(c => (
                       <div key={c.id} style={{ display: 'flex', gap: 10, fontSize: 12, color: MUTED }}>
-                        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, minWidth: 80 }}>{c.date}</span>
+                        <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, minWidth: 80 }}>{c.date}</span>
                         <span style={{ color: FG }}>🧾 {fmtEur(saleValue(c))}</span>
-                        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10 }}>({fmtEur(c.amount_net)} × {c.markup})</span>
+                        <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10 }}>({fmtEur(c.amount_net)} × {c.markup})</span>
                         <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.description}</span>
                       </div>
                     ))}
@@ -1091,7 +1091,7 @@ function TabAbrechnung() {
                     const user = findPerson(entry.user_id)
                     return (
                       <div key={entry.id} style={{ display: 'flex', gap: 10, fontSize: 12, color: MUTED }}>
-                        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, minWidth: 80 }}>{entry.date}</span>
+                        <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, minWidth: 80 }}>{entry.date}</span>
                         <Avatar initials={user?.initials} color={user?.color} size={18} src={avatarFor(user?.id)} />
                         <span style={{ color: FG, fontWeight: 500 }}>{entry.hours}h</span>
                         <span style={{ flex: 1 }}>{entry.description}</span>
@@ -1108,14 +1108,14 @@ function TabAbrechnung() {
       {/* Ohne Projektzuordnung — nichts darf durchs Raster fallen */}
       {(orphanEntries.length > 0 || orphanCosts.length > 0) && (
         <div style={{ marginBottom: 28, padding: '14px 16px', background: `color-mix(in srgb, ${WARN} 7%, transparent)`, border: `1px solid color-mix(in srgb, ${WARN} 30%, transparent)`, borderRadius: 14 }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: WARN, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 8 }}>
+          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: WARN, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 8 }}>
             ⚠ Ohne Projektzuordnung — bitte Projekt nachtragen
           </div>
           {orphanEntries.map(e => {
             const user = findPerson(e.user_id)
             return (
               <div key={e.id} style={{ display: 'flex', gap: 10, fontSize: 12, color: MUTED, marginBottom: 3 }}>
-                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, minWidth: 80 }}>{e.date}</span>
+                <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, minWidth: 80 }}>{e.date}</span>
                 <span style={{ color: FG, fontWeight: 500 }}>{user?.name} · {e.hours}h</span>
                 <span style={{ flex: 1 }}>{e.description}</span>
               </div>
@@ -1123,7 +1123,7 @@ function TabAbrechnung() {
           })}
           {orphanCosts.map(c => (
             <div key={c.id} style={{ display: 'flex', gap: 10, fontSize: 12, color: MUTED, marginBottom: 3 }}>
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, minWidth: 80 }}>{c.date}</span>
+              <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, minWidth: 80 }}>{c.date}</span>
               <span style={{ color: FG, fontWeight: 500 }}>🧾 {fmtEur(saleValue(c))}</span>
               <span style={{ flex: 1 }}>{c.description}</span>
             </div>
@@ -1133,7 +1133,7 @@ function TabAbrechnung() {
 
       {/* Materialkosten erfassen (nur Admin sichtbar — RLS) */}
       <div style={{ marginBottom: 28, padding: '16px 20px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 12 }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 12 }}>
           Materialkosten (Einkauf netto × Faktor = Weitergabe an Kunde)
         </div>
         <form onSubmit={submitCost} style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1.6fr 0.9fr 0.6fr auto', gap: 8, alignItems: 'end', marginBottom: 12 }}>
@@ -1169,13 +1169,13 @@ function TabAbrechnung() {
             const project = projects.find(p => p.id === c.project_id)
             return (
               <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, color: MUTED, padding: '5px 0', borderBottom: `1px dashed ${BORDER}` }}>
-                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, minWidth: 80 }}>{c.date}</span>
-                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: A, minWidth: 90 }}>{project?.name || '— kein Projekt'}</span>
+                <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, minWidth: 80 }}>{c.date}</span>
+                <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A, minWidth: 90 }}>{project?.name || '— kein Projekt'}</span>
                 <span style={{ color: FG, fontWeight: 500, minWidth: 90 }}>{fmtEur(saleValue(c))}</span>
-                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10 }}>({fmtEur(c.amount_net)} × {c.markup})</span>
+                <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10 }}>({fmtEur(c.amount_net)} × {c.markup})</span>
                 <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.description}</span>
                 {c.invoice_id
-                  ? <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: OK }}>abgerechnet</span>
+                  ? <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: OK }}>abgerechnet</span>
                   : (
                     <button onClick={() => deleteCost(c.id)} className="lu-btn-ghost" style={{ width: 24, height: 24, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                       <Trash2 size={10} />
@@ -1184,13 +1184,13 @@ function TabAbrechnung() {
               </div>
             )
           })}
-          {costs.length === 0 && <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>Noch keine Materialkosten erfasst.</div>}
+          {costs.length === 0 && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>Noch keine Materialkosten erfasst.</div>}
         </div>
       </div>
 
       {/* Stundensätze je Kunde */}
       <div style={{ marginBottom: 28, padding: '16px 20px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 12 }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 12 }}>
           Stundensätze je Kunde (Standard 50 €/h) — nur für Admins sichtbar
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: 8 }}>
@@ -1201,7 +1201,7 @@ function TabAbrechnung() {
                 type="number" min="0" step="1" defaultValue={rates[c.id] ?? 50}
                 onBlur={e => { const v = Number(e.target.value); if (v && v !== (rates[c.id] ?? 50)) setRate(c.id, v) }}
                 style={{ ...INPUT, width: 70, padding: '5px 8px', textAlign: 'right' }} />
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>€/h</span>
+              <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>€/h</span>
             </div>
           ))}
         </div>
@@ -1229,7 +1229,7 @@ function TabAbrechnung() {
                 <label style={LABEL}>Notizen</label>
                 <input style={INPUT} value={invForm.notes} onChange={e => setInvForm(f => ({ ...f, notes: e.target.value }))} placeholder="z.B. Pflege KW 22" />
               </div>
-              <div style={{ padding: '10px 14px', background: A08, border: `1px solid ${A20}`, borderRadius: 6, fontFamily: "'Space Mono', monospace", fontSize: 11, color: MUTED }}>
+              <div style={{ padding: '10px 14px', background: A08, border: `1px solid ${A20}`, borderRadius: 6, fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED }}>
                 {entries.filter(e => newInvoice.entry_ids.includes(e.id)).reduce((s, e) => s + Number(e.hours), 0)}h werden als abgerechnet markiert
               </div>
               <ModalActions onCancel={() => setNewInvoice(null)} submitLabel="Rechnung anlegen" />
@@ -1239,7 +1239,7 @@ function TabAbrechnung() {
 
       {/* Existing invoices */}
       <div>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 10 }}>Rechnungen</div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 10 }}>Rechnungen</div>
         {filteredInvoices.length === 0 && (
           <EmptyState icon={FileText} title="Noch keine Rechnungen" hint="Erstelle eine Rechnung aus den nicht abgerechneten Stunden oben." />
         )}
@@ -1251,8 +1251,8 @@ function TabAbrechnung() {
               <div key={inv.id} style={{ padding: '14px 16px', background: SURFACE, border: `1px solid ${paid ? `color-mix(in srgb, ${OK} 20%, transparent)` : BORDER}`, borderRadius: 14, display: 'flex', alignItems: 'center', gap: 14 }}>
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 3 }}>
-                    <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 12, color: FG, fontWeight: 500 }}>{inv.invoice_number}</span>
-                    <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, padding: '2px 7px', borderRadius: 10, background: paid ? `color-mix(in srgb, ${OK} 12%, transparent)` : `color-mix(in srgb, ${WARN} 12%, transparent)`, color: paid ? OK : WARN, border: `1px solid ${paid ? `color-mix(in srgb, ${OK} 25%, transparent)` : `color-mix(in srgb, ${WARN} 25%, transparent)`}` }}>
+                    <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 12, color: FG, fontWeight: 500 }}>{inv.invoice_number}</span>
+                    <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, padding: '2px 7px', borderRadius: 10, background: paid ? `color-mix(in srgb, ${OK} 12%, transparent)` : `color-mix(in srgb, ${WARN} 12%, transparent)`, color: paid ? OK : WARN, border: `1px solid ${paid ? `color-mix(in srgb, ${OK} 25%, transparent)` : `color-mix(in srgb, ${WARN} 25%, transparent)`}` }}>
                       {paid ? `bezahlt ${inv.date_paid}` : 'offen'}
                     </span>
                   </div>
@@ -1397,12 +1397,12 @@ function StackedBarChart({ weeks, persons }) {
             })}
             {totals[wi] > 0 && (
               <text x={x + barW / 2} y={yBottom - 4} textAnchor="middle"
-                fontSize={8} style={{ fill: MUTED }} fontFamily="'Space Mono', monospace">
+                fontSize={8} style={{ fill: MUTED }} fontFamily="'Geist Mono', monospace">
                 {totals[wi]}h
               </text>
             )}
             <text x={x + barW / 2} y={svgH - 4} textAnchor="middle"
-              fontSize={8} style={{ fill: MUTED, opacity: 0.7 }} fontFamily="'Space Mono', monospace">
+              fontSize={8} style={{ fill: MUTED, opacity: 0.7 }} fontFamily="'Geist Mono', monospace">
               {week.label}
             </text>
           </g>
@@ -1447,18 +1447,18 @@ function TabProjekte() {
 
   const missingRates = TEAM.filter(u => !costRates[u.id] && entries.some(e => e.user_id === u.id && e.date >= from && e.date <= to))
 
-  const TH = { textAlign: 'right', padding: '10px 12px', borderBottom: `1px solid ${BORDER}`, fontFamily: "'Space Mono', monospace", fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.1em', color: MUTED, whiteSpace: 'nowrap' }
-  const TD = { textAlign: 'right', padding: '9px 12px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)`, fontFamily: "'Space Mono', monospace", fontSize: 11, whiteSpace: 'nowrap' }
+  const TH = { textAlign: 'right', padding: '10px 12px', borderBottom: `1px solid ${BORDER}`, fontFamily: "'Geist Mono', monospace", fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.1em', color: MUTED, whiteSpace: 'nowrap' }
+  const TD = { textAlign: 'right', padding: '9px 12px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)`, fontFamily: "'Geist Mono', monospace", fontSize: 11, whiteSpace: 'nowrap' }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* Range selector */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.12em' }}>Zeitraum:</span>
+        <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.12em' }}>Zeitraum:</span>
         <div style={{ display: 'flex', gap: 4 }}>
           {RANGE_OPTS.map(opt => (
             <button key={opt.id} onClick={() => setRange(opt.id)} className={range === opt.id ? undefined : 'lu-chip'}
-              style={{ padding: '5px 13px', borderRadius: 20, border: `1px solid ${range === opt.id ? A : BORDER}`, background: range === opt.id ? A : 'transparent', color: range === opt.id ? 'var(--luma-on-a)' : MUTED, cursor: 'pointer', fontSize: 12, fontWeight: range === opt.id ? 500 : 400, fontFamily: "'Space Grotesk', sans-serif" }}>
+              style={{ padding: '5px 13px', borderRadius: 20, border: `1px solid ${range === opt.id ? A : BORDER}`, background: range === opt.id ? A : 'transparent', color: range === opt.id ? 'var(--luma-on-a)' : MUTED, cursor: 'pointer', fontSize: 12, fontWeight: range === opt.id ? 500 : 400, fontFamily: "'Geist', sans-serif" }}>
               {opt.label}
             </button>
           ))}
@@ -1490,9 +1490,9 @@ function TabProjekte() {
             <tbody>
               {rows.map(r => (
                 <tr key={r.p.id}>
-                  <td style={{ ...TD, textAlign: 'left', fontFamily: "'Space Grotesk', sans-serif", fontSize: 12.5, color: FG }}>
+                  <td style={{ ...TD, textAlign: 'left', fontFamily: "'Geist', sans-serif", fontSize: 12.5, color: FG }}>
                     {r.p.name}
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED }}>{r.p.client} · {rateFor(r.p)} €/h</div>
+                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED }}>{r.p.client} · {rateFor(r.p)} €/h</div>
                   </td>
                   <td style={{ ...TD, color: MUTED }}>{r.hours}h</td>
                   <td style={{ ...TD, color: FG, fontWeight: 600 }}>{fmtEur(r.umsatz)}</td>
@@ -1502,7 +1502,7 @@ function TabProjekte() {
                 </tr>
               ))}
               <tr>
-                <td style={{ ...TD, textAlign: 'left', borderBottom: 'none', fontFamily: "'Space Grotesk', sans-serif", fontSize: 12.5, color: FG, fontWeight: 600, borderTop: `1px solid ${BORDER}` }}>Gesamt</td>
+                <td style={{ ...TD, textAlign: 'left', borderBottom: 'none', fontFamily: "'Geist', sans-serif", fontSize: 12.5, color: FG, fontWeight: 600, borderTop: `1px solid ${BORDER}` }}>Gesamt</td>
                 <td style={{ ...TD, borderBottom: 'none', color: MUTED, borderTop: `1px solid ${BORDER}` }}>{Math.round(sum.hours * 10) / 10}h</td>
                 <td style={{ ...TD, borderBottom: 'none', color: FG, fontWeight: 700, borderTop: `1px solid ${BORDER}` }}>{fmtEur(sum.umsatz)}</td>
                 <td style={{ ...TD, borderBottom: 'none', color: MUTED, borderTop: `1px solid ${BORDER}` }}>−{fmtEur(sum.materialBuy)}</td>
@@ -1514,13 +1514,13 @@ function TabProjekte() {
         </div>
       )}
 
-      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED }}>
+      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED }}>
         Umsatz = Stunden × Kundensatz + Material-Verkaufswert · Gewinn = Umsatz − Materialeinkauf − Personalkosten. Einträge ohne Projekt fließen nicht ein.
       </div>
 
       {/* Interne Stundenkosten je Person (Admin-Einstellung, admin-only RLS) */}
       <div style={{ padding: '16px 20px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14 }}>
-        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 4 }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 4 }}>
           Interne Stundenkosten je Person
         </div>
         <div style={{ fontSize: 11, color: MUTED, marginBottom: 12 }}>
@@ -1535,7 +1535,7 @@ function TabProjekte() {
                 placeholder="0"
                 onBlur={e => { const v = Number(e.target.value); if (!Number.isNaN(v) && v !== Number(costRates[u.id] ?? 0)) setCostRate(u.id, v) }}
                 style={{ ...INPUT, width: 74, padding: '5px 8px', textAlign: 'right' }} />
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>€/h</span>
+              <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>€/h</span>
             </div>
           ))}
         </div>
@@ -1555,7 +1555,7 @@ function TabStatistiken() {
         <div style={{ display: 'flex', gap: 3, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 999, padding: 4, marginBottom: 18, width: 'fit-content' }}>
           {[['personen', 'Personen'], ['projekte', 'Projekte (€)']].map(([id, label]) => (
             <button key={id} onClick={() => setSeg(id)} className={activeSeg === id ? undefined : 'lu-tab'}
-              style={{ padding: '7px 16px', border: 'none', borderRadius: 999, background: activeSeg === id ? A : 'transparent', color: activeSeg === id ? 'var(--luma-on-a)' : MUTED, fontFamily: "'Space Grotesk', sans-serif", fontSize: 13, fontWeight: activeSeg === id ? 600 : 400, cursor: 'pointer' }}>
+              style={{ padding: '7px 16px', border: 'none', borderRadius: 999, background: activeSeg === id ? A : 'transparent', color: activeSeg === id ? 'var(--luma-on-a)' : MUTED, fontFamily: "'Geist', sans-serif", fontSize: 13, fontWeight: activeSeg === id ? 600 : 400, cursor: 'pointer' }}>
               {label}
             </button>
           ))}
@@ -1605,7 +1605,7 @@ export default function TimePage() {
               background: activeTab === id ? A : 'transparent',
               color: activeTab === id ? 'var(--luma-on-a)' : MUTED,
               cursor: 'pointer', fontSize: 13, fontWeight: activeTab === id ? 500 : 400,
-              fontFamily: "'Space Grotesk', sans-serif",
+              fontFamily: "'Geist', sans-serif",
               position: 'relative', whiteSpace: 'nowrap', flexShrink: 0,
             }}>
             <Icon size={13} />

@@ -12,8 +12,8 @@ import {
   RADIUS, TEXT, SPACE, ELEV, tint,
 } from '../lib/theme.js'
 
-export const MONO = "'Space Mono', monospace"
-export const SANS = "'Space Grotesk', sans-serif"
+export const MONO = "'Geist Mono', monospace"
+export const SANS = "'Geist', sans-serif"
 
 /** Einheitlicher Formular-Input-Stil (vorher in jedem Modal dupliziert) */
 export const INPUT_STYLE = {

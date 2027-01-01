@@ -20,7 +20,7 @@ const VIEWS = [
 const LS_KEY = 'luma_einsaetze_view'
 
 function Loader() {
-  return <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: A, fontFamily: "'Space Mono', monospace", fontSize: 11, letterSpacing: '0.15em', textTransform: 'uppercase', opacity: 0.7 }}>lädt…</div>
+  return <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: A, fontFamily: "'Geist Mono', monospace", fontSize: 11, letterSpacing: '0.15em', textTransform: 'uppercase', opacity: 0.7 }}>lädt…</div>
 }
 
 export default function EinsaetzePage() {

@@ -10,10 +10,10 @@ import { Plus, Pencil, Trash2, X, Check, MapPin, User, Building2, Phone, Mail, E
 const INPUT = {
   background: SURFACE, border: `1px solid ${BORDER}`,
   borderRadius: 6, padding: '9px 12px', color: FG,
-  fontFamily: "'Space Grotesk', sans-serif", fontSize: 13, outline: 'none', width: '100%',
+  fontFamily: "'Geist', sans-serif", fontSize: 13, outline: 'none', width: '100%',
 }
 const LABEL = {
-  fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED,
+  fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED,
   letterSpacing: '0.12em', textTransform: 'uppercase', display: 'block', marginBottom: 5,
 }
 
@@ -50,13 +50,13 @@ function ProjectModal({ project, clients, onSave, onClose }) {
       <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(4px)' }} />
       <div onClick={e => e.stopPropagation()} style={{ position: 'relative', background: CARD, border: `1px solid ${BORDER}`, borderRadius: 8, width: '100%', maxWidth: 500, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 32px 80px rgba(0,0,0,0.6)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 22px', borderBottom: `1px solid ${BORDER}` }}>
-          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: A, letterSpacing: '0.15em', textTransform: 'uppercase' }}>{project ? 'Projekt bearbeiten' : 'Neues Projekt'}</span>
+          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: A, letterSpacing: '0.15em', textTransform: 'uppercase' }}>{project ? 'Projekt bearbeiten' : 'Neues Projekt'}</span>
           <button onClick={onClose} style={{ background: A06, border: 'none', borderRadius: '50%', width: 30, height: 30, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X size={14} /></button>
         </div>
         <form onSubmit={handleSubmit} style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
             <label style={LABEL}>Projektname *</label>
-            <input style={INPUT} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="z.B. MV Tiny Forest" required />
+            <input style={INPUT} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="z.B. MV Microforest" required />
           </div>
           <div>
             <label style={LABEL}>Auftraggeber</label>
@@ -87,7 +87,7 @@ function ProjectModal({ project, clients, onSave, onClose }) {
             <div style={{ display: 'flex', gap: 8 }}>
               {Object.entries(STATUS_LABELS).map(([k, v]) => (
                 <button key={k} type="button" onClick={() => setForm(f => ({ ...f, status: k }))}
-                  style={{ padding: '6px 12px', borderRadius: 4, border: `1px solid ${form.status === k ? STATUS_COLORS[k] : BORDER}`, background: form.status === k ? `color-mix(in srgb, ${STATUS_COLORS[k]} 10%, transparent)` : 'transparent', color: form.status === k ? STATUS_COLORS[k] : MUTED, fontSize: 12, cursor: 'pointer', fontFamily: "'Space Grotesk', sans-serif" }}>
+                  style={{ padding: '6px 12px', borderRadius: 4, border: `1px solid ${form.status === k ? STATUS_COLORS[k] : BORDER}`, background: form.status === k ? `color-mix(in srgb, ${STATUS_COLORS[k]} 10%, transparent)` : 'transparent', color: form.status === k ? STATUS_COLORS[k] : MUTED, fontSize: 12, cursor: 'pointer', fontFamily: "'Geist', sans-serif" }}>
                   {v}
                 </button>
               ))}
@@ -98,8 +98,8 @@ function ProjectModal({ project, clients, onSave, onClose }) {
             <textarea style={{ ...INPUT, resize: 'vertical', minHeight: 60 }} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="..." />
           </div>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 4 }}>
-            <button type="button" onClick={onClose} style={{ padding: '9px 18px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Space Grotesk', sans-serif" }}>Abbrechen</button>
-            <button type="submit" className="lu-btn-primary" style={{ padding: '9px 22px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 500, fontFamily: "'Space Grotesk', sans-serif" }}>
+            <button type="button" onClick={onClose} style={{ padding: '9px 18px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>Abbrechen</button>
+            <button type="submit" className="lu-btn-primary" style={{ padding: '9px 22px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 500, fontFamily: "'Geist', sans-serif" }}>
               {project ? 'Speichern' : 'Anlegen'}
             </button>
           </div>
@@ -131,7 +131,7 @@ function ClientModal({ client, onSave, onClose }) {
       <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(4px)' }} />
       <div onClick={e => e.stopPropagation()} style={{ position: 'relative', background: CARD, border: `1px solid ${BORDER}`, borderRadius: 8, width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 32px 80px rgba(0,0,0,0.6)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 22px', borderBottom: `1px solid ${BORDER}` }}>
-          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: A, letterSpacing: '0.15em', textTransform: 'uppercase' }}>{client ? 'Kunde bearbeiten' : 'Neuer Kunde'}</span>
+          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: A, letterSpacing: '0.15em', textTransform: 'uppercase' }}>{client ? 'Kunde bearbeiten' : 'Neuer Kunde'}</span>
           <button onClick={onClose} style={{ background: A06, border: 'none', borderRadius: '50%', width: 30, height: 30, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X size={14} /></button>
         </div>
         <form onSubmit={handleSubmit} style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -162,8 +162,8 @@ function ClientModal({ client, onSave, onClose }) {
             <textarea style={{ ...INPUT, resize: 'vertical', minHeight: 60 }} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="..." />
           </div>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 4 }}>
-            <button type="button" onClick={onClose} style={{ padding: '9px 18px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Space Grotesk', sans-serif" }}>Abbrechen</button>
-            <button type="submit" className="lu-btn-primary" style={{ padding: '9px 22px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 500, fontFamily: "'Space Grotesk', sans-serif" }}>
+            <button type="button" onClick={onClose} style={{ padding: '9px 18px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>Abbrechen</button>
+            <button type="submit" className="lu-btn-primary" style={{ padding: '9px 22px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 500, fontFamily: "'Geist', sans-serif" }}>
               {client ? 'Speichern' : 'Anlegen'}
             </button>
           </div>
@@ -203,7 +203,7 @@ function FreelancerModal({ person, usedColors, onSave, onClose }) {
       <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(4px)' }} />
       <div onClick={e => e.stopPropagation()} style={{ position: 'relative', background: CARD, border: `1px solid ${BORDER}`, borderRadius: 8, width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 32px 80px rgba(0,0,0,0.6)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 22px', borderBottom: `1px solid ${BORDER}` }}>
-          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: A, letterSpacing: '0.15em', textTransform: 'uppercase' }}>{person ? 'Person bearbeiten' : 'Neue Person (Freelancer)'}</span>
+          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: A, letterSpacing: '0.15em', textTransform: 'uppercase' }}>{person ? 'Person bearbeiten' : 'Neue Person (Freelancer)'}</span>
           <button onClick={onClose} style={{ background: A06, border: 'none', borderRadius: '50%', width: 30, height: 30, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X size={14} /></button>
         </div>
         <form onSubmit={handleSubmit} style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -251,8 +251,8 @@ function FreelancerModal({ person, usedColors, onSave, onClose }) {
             <span style={{ fontSize: 13, color: form.active ? FG : MUTED }}>Aktiv — in Auswahlmenüs anzeigen</span>
           </label>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 4 }}>
-            <button type="button" onClick={onClose} style={{ padding: '9px 18px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Space Grotesk', sans-serif" }}>Abbrechen</button>
-            <button type="submit" className="lu-btn-primary" style={{ padding: '9px 22px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 500, fontFamily: "'Space Grotesk', sans-serif" }}>
+            <button type="button" onClick={onClose} style={{ padding: '9px 18px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>Abbrechen</button>
+            <button type="submit" className="lu-btn-primary" style={{ padding: '9px 22px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 500, fontFamily: "'Geist', sans-serif" }}>
               {person ? 'Speichern' : 'Anlegen'}
             </button>
           </div>
@@ -330,7 +330,7 @@ export default function StammdatenPage() {
       <div style={{ display: 'flex', gap: 0, borderBottom: `1px solid ${BORDER}`, marginBottom: 20 }}>
         {[['projects', `Projekte (${projects.length})`], ['clients', `Kunden (${clients.length})`], ['people', `Personen (${freelancers.length})`]].map(([id, label]) => (
           <button key={id} onClick={() => setTab(id)}
-            style={{ padding: '10px 20px', border: 'none', background: 'transparent', color: tab === id ? A : MUTED, fontFamily: "'Space Grotesk', sans-serif", fontSize: 13, cursor: 'pointer', borderBottom: `2px solid ${tab === id ? A : 'transparent'}`, marginBottom: -1 }}>
+            style={{ padding: '10px 20px', border: 'none', background: 'transparent', color: tab === id ? A : MUTED, fontFamily: "'Geist', sans-serif", fontSize: 13, cursor: 'pointer', borderBottom: `2px solid ${tab === id ? A : 'transparent'}`, marginBottom: -1 }}>
             {label}
           </button>
         ))}
@@ -353,23 +353,23 @@ export default function StammdatenPage() {
                       <span style={{ fontSize: 13, fontWeight: 500 }}>{p.name}</span>
                       <ExternalLink size={10} color={A} />
                     </button>
-                    <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: statusColor, background: `${statusColor}14`, padding: '2px 6px', borderRadius: 4 }}>
+                    <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: statusColor, background: `${statusColor}14`, padding: '2px 6px', borderRadius: 4 }}>
                       {STATUS_LABELS[p.status] || 'Aktiv'}
                     </span>
                   </div>
                   <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                     {(client?.name || p.client) && (
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Space Mono', monospace", fontSize: 10, color: A }}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A }}>
                         <Building2 size={10} /> {client?.name || p.client}
                       </span>
                     )}
                     {p.location && (
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>
                         <MapPin size={10} /> {p.location}
                       </span>
                     )}
                     {p.lat && p.lng && (
-                      <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED }}>
+                      <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED }}>
                         {Number(p.lat).toFixed(4)}, {Number(p.lng).toFixed(4)}
                       </span>
                     )}
@@ -408,29 +408,29 @@ export default function StammdatenPage() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 3 }}>
                       <button onClick={() => navigate(`/clients/${c.id}`)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 13, fontWeight: 500, color: A, textAlign: 'left', textDecoration: 'underline', textDecorationColor: `color-mix(in srgb, ${A} 25%, transparent)` }}>{c.name}</button>
                       {clientProjects.length > 0 && (
-                        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: A, background: A14, padding: '2px 6px', borderRadius: 4, cursor: 'pointer' }} onClick={() => setExpandedClient(isExpanded ? null : c.id)}>
+                        <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: A, background: A14, padding: '2px 6px', borderRadius: 4, cursor: 'pointer' }} onClick={() => setExpandedClient(isExpanded ? null : c.id)}>
                           {clientProjects.length} Projekt{clientProjects.length > 1 ? 'e' : ''}
                         </span>
                       )}
                     </div>
                     <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
                       {c.contact_name && (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>
                           <User size={9} /> {c.contact_name}
                         </span>
                       )}
                       {c.contact_email && (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>
                           <Mail size={9} /> {c.contact_email}
                         </span>
                       )}
                       {c.contact_phone && (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>
                           <Phone size={9} /> {c.contact_phone}
                         </span>
                       )}
                       {!c.contact_name && !c.contact_email && !c.contact_phone && c.address && (
-                        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>{c.address}</span>
+                        <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>{c.address}</span>
                       )}
                     </div>
                   </div>
@@ -452,7 +452,7 @@ export default function StammdatenPage() {
                           style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 10px', borderRadius: 5, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', textAlign: 'left', width: '100%' }}>
                           <div style={{ width: 6, height: 6, borderRadius: '50%', background: sc, flexShrink: 0 }} />
                           <span style={{ flex: 1, fontSize: 12, color: FG }}>{p.name}</span>
-                          {p.location && <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED }}>{p.location}</span>}
+                          {p.location && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED }}>{p.location}</span>}
                           <ExternalLink size={10} color={A} />
                         </button>
                       )
@@ -460,7 +460,7 @@ export default function StammdatenPage() {
                   </div>
                 )}
                 {isExpanded && clientProjects.length === 0 && (
-                  <div style={{ borderTop: `1px solid ${BORDER}`, padding: '10px 16px', fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>Keine Projekte</div>
+                  <div style={{ borderTop: `1px solid ${BORDER}`, padding: '10px 16px', fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>Keine Projekte</div>
                 )}
               </div>
             )
@@ -483,35 +483,35 @@ export default function StammdatenPage() {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 3 }}>
                   <span style={{ fontSize: 13, fontWeight: 500, color: FG }}>{p.name}</span>
-                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: A, background: A14, padding: '2px 6px', borderRadius: 4 }}>Freelancer</span>
+                  <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: A, background: A14, padding: '2px 6px', borderRadius: 4 }}>Freelancer</span>
                   {p.active === false && (
-                    <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: MUTED, background: 'rgba(255,255,255,0.06)', padding: '2px 6px', borderRadius: 4 }}>Inaktiv</span>
+                    <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, background: 'rgba(255,255,255,0.06)', padding: '2px 6px', borderRadius: 4 }}>Inaktiv</span>
                   )}
                 </div>
                 <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
                   {p.firma && (
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>
                       <Building2 size={9} /> {p.firma}
                     </span>
                   )}
                   {p.phone && (
-                    <a href={`tel:${p.phone}`} style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, textDecoration: 'none' }}>
+                    <a href={`tel:${p.phone}`} style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, textDecoration: 'none' }}>
                       <Phone size={9} /> {p.phone}
                     </a>
                   )}
                   {p.email && (
-                    <a href={`mailto:${p.email}`} style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED, textDecoration: 'none' }}>
+                    <a href={`mailto:${p.email}`} style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, textDecoration: 'none' }}>
                       <Mail size={9} /> {p.email}
                     </a>
                   )}
                   {p.stundensatz != null && p.stundensatz !== '' && (
-                    <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: MUTED }}>{p.stundensatz} €/h</span>
+                    <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>{p.stundensatz} €/h</span>
                   )}
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
                 <button onClick={() => updateFreelancer(p.id, { active: p.active === false })} className="lu-btn-ghost" title={p.active === false ? 'Aktivieren' : 'Deaktivieren'}
-                  style={{ padding: '5px 10px', borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, fontSize: 11, fontFamily: "'Space Grotesk', sans-serif" }}>
+                  style={{ padding: '5px 10px', borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, fontSize: 11, fontFamily: "'Geist', sans-serif" }}>
                   {p.active === false ? 'Aktivieren' : 'Deaktivieren'}
                 </button>
                 <button onClick={() => setPersonModal(p)} className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

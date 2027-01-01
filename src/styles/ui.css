@@ -17,26 +17,26 @@
 
 :root {
   /* ── Farb-Fallbacks — ThemeContext überschreibt diese pro Theme ── */
-  --luma-a:         #09BE60;
-  --luma-bg:        #070d12;
-  --luma-surface:   #0e1c26;
-  --luma-surface-2: #142633;   /* eingelassen: Tabellenkopf, Hover-Zeile, Inset */
-  --luma-card:      #0e1c26;
-  --luma-border:    rgba(255, 255, 255, 0.12);
-  --luma-border-strong: rgba(255, 255, 255, 0.2);
-  --luma-fg:        #f0f7fc;
-  --luma-muted:     rgba(240, 247, 252, 0.58);
-  --luma-faint:     rgba(240, 247, 252, 0.38);
+  --luma-a:         #1F3D2E;
+  --luma-bg:        #F2EDE1;
+  --luma-surface:   #FFFFFF;
+  --luma-surface-2: #F7F3EA;   /* eingelassen: Tabellenkopf, Hover-Zeile, Inset */
+  --luma-card:      #FFFFFF;
+  --luma-border:    rgba(31, 61, 46, 0.16);
+  --luma-border-strong: rgba(31, 61, 46, 0.32);
+  --luma-fg:        #111111;
+  --luma-muted:     rgba(17, 17, 17, 0.66);
+  --luma-faint:     rgba(17, 17, 17, 0.42);
 
   /* Semantische Statusfarben (pro Theme überschreibbar) */
-  --luma-ok:      #22EAA7;
-  --luma-warn:    #F5A623;
-  --luma-danger:  #EF4444;
-  --luma-info:    #6EA8C0;
+  --luma-ok:      #3F6B3A;
+  --luma-warn:    #8A5A00;
+  --luma-danger:  #B5402A;
+  --luma-info:    #2A7079;
 
   /* ── Schrift ── */
-  --lu-font-sans: 'Space Grotesk', system-ui, sans-serif;
-  --lu-font-mono: 'Space Mono', ui-monospace, monospace;
+  --lu-font-sans: 'Geist', system-ui, sans-serif;
+  --lu-font-mono: 'Geist Mono', ui-monospace, monospace;
 
   /* Typo-Skala — 9 Stufen statt 27 frei gewählter Größen.
      Dichte „Enterprise"-Basis: Tabellen-/Zeilentext auf 13px. */
