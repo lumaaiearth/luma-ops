@@ -53,7 +53,7 @@ export default function TreeQuickForm({ project, suggestedNumber, savedCount = 0
       left: isMobile ? 0 : '50%', right: isMobile ? 0 : 'auto', bottom: isMobile ? 0 : 20,
       transform: isMobile ? 'none' : 'translateX(-50%)',
       width: isMobile ? '100%' : 460,
-      background: SURFACE, border: `1px solid color-mix(in srgb, #22c55e 40%, transparent)`,
+      background: SURFACE, border: `1px solid color-mix(in srgb, #80B164 40%, transparent)`,
       borderRadius: isMobile ? '14px 14px 0 0' : 12,
       boxShadow: '0 -4px 30px rgba(0,0,0,0.45)', padding: '14px 16px',
       paddingBottom: isMobile ? 'calc(14px + env(safe-area-inset-bottom))' : 14,
@@ -99,7 +99,7 @@ export default function TreeQuickForm({ project, suggestedNumber, savedCount = 0
           <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 10 }}>
             {history.slice(0, 4).map((s, i) => (
               <button key={i} type="button" onClick={() => setArt(s.name)} className="lu-chip"
-                style={{ padding: '3px 9px', borderRadius: 12, border: `1px solid ${art === s.name ? '#22c55e70' : BORDER}`, background: art === s.name ? '#22c55e18' : 'transparent', color: art === s.name ? '#22c55e' : MUTED, cursor: 'pointer', fontSize: 11, fontFamily: SANS }}>
+                style={{ padding: '3px 9px', borderRadius: 12, border: `1px solid ${art === s.name ? '#80B16470' : BORDER}`, background: art === s.name ? '#80B16418' : 'transparent', color: art === s.name ? '#80B164' : MUTED, cursor: 'pointer', fontSize: 11, fontFamily: SANS }}>
                 {s.name}
               </button>
             ))}

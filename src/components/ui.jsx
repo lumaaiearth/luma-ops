@@ -316,7 +316,7 @@ export function Avatar({ initials, color = A, size = 22, title, src, style }) {
       </div>
     )
   }
-  const textColor = color === A ? 'var(--luma-on-a)' : '#001219'
+  const textColor = color === A ? 'var(--luma-on-a)' : '#111111'
   return (
     <div title={title} style={{ width: size, height: size, borderRadius: '50%', background: color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, ...style }}>
       <span style={{ fontFamily: MONO, fontSize: Math.max(7, Math.round(size * 0.36)), color: textColor, fontWeight: 700 }}>{initials}</span>

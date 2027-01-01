@@ -57,19 +57,19 @@ function parseKlasse(raw) {
 /* ── Bewertungslogik (für Ampeln & Empfehlungen) ────────────────────────── */
 export function hitzeStufe(petMitte) {
   if (petMitte == null) return null
-  if (petMitte >= 41) return { key: 'extrem', label: 'Extreme Wärmebelastung', color: '#dc2626' }
-  if (petMitte >= 35) return { key: 'stark', label: 'Starke Wärmebelastung', color: '#ef4444' }
-  if (petMitte >= 29) return { key: 'maessig', label: 'Mäßige Wärmebelastung', color: '#f59e0b' }
-  if (petMitte >= 23) return { key: 'leicht', label: 'Leichte Wärmebelastung', color: '#a3e635' }
-  return { key: 'gering', label: 'Geringe Wärmebelastung', color: '#22c55e' }
+  if (petMitte >= 41) return { key: 'extrem', label: 'Extreme Wärmebelastung', color: '#B5402A' }
+  if (petMitte >= 35) return { key: 'stark', label: 'Starke Wärmebelastung', color: '#B5402A' }
+  if (petMitte >= 29) return { key: 'maessig', label: 'Mäßige Wärmebelastung', color: '#EBA22C' }
+  if (petMitte >= 23) return { key: 'leicht', label: 'Leichte Wärmebelastung', color: '#C8D94A' }
+  return { key: 'gering', label: 'Geringe Wärmebelastung', color: '#80B164' }
 }
 
 export function versiegelungStufe(pct) {
   if (pct == null) return null
-  if (pct >= 70) return { key: 'sehr_hoch', label: 'Sehr stark versiegelt', color: '#dc2626' }
-  if (pct >= 50) return { key: 'hoch', label: 'Stark versiegelt', color: '#f59e0b' }
-  if (pct >= 30) return { key: 'mittel', label: 'Mäßig versiegelt', color: '#a3e635' }
-  return { key: 'niedrig', label: 'Gering versiegelt', color: '#22c55e' }
+  if (pct >= 70) return { key: 'sehr_hoch', label: 'Sehr stark versiegelt', color: '#B5402A' }
+  if (pct >= 50) return { key: 'hoch', label: 'Stark versiegelt', color: '#EBA22C' }
+  if (pct >= 30) return { key: 'mittel', label: 'Mäßig versiegelt', color: '#C8D94A' }
+  return { key: 'niedrig', label: 'Gering versiegelt', color: '#80B164' }
 }
 
 /* ── Hauptabfrage ───────────────────────────────────────────────────────── */
@@ -220,10 +220,10 @@ export async function fetchGebietsProfil(points, { signal } = {}) {
    Umgebung gegenüber Grünlagen entwickeln — der eigentliche Erkenntniswert
    verteilter Sensorik. */
 export const CLUSTER = [
-  { key: 'versiegelt', label: 'Versiegelte Lage', kurz: 'versiegelt', color: '#ef4444', ab: 50 },
-  { key: 'gemischt', label: 'Gemischte Lage', kurz: 'gemischt', color: '#f59e0b', ab: 25 },
-  { key: 'gruen', label: 'Grünlage', kurz: 'grün', color: '#22c55e', ab: 0 },
-  { key: 'unbekannt', label: 'Ohne Zuordnung', kurz: 'unbekannt', color: '#6b7280', ab: null },
+  { key: 'versiegelt', label: 'Versiegelte Lage', kurz: 'versiegelt', color: '#B5402A', ab: 50 },
+  { key: 'gemischt', label: 'Gemischte Lage', kurz: 'gemischt', color: '#EBA22C', ab: 25 },
+  { key: 'gruen', label: 'Grünlage', kurz: 'grün', color: '#80B164', ab: 0 },
+  { key: 'unbekannt', label: 'Ohne Zuordnung', kurz: 'unbekannt', color: '#7B766D', ab: null },
 ]
 
 export function clusterFor(vgPct) {

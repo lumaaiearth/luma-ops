@@ -26,8 +26,8 @@ import { Lock } from 'lucide-react'
 // Kategoriale Reihenfolge, in beiden Modi geprüft (validate_palette.js):
 // hell wie dunkel bestehen Helligkeitsband, Chroma, CVD- und Normalsicht-
 // Abstand. Reihenfolge ist die Sicherheitsmechanik — nicht umsortieren.
-const SERIE_HELL   = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#4a3aa7', '#e34948']
-const SERIE_DUNKEL = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#008300', '#9085e9', '#e66767']
+const SERIE_HELL   = ['#537FD2', '#CF682A', '#67A469', '#EBA22C', '#DD789A', '#6B8E4A', '#5A49A7', '#B5402A']
+const SERIE_DUNKEL = ['#537FD2', '#CF682A', '#539268', '#D89234', '#E8487F', '#6B8E4A', '#9E6ED2', '#DD5F71']
 
 const MONATE_KURZ = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez']
 

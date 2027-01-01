@@ -75,7 +75,7 @@ export default function OrthoErzeugen({ project, kuerzel, aufDateiName, onFertig
   return (
     <div data-test="ortho-erzeugen-bereich" style={{ marginBottom: 16, padding: '10px 12px', border: `1px solid ${BORDER}`, borderRadius: 8 }}>
       <div style={{ fontSize: 12, fontWeight: 600, color: FG, marginBottom: 6 }}>Aus GeoTIFF erzeugen</div>
-      <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#0ea5e9', cursor: laeuft ? 'default' : 'pointer' }}>
+      <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#7FB2F2', cursor: laeuft ? 'default' : 'pointer' }}>
         <Upload size={12} /> Orthomosaik (GeoTIFF) wählen
         <input type="file" accept=".tif,.tiff" disabled={laeuft} data-test="ortho-datei" style={{ display: 'none' }} onChange={e => { dateiGewaehlt(e.target.files[0]); e.target.value = '' }} />
       </label>
@@ -98,15 +98,15 @@ export default function OrthoErzeugen({ project, kuerzel, aufDateiName, onFertig
             </select>
           </label>
           {schaetz && (
-            <div data-test="ortho-schaetzung" style={{ fontSize: 11, color: zuGross ? '#f87171' : MUTED }}>
+            <div data-test="ortho-schaetzung" style={{ fontSize: 11, color: zuGross ? '#E3777C' : MUTED }}>
               Zoom {minZ}–{maxZ}: höchstens {schaetz.kacheln.toLocaleString('de-DE')} Kacheln, etwa {schaetz.mb} MB.
               {zuGross && ` Mehr als ${MAX_MB} MB — bitte eine gröbere feinste Stufe wählen.`}
             </div>
           )}
-          {!kuerzel && <div style={{ fontSize: 11, color: '#f87171' }}>Bitte unten eine Bezeichnung oder ein Kürzel angeben.</div>}
+          {!kuerzel && <div style={{ fontSize: 11, color: '#E3777C' }}>Bitte unten eine Bezeichnung oder ein Kürzel angeben.</div>}
           <div style={{ display: 'flex', gap: 8 }}>
             <button onClick={erzeugen} disabled={laeuft || zuGross || !kuerzel} data-test="ortho-erzeugen"
-              style={{ ...knopf, flex: 1, background: '#0ea5e9', color: '#fff', opacity: laeuft || zuGross || !kuerzel ? 0.6 : 1 }}>
+              style={{ ...knopf, flex: 1, background: '#7FB2F2', color: '#fff', opacity: laeuft || zuGross || !kuerzel ? 0.6 : 1 }}>
               {laeuft ? 'Erzeugt …' : 'Kacheln erzeugen und hochladen'}
             </button>
             {laeuft && (
@@ -123,7 +123,7 @@ export default function OrthoErzeugen({ project, kuerzel, aufDateiName, onFertig
           {schaetz ? ` (von höchstens ${schaetz.kacheln.toLocaleString('de-DE')})` : ''}
         </div>
       )}
-      {fehler && <div style={{ marginTop: 8, fontSize: 11, color: '#f87171' }}>{fehler}</div>}
+      {fehler && <div style={{ marginTop: 8, fontSize: 11, color: '#E3777C' }}>{fehler}</div>}
     </div>
   )
 }

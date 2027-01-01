@@ -12,7 +12,7 @@ import { toValue } from '../lib/sensorSeries.js'
 // DB, NaN) werden verworfen, damit eine Lücke die Kurve nicht auf 0 zieht.
 export default function Sparkline({
   data,
-  color = '#38bdf8',
+  color = '#7FB2F2',
   width = 132,
   height = 30,
   strokeWidth = 1.5,

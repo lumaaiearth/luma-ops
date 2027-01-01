@@ -10,7 +10,7 @@ import Sparkline from './Sparkline.jsx'
 // Hier bewusst feste Hex-Werte statt Semantik-Tokens — die Leaflet-Marker sind
 // SVG-Icons, in denen `var(--luma-…)` nicht auflöst; beide Seiten müssen aber
 // exakt dieselbe Farbe treffen.
-export const SENSOR_COLORS = { ok: '#38bdf8', warning: '#f59e0b', critical: '#ef4444' }
+export const SENSOR_COLORS = { ok: '#7FB2F2', warning: '#EBA22C', critical: '#B5402A' }
 export const sensorColor = s => SENSOR_COLORS[s?.status] || SENSOR_COLORS.ok
 
 // Nachkommastellen nach Größenordnung: 12,4 % liest sich gut, 0,0421 mm nicht als 0 mm

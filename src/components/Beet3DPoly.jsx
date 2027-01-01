@@ -365,7 +365,7 @@ export default function Beet3DPoly({ placement: placementRaw, beetW, beetH, beet
         })}
       </div>
       {group !== 'alle' && groupArten > 0 && groupBluehend === 0 && (
-        <div style={{ fontSize: 11, color: '#dc2626', marginBottom: 8, background: 'rgba(220,38,38,0.08)', borderRadius: 6, padding: '6px 10px' }}>
+        <div style={{ fontSize: 11, color: '#B5402A', marginBottom: 8, background: 'rgba(220,38,38,0.08)', borderRadius: 6, padding: '6px 10px' }}>
           ⚠️ Im {MONTHS_FULL[month - 1]} blüht nichts für {POLLI_GROUPS.find(g => g.key === group)?.label}. Blühlücke — passende Art ergänzen.
         </div>
       )}
@@ -373,7 +373,7 @@ export default function Beet3DPoly({ placement: placementRaw, beetW, beetH, beet
       <div style={{ position: 'relative', height: CANVAS_H }}>
         <div ref={mountRef}
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onWheel={onWheel}
-          style={{ position: 'absolute', inset: 0, borderRadius: 8, overflow: 'hidden', background: L ? 'linear-gradient(180deg,#f4f7f0 0%,#eef2e8 100%)' : 'linear-gradient(180deg,#0c1410 0%,#0a110d 100%)' }} />
+          style={{ position: 'absolute', inset: 0, borderRadius: 8, overflow: 'hidden', background: L ? 'linear-gradient(180deg,#EEF3F6 0%,#F2EDE1 100%)' : 'linear-gradient(180deg,#111111 0%,#111111 100%)' }} />
         {sel && (
           <div style={{ position: 'absolute', left: 8, bottom: 8, maxWidth: 280, background: cardBg, border: `1px solid ${BORDER}`, borderRadius: 12, padding: '10px 12px', boxShadow: shadow }}>
             <button onClick={() => setSel(null)} style={{ position: 'absolute', top: 4, right: 6, background: 'none', border: 0, color: MUTED, cursor: 'pointer', fontSize: 14 }}>✕</button>

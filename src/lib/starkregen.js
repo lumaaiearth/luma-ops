@@ -19,11 +19,11 @@ export const SZENARIEN = [
 ]
 
 export const AMPEL = {
-  rot: { label: 'Überflutungsgefahr', color: '#ef4444', hint: 'Schon bei ~10-jährlichem Starkregen steht hier Wasser — Versickerung/Mulden mitplanen, empfindliche Pflanzung meiden.' },
-  gelb: { label: 'Gefahr bei Extremregen', color: '#f59e0b', hint: 'Bei Extremereignissen überflutet — robuste, kurzzeitig staunässetolerante Auswahl von Vorteil.' },
-  gruen: { label: 'Keine Überflutung modelliert', color: '#22c55e', hint: 'Im 120-m-Umfeld kein modellierter Wasserstand in beiden Szenarien.' },
-  keine_daten: { label: 'Außerhalb der Modellgebiete', color: '#9ca3af', hint: 'Für diesen Ort liegt (noch) keine Starkregengefahrenkarte vor.' },
-  unbekannt: { label: 'Nicht prüfbar', color: '#9ca3af', hint: 'Die Starkregengefahrenkarte war nicht vollständig abrufbar — bitte später erneut prüfen. (Kein Ergebnis heißt hier NICHT „keine Gefahr".)' },
+  rot: { label: 'Überflutungsgefahr', color: '#B5402A', hint: 'Schon bei ~10-jährlichem Starkregen steht hier Wasser — Versickerung/Mulden mitplanen, empfindliche Pflanzung meiden.' },
+  gelb: { label: 'Gefahr bei Extremregen', color: '#EBA22C', hint: 'Bei Extremereignissen überflutet — robuste, kurzzeitig staunässetolerante Auswahl von Vorteil.' },
+  gruen: { label: 'Keine Überflutung modelliert', color: '#80B164', hint: 'Im 120-m-Umfeld kein modellierter Wasserstand in beiden Szenarien.' },
+  keine_daten: { label: 'Außerhalb der Modellgebiete', color: '#A8A092', hint: 'Für diesen Ort liegt (noch) keine Starkregengefahrenkarte vor.' },
+  unbekannt: { label: 'Nicht prüfbar', color: '#A8A092', hint: 'Die Starkregengefahrenkarte war nicht vollständig abrufbar — bitte später erneut prüfen. (Kein Ergebnis heißt hier NICHT „keine Gefahr".)' },
 }
 
 function bboxOf(lat, lng) {

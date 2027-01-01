@@ -131,7 +131,7 @@ export default function GlobalSearch() {
       const props = f.properties || {}
       const s = Math.max(score(f.label, q), score(props.baumnummer, q), score(props.baumart_deutsch, q) * 0.9, score(props.baumart_latein, q) * 0.8)
       const isTree = f.feature_type === 'tree'
-      push({ type: isTree ? 'Baum' : 'Feature', id: f.id, label: f.label || props.baumart_deutsch || 'Baum', sub: [props.baumnummer && `#${props.baumnummer}`, props.baumart_latein].filter(Boolean).join(' · ') || 'Karte', emoji: isTree ? '🌳' : '📍', color: '#22c55e', to: `/map?feature=${f.id}` }, s)
+      push({ type: isTree ? 'Baum' : 'Feature', id: f.id, label: f.label || props.baumart_deutsch || 'Baum', sub: [props.baumnummer && `#${props.baumnummer}`, props.baumart_latein].filter(Boolean).join(' · ') || 'Karte', emoji: isTree ? '🌳' : '📍', color: '#80B164', to: `/map?feature=${f.id}` }, s)
     })
 
     sensors.forEach(se => {

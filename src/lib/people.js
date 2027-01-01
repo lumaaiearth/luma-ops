@@ -11,10 +11,10 @@ import { TEAM } from '../data/seed.js'
 
 // Gut unterscheidbare Farben für Freelancer (Kern-Team hat eigene Farben)
 export const FREELANCER_COLORS = [
-  '#F59E0B', '#8B5CF6', '#EC4899', '#14B8A6', '#F97316',
-  '#3B82F6', '#A3E635', '#E11D48', '#06B6D4', '#D946EF',
-  '#84CC16', '#F43F5E', '#0EA5E9', '#EAB308', '#7C3AED',
-  '#10B981', '#FB7185', '#60A5FA', '#FBBF24', '#34D399',
+  '#EBA22C', '#865ECF', '#E8487F', '#75BDB3', '#DC7D2A',
+  '#537FD2', '#C8D94A', '#D24D69', '#5EAAA6', '#865ECF',
+  '#C8D94A', '#D24D69', '#7FB2F2', '#F0B32D', '#865ECF',
+  '#67A469', '#DD5F71', '#6D95D9', '#F4C52F', '#67A469',
 ]
 
 export function initialsFor(name) {

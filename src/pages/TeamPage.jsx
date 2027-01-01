@@ -69,9 +69,9 @@ export function AvailabilityEditor({ teamId, color, availability, onChange }) {
 }
 
 const TG_GROUPS = [
-  { name: 'LUMA Pflege', members: ['jona', 'anselm', 'malte'], color: '#08AA56', desc: 'Laufende Pflegeeinsätze' },
-  { name: 'LUMA Projektmanagement', members: ['malte', 'lukas', 'robert'], color: '#3B82F6', desc: 'Planung & Koordination' },
-  { name: 'LUMA Inter', members: ['lukas', 'malte'], color: '#8B5CF6', desc: 'Interne Abstimmung' },
+  { name: 'LUMA Pflege', members: ['jona', 'anselm', 'malte'], color: '#67A469', desc: 'Laufende Pflegeeinsätze' },
+  { name: 'LUMA Projektmanagement', members: ['malte', 'lukas', 'robert'], color: '#537FD2', desc: 'Planung & Koordination' },
+  { name: 'LUMA Inter', members: ['lukas', 'malte'], color: '#865ECF', desc: 'Interne Abstimmung' },
 ]
 
 export default function TeamPage() {

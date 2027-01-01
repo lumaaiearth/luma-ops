@@ -25,13 +25,13 @@ const STATUS_LABELS = {
 }
 
 const STATUS_COLORS = {
-  planung:                '#6b7280',
-  pdf_erstellt:           '#d97706',
-  bestellung:             '#ea580c',
-  bestellung_bestaetigt:  '#16a34a',
-  pflanzung_laufend:      '#15803d',
-  wachstum:               '#166534',
-  maintenance:            '#047857',
+  planung:                '#7B766D',
+  pdf_erstellt:           '#DC7D2A',
+  bestellung:             '#CF682A',
+  bestellung_bestaetigt:  '#67A469',
+  pflanzung_laufend:      '#567F4A',
+  wachstum:               '#466F45',
+  maintenance:            '#417E65',
 }
 
 const MONTHS = MONATE_KURZ

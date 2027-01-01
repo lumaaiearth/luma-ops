@@ -7,7 +7,7 @@
 // eigene, geprüfte Palette.
 //
 // Geprüft mit dem Validator der dataviz-Vorgabe gegen die echten LUMA-
-// Flächen (hell #ffffff, dunkel #0e1c26), je Modus eigene Stufen:
+// Flächen (hell #ffffff, dunkel #1C2430), je Modus eigene Stufen:
 //   hell    schlechtestes Nachbarpaar ΔE 9.1 (Protanopie), Normalsicht 19.6
 //   dunkel  schlechtestes Nachbarpaar ΔE 8.4 (Protanopie), Normalsicht 19.3
 // Im hellen Modus liegen Aqua, Gelb und Magenta unter 3:1 Kontrast — deshalb
@@ -19,24 +19,24 @@
 // ────────────────────────────────────────────────────────────────
 
 const SERIES_LIGHT = [
-  '#2a78d6', // 1 blau
-  '#eb6834', // 2 orange
-  '#1baf7a', // 3 aqua
-  '#eda100', // 4 gelb
-  '#e87ba4', // 5 magenta
-  '#008300', // 6 grün
-  '#4a3aa7', // 7 violett
-  '#e34948', // 8 rot
+  '#537FD2', // 1 blau
+  '#CF682A', // 2 orange
+  '#67A469', // 3 aqua
+  '#EBA22C', // 4 gelb
+  '#DD789A', // 5 magenta
+  '#6B8E4A', // 6 grün
+  '#5A49A7', // 7 violett
+  '#B5402A', // 8 rot
 ]
 
 const SERIES_DARK = [
-  '#3987e5', '#d95926', '#199e70', '#c98500',
-  '#d55181', '#008300', '#9085e9', '#e66767',
+  '#537FD2', '#CF682A', '#539268', '#D89234',
+  '#E8487F', '#6B8E4A', '#9E6ED2', '#DD5F71',
 ]
 
 /** Sammelfarbe für den Rest jenseits der acht Plätze — bewusst neutral. */
-export const REST_COLOR_LIGHT = '#8a8f94'
-export const REST_COLOR_DARK  = '#6f7a82'
+export const REST_COLOR_LIGHT = '#938D81'
+export const REST_COLOR_DARK  = '#7B766D'
 
 export const REST_ID = '__rest__'
 export const REST_LABEL = 'Andere'

@@ -31,7 +31,7 @@ const statusLabelOf = s => s === 'critical' ? 'Kritisch' : s === 'warning' ? 'Wa
 function themeColors() {
   const cs = getComputedStyle(document.documentElement)
   const g = v => cs.getPropertyValue(v).trim()
-  return { a: g('--luma-a') || '#09BE60', fg: g('--luma-fg') || '#0a1409', muted: g('--luma-muted') || '#888', border: g('--luma-border') || '#ddd' }
+  return { a: g('--luma-a') || '#80B164', fg: g('--luma-fg') || '#111111', muted: g('--luma-muted') || '#888', border: g('--luma-border') || '#ddd' }
 }
 
 export default function SensorPage() {

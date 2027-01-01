@@ -336,7 +336,7 @@ export default function BiomeBaeumePage() {
             </button>
           )}
           <div data-test="karten-rahmen" style={imFeldmodus ? {
-            position: 'fixed', inset: 0, zIndex: 1500, background: 'var(--luma-bg, #0b0f0d)',
+            position: 'fixed', inset: 0, zIndex: 1500, background: 'var(--luma-bg, #111111)',
           } : { height: 'min(72vh, 720px)', borderRadius: 12, overflow: 'hidden', border: `1px solid ${BORDER}` }}>
             <Suspense fallback={<div style={{ padding: 20, color: MUTED }}>Karte wird geladen…</div>}>
               <MapPage ohneSeitenleiste inspector={kartenInspector} />

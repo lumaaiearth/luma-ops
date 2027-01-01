@@ -295,14 +295,14 @@ export default function JobModal({ initialDate, initialJob, initialStartTime, in
                 <div style={{ position: 'relative', flexShrink: 0 }}>
                   <input
                     type="color"
-                    value={form.color || '#08AA56'}
+                    value={form.color || '#67A469'}
                     title={form.color ? 'Benutzerdefinierte Farbe — Doppelklick zum Zurücksetzen' : 'Klick für eigene Eventfarbe (überschreibt Projektfarbe)'}
                     onChange={e => setForm(f => ({ ...f, color: e.target.value }))}
                     onDoubleClick={() => setForm(f => ({ ...f, color: '' }))}
                     style={{ width: 42, height: '100%', minHeight: 42, padding: 3, borderRadius: 6, border: `1px solid ${form.color ? form.color + '80' : BORDER}`, background: SURFACE, cursor: 'pointer', display: 'block' }}
                   />
                   {form.color && (
-                    <div style={{ position: 'absolute', top: -6, right: -6, width: 14, height: 14, borderRadius: '50%', background: '#6B7280', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: 9, color: '#fff', lineHeight: 1 }}
+                    <div style={{ position: 'absolute', top: -6, right: -6, width: 14, height: 14, borderRadius: '50%', background: '#7B766D', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: 9, color: '#fff', lineHeight: 1 }}
                       onClick={() => setForm(f => ({ ...f, color: '' }))}>×</div>
                   )}
                 </div>

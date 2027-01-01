@@ -140,8 +140,8 @@ export function getWeatherForDate(forecast, date) {
 
 // status → hex color (works independent of CSS vars)
 export const STATUS_COLOR = {
-  good:   '#09BE60',
-  mixed:  '#F59E0B',
-  warn:   '#F59E0B',
-  danger: '#ef4444',
+  good:   '#80B164',
+  mixed:  '#EBA22C',
+  warn:   '#EBA22C',
+  danger: '#B5402A',
 }

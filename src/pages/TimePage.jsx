@@ -791,29 +791,29 @@ function exportKundenReport({ project, entries, costs, rate, from, to, showAmoun
   const html = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
     <title>LUMA — Pflegereport ${esc(project.name)}</title>
     <style>
-      body { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #1a1a1a; margin: 36px; }
+      body { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #111111; margin: 36px; }
       h1 { font-size: 20px; font-weight: 600; margin: 0 0 2px; }
-      h2 { font-size: 13px; font-weight: 600; margin: 26px 0 8px; text-transform: uppercase; letter-spacing: 0.06em; color: #047A3C; }
-      .brand { color: #047A3C; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 14px; }
-      .meta { color: #6b7280; font-size: 11px; margin-bottom: 4px; }
+      h2 { font-size: 13px; font-weight: 600; margin: 26px 0 8px; text-transform: uppercase; letter-spacing: 0.06em; color: #567F4A; }
+      .brand { color: #567F4A; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 14px; }
+      .meta { color: #7B766D; font-size: 11px; margin-bottom: 4px; }
       .kpis { display: flex; gap: 28px; margin: 16px 0 4px; }
       .kpi b { display: block; font-size: 20px; font-weight: 600; }
-      .kpi span { font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; }
+      .kpi span { font-size: 10px; color: #7B766D; text-transform: uppercase; letter-spacing: 0.05em; }
       table { width: 100%; border-collapse: collapse; }
-      th { text-align: left; padding: 5px 8px; border-bottom: 2px solid #e5e7eb; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; }
-      td { padding: 6px 8px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
+      th { text-align: left; padding: 5px 8px; border-bottom: 2px solid #EEF3F6; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #7B766D; }
+      td { padding: 6px 8px; border-bottom: 1px solid #EEF3F6; vertical-align: top; }
       .bars { display: flex; align-items: flex-end; gap: 6px; height: 110px; margin-top: 8px; }
       .bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-      .bar i { display: block; width: 100%; background: #08AA56; border-radius: 3px 3px 0 0; min-height: 2px; }
-      .bar em { font-style: normal; font-size: 8.5px; color: #6b7280; margin-top: 3px; white-space: nowrap; }
-      .bar b { font-size: 9px; font-weight: 600; color: #047A3C; margin-bottom: 2px; }
+      .bar i { display: block; width: 100%; background: #67A469; border-radius: 3px 3px 0 0; min-height: 2px; }
+      .bar em { font-style: normal; font-size: 8.5px; color: #7B766D; margin-top: 3px; white-space: nowrap; }
+      .bar b { font-size: 9px; font-weight: 600; color: #567F4A; margin-bottom: 2px; }
       .act { margin-bottom: 6px; }
       .act .lbl { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 2px; }
-      .act .track { background: #eef2ee; border-radius: 3px; height: 7px; }
-      .act .fill { background: #08AA56; height: 100%; border-radius: 3px; }
-      .note { color: #6b7280; font-size: 10px; margin-top: 6px; }
-      .photo { margin-top: 8px; padding: 10px 12px; background: #f0faf4; border: 1px solid #bfe8cf; border-radius: 6px; font-size: 11px; }
-      a { color: #047A3C; }
+      .act .track { background: #EEF3F6; border-radius: 3px; height: 7px; }
+      .act .fill { background: #67A469; height: 100%; border-radius: 3px; }
+      .note { color: #7B766D; font-size: 10px; margin-top: 6px; }
+      .photo { margin-top: 8px; padding: 10px 12px; background: #EEF3F6; border: 1px solid #BBE2D8; border-radius: 6px; font-size: 11px; }
+      a { color: #567F4A; }
       @media print { body { margin: 18px; } }
     </style></head><body>
     <div class="brand">LUMA</div>
@@ -1327,18 +1327,18 @@ function exportPDF(filteredEntries, allInvoices, filterLabel, projects) {
       <td>${e.hours}h</td>
       <td>${e.description || '—'}</td>
       <td>${inv?.invoice_number || (e.invoice_id ? '…' : '—')}</td>
-      <td style="color:${inv?.date_paid ? '#16a34a' : (e.invoice_id ? '#d97706' : '#6b7280')}">${inv?.date_paid ? `Bezahlt ${inv.date_paid}` : (e.invoice_id ? 'Offen' : '—')}</td>
+      <td style="color:${inv?.date_paid ? '#67A469' : (e.invoice_id ? '#DC7D2A' : '#7B766D')}">${inv?.date_paid ? `Bezahlt ${inv.date_paid}` : (e.invoice_id ? 'Offen' : '—')}</td>
     </tr>`
   }).join('')
   const html = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
     <title>LUMA Stundennachweis</title>
     <style>
-      body { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #1a1a1a; margin: 32px; }
+      body { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #111111; margin: 32px; }
       h1 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
-      .meta { color: #6b7280; font-size: 11px; margin-bottom: 20px; }
+      .meta { color: #7B766D; font-size: 11px; margin-bottom: 20px; }
       table { width: 100%; border-collapse: collapse; }
-      th { text-align: left; padding: 6px 10px; border-bottom: 2px solid #e5e7eb; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; }
-      td { padding: 7px 10px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
+      th { text-align: left; padding: 6px 10px; border-bottom: 2px solid #EEF3F6; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #7B766D; }
+      td { padding: 7px 10px; border-bottom: 1px solid #EEF3F6; vertical-align: top; }
       tr:last-child td { border-bottom: none; }
       .total { margin-top: 16px; font-weight: 600; font-size: 13px; }
       @media print { body { margin: 16px; } }

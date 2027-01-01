@@ -109,12 +109,12 @@ function drawScaleBar(ctx, w, h, lat, zoom) {
   ctx.save()
   ctx.fillStyle = 'rgba(255,255,255,0.82)'
   ctx.fillRect(x0 - 5, y0 - 13, px + 62, 22)
-  ctx.strokeStyle = '#111827'
+  ctx.strokeStyle = '#1C2430'
   ctx.lineWidth = 2
   ctx.beginPath()
   ctx.moveTo(x0, y0 - 5); ctx.lineTo(x0, y0); ctx.lineTo(x0 + px, y0); ctx.lineTo(x0 + px, y0 - 5)
   ctx.stroke()
-  ctx.fillStyle = '#111827'
+  ctx.fillStyle = '#1C2430'
   ctx.font = '11px monospace'
   ctx.textBaseline = 'middle'
   ctx.fillText(meter >= 1000 ? `${meter / 1000} km` : `${meter} m`, x0 + px + 6, y0 - 3)
@@ -126,7 +126,7 @@ function drawNorth(ctx, w) {
   ctx.save()
   ctx.fillStyle = 'rgba(255,255,255,0.82)'
   ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2); ctx.fill()
-  ctx.fillStyle = '#111827'
+  ctx.fillStyle = '#1C2430'
   ctx.beginPath()
   ctx.moveTo(x, y - 10); ctx.lineTo(x - 5, y + 7); ctx.lineTo(x, y + 3); ctx.lineTo(x + 5, y + 7)
   ctx.closePath(); ctx.fill()
@@ -151,7 +151,7 @@ export async function renderMapSnapshot(geometry, opts = {}) {
     maxZoom = 19,
     minZoom = 13,
     padding = 46,          // Rand in Pixeln, damit der Umriss nicht am Bild klebt
-    stroke = '#08AA56',
+    stroke = '#67A469',
     fill = 'rgba(8,170,86,0.22)',
     scaleBar = true,
     punktZoom = 18,        // Zoom für Geometrien ohne Ausdehnung (Baum, Sensor)
@@ -188,7 +188,7 @@ export async function renderMapSnapshot(geometry, opts = {}) {
   canvas.height = height * dpr
   const ctx = canvas.getContext('2d')
   ctx.scale(dpr, dpr)
-  ctx.fillStyle = '#1a1f26'
+  ctx.fillStyle = '#1C2430'
   ctx.fillRect(0, 0, width, height)
 
   const world = Math.pow(2, zoom)

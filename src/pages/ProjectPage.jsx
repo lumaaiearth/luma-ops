@@ -20,7 +20,7 @@ import { alarmRegel, regelHerkunft } from '../lib/sensorAlarm.js'
 const TASK_S = Object.fromEntries(TASK_STATUSES.map(s => [s.id, s]))
 const TASK_P = Object.fromEntries(TASK_PRIORITIES.map(p => [p.id, p]))
 
-const STATUS_COLOR = { planned: INFO, in_progress: A, done: OK, cancelled: '#6B7280' }
+const STATUS_COLOR = { planned: INFO, in_progress: A, done: OK, cancelled: '#7B766D' }
 const STATUS_LABEL = { planned: 'Geplant', in_progress: 'Läuft', done: 'Erledigt', cancelled: 'Abgesagt' }
 
 function makePin(color) {

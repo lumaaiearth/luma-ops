@@ -140,7 +140,7 @@ export default function JobPhotos({ jobId, uploadedBy, kompakt = false }) {
           onChange={e => { handleFiles(e.target.files); e.target.value = '' }} />
       </div>
       {uploadError && (
-        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: '#ef4444', marginTop: 4, padding: '4px 8px', background: 'rgba(239,68,68,0.1)', borderRadius: 4, border: '1px solid rgba(239,68,68,0.25)' }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: '#B5402A', marginTop: 4, padding: '4px 8px', background: 'rgba(239,68,68,0.1)', borderRadius: 4, border: '1px solid rgba(239,68,68,0.25)' }}>
           {uploadError}
         </div>
       )}
@@ -199,7 +199,7 @@ export default function JobPhotos({ jobId, uploadedBy, kompakt = false }) {
           <button
             type="button"
             onClick={e => { e.stopPropagation(); handleDelete(lightbox) }}
-            style={{ position: 'absolute', top: 16, left: 16, background: 'rgba(239,68,68,0.2)', border: '1px solid rgba(239,68,68,0.4)', borderRadius: 6, color: '#ef4444', cursor: 'pointer', padding: '6px 10px', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}
+            style={{ position: 'absolute', top: 16, left: 16, background: 'rgba(239,68,68,0.2)', border: '1px solid rgba(239,68,68,0.4)', borderRadius: 6, color: '#B5402A', cursor: 'pointer', padding: '6px 10px', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}
           >
             <Trash2 size={14} /> Löschen
           </button>

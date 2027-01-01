@@ -90,7 +90,7 @@ function TeamIcalRow({ member }) {
           placeholder="https://calendar.google.com/calendar/ical/.../.../basic.ics"
         />
         <button onClick={save}
-          style={{ padding: '8px 14px', borderRadius: 6, background: saved ? '#22EAA722' : A, border: 'none', color: saved ? '#22EAA7' : 'var(--luma-on-a)', cursor: 'pointer', fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', transition: 'all 0.2s' }}>
+          style={{ padding: '8px 14px', borderRadius: 6, background: saved ? '#80B16422' : A, border: 'none', color: saved ? '#80B164' : 'var(--luma-on-a)', cursor: 'pointer', fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', transition: 'all 0.2s' }}>
           {saved ? '✓' : 'Speichern'}
         </button>
       </div>
@@ -110,7 +110,7 @@ export default function SettingsPage() {
   const [editProjectId, setEditProjectId] = useState(null)
   const [editP, setEditP] = useState({})
   const [showAddVehicle, setShowAddVehicle] = useState(false)
-  const [newV, setNewV] = useState({ name: '', model: '', type: 'van', ownership: 'owned', color: '#08AA56' })
+  const [newV, setNewV] = useState({ name: '', model: '', type: 'van', ownership: 'owned', color: '#67A469' })
   const [newChip, setNewChip] = useState('')
   // Der frühere iCal-Import legte die geheime Kalenderadresse im Browser ab
   // und schickte sie über einen fremden Proxy. Das Abo läuft jetzt über den
@@ -158,7 +158,7 @@ export default function SettingsPage() {
     e.preventDefault()
     if (!newV.name) return
     await createVehicle(newV)
-    setNewV({ name: '', model: '', type: 'van', ownership: 'owned', color: '#08AA56' })
+    setNewV({ name: '', model: '', type: 'van', ownership: 'owned', color: '#67A469' })
     setShowAddVehicle(false)
   }
 
@@ -305,7 +305,7 @@ export default function SettingsPage() {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#22EAA7' }} />
+                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#80B164' }} />
                   <span style={{ fontSize: 13, color: FG }}>Verbunden</span>
                   {gcalSyncing && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A }}>sync…</span>}
                 </div>
@@ -408,10 +408,10 @@ export default function SettingsPage() {
                   disabled={!state || !tgToken || tgTestStatus[key] === 'loading'}
                   style={{
                     width: 38, height: 38, borderRadius: 6, flexShrink: 0,
-                    background: tgTestStatus[key] === 'ok' ? '#22EAA722' : A06,
-                    border: `1px solid ${tgTestStatus[key] === 'ok' ? '#22EAA750' : tgTestStatus[key] === 'error' ? '#ef444450' : BORDER}`,
+                    background: tgTestStatus[key] === 'ok' ? '#80B16422' : A06,
+                    border: `1px solid ${tgTestStatus[key] === 'ok' ? '#80B16450' : tgTestStatus[key] === 'error' ? '#B5402A50' : BORDER}`,
                     cursor: state && tgToken ? 'pointer' : 'default',
-                    color: tgTestStatus[key] === 'ok' ? '#22EAA7' : tgTestStatus[key] === 'error' ? '#ef4444' : MUTED,
+                    color: tgTestStatus[key] === 'ok' ? '#80B164' : tgTestStatus[key] === 'error' ? '#B5402A' : MUTED,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}
                 >

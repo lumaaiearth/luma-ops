@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react'
 import { A, A14, A20, BORDER, FG, MUTED, SURFACE } from '../lib/theme.js'
 import { buildBioReport, gapCandidates } from '../lib/bioReport.js'
 
-const PRIO = { hoch: '#dc2626', mittel: '#d97706', niedrig: '#6b7280' }
+const PRIO = { hoch: '#B5402A', mittel: '#DC7D2A', niedrig: '#7B766D' }
 
 export default function BioReport({ plan = [], area_m2 = null, site = null, candidates = [], onAdd = null, L = true, shadow, cardBg = '#fff', isMobile = false }) {
   const report = useMemo(() => buildBioReport(plan, { area_m2, site }), [plan, area_m2, site])
@@ -65,10 +65,10 @@ export default function BioReport({ plan = [], area_m2 = null, site = null, cand
           return (
             <div key={m.monat} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}
               title={`${m.name}: ${m.arten} Arten, ${m.individuen} Pflanzen im Blühaspekt`}>
-              <span style={{ fontSize: 9, color: luecke ? '#dc2626' : MUTED, fontWeight: 700 }}>{m.arten || '–'}</span>
+              <span style={{ fontSize: 9, color: luecke ? '#B5402A' : MUTED, fontWeight: 700 }}>{m.arten || '–'}</span>
               <div style={{
                 width: '100%', height: `${Math.max(4, 100 * m.index / maxIdx)}%`, borderRadius: '3px 3px 0 0',
-                background: luecke ? 'rgba(220,38,38,0.35)' : A, border: luecke ? '1px solid #dc2626' : 'none',
+                background: luecke ? 'rgba(220,38,38,0.35)' : A, border: luecke ? '1px solid #B5402A' : 'none',
               }} />
             </div>
           )

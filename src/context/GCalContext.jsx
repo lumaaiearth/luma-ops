@@ -45,7 +45,7 @@ export function GCalProvider({ children }) {
       const list = await gcal.listCalendars()
       const mapped = list.map(c => ({
         id: c.id, name: c.summary, primary: c.primary,
-        color: c.backgroundColor || '#4285F4',
+        color: c.backgroundColor || '#537FD2',
       }))
       setCalendars(mapped)
       calendarsRef.current = mapped
@@ -84,7 +84,7 @@ export function GCalProvider({ children }) {
         calIds.map(id => gcal.fetchEvents(from, to, id).catch(() => []))
       )
       const merged = results.flatMap((evs, i) =>
-        evs.map(ev => ({ ...ev, calendarId: calIds[i], calendarColor: calMap[calIds[i]]?.color || '#4285F4' }))
+        evs.map(ev => ({ ...ev, calendarId: calIds[i], calendarColor: calMap[calIds[i]]?.color || '#537FD2' }))
       )
       setEvents(merged)
     } catch (e) {

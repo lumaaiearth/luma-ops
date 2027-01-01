@@ -21,7 +21,7 @@ const ROLES = [
   ['kunde_viewer', 'Kunde'],
   ['gast', 'Gast'],
 ]
-const ROLE_COLORS = { admin: '#F59E0B', mitarbeiter: A, kunde_viewer: '#3B82F6', gast: MUTED }
+const ROLE_COLORS = { admin: '#EBA22C', mitarbeiter: A, kunde_viewer: '#537FD2', gast: MUTED }
 
 const SEL = {
   background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 6,

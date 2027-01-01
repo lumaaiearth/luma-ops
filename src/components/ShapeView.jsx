@@ -8,9 +8,9 @@ import { A, BORDER, FG, MUTED } from '../lib/theme.js'
 import { buildGrid } from '../lib/beetLayout.js'
 
 function pickTextColor(hex) {
-  const h = (hex || '#10b981').replace('#', '')
+  const h = (hex || '#67A469').replace('#', '')
   const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16)
-  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1a2b1f' : '#ffffff'
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1F3D2E' : '#ffffff'
 }
 
 // shapeMeta.local = { points:[[x,y]…] (Meter), w, h }
@@ -54,7 +54,7 @@ export default function ShapeView({ shapeMeta, plan = [], cellCm = 33, height = 
     path.closePath()
 
     // Beet-Hintergrund
-    ctx.fillStyle = L ? '#eef4ea' : '#131c16'
+    ctx.fillStyle = L ? '#F2EDE1' : '#111111'
     ctx.fill(path)
 
     // Bepflanzung als Blöcke (auf die Form geclippt)

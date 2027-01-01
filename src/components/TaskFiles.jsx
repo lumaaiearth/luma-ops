@@ -71,14 +71,14 @@ export default function TaskFiles({ taskId, uploadedBy }) {
         <input ref={inputRef} type="file" multiple style={{ display: 'none' }} onChange={e => handleFiles(e.target.files)} />
       </div>
       {error && (
-        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: '#ef4444', marginBottom: 6, padding: '4px 8px', background: 'rgba(239,68,68,0.1)', borderRadius: 4, border: '1px solid rgba(239,68,68,0.25)' }}>{error}</div>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: '#B5402A', marginBottom: 6, padding: '4px 8px', background: 'rgba(239,68,68,0.1)', borderRadius: 4, border: '1px solid rgba(239,68,68,0.25)' }}>{error}</div>
       )}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         {files.map(f => (
           <div key={f.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 6 }}>
             <FileText size={14} color={A} style={{ flexShrink: 0 }} />
             <SpeicherLink href={f.url} target="_blank" rel="noreferrer" style={{ flex: 1, minWidth: 0, fontSize: 13, color: FG, textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</SpeicherLink>
-            {f._pending && <span title="Wird bei Netz hochgeladen" style={{ fontSize: 10, color: '#f59e0b', flexShrink: 0 }}>⏳</span>}
+            {f._pending && <span title="Wird bei Netz hochgeladen" style={{ fontSize: 10, color: '#EBA22C', flexShrink: 0 }}>⏳</span>}
             {f.size ? <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, flexShrink: 0 }}>{fmtSize(f.size)}</span> : null}
             <SpeicherLink href={f.url} target="_blank" rel="noreferrer" download style={{ color: MUTED, display: 'flex', flexShrink: 0 }}><Download size={13} /></SpeicherLink>
             <button type="button" onClick={() => handleDelete(f)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: MUTED, display: 'flex', flexShrink: 0, padding: 0 }}><Trash2 size={12} /></button>

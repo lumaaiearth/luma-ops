@@ -156,7 +156,7 @@ function FeaturePhotos({ feature, isAdmin, canCapture, onUpdateProperties }) {
               <span style={{ position: 'absolute', bottom: 3, left: 3, fontFamily: MONO, fontSize: 7, fontWeight: 700, letterSpacing: '0.06em', color: '#fff', background: 'rgba(0,0,0,0.55)', borderRadius: 4, padding: '1px 5px' }}>BEISPIEL</span>
             )}
             {p._pending && (
-              <span style={{ position: 'absolute', bottom: 3, left: 3, fontFamily: MONO, fontSize: 7, fontWeight: 700, letterSpacing: '0.06em', color: '#001219', background: WARN, borderRadius: 4, padding: '1px 5px' }}>WARTET</span>
+              <span style={{ position: 'absolute', bottom: 3, left: 3, fontFamily: MONO, fontSize: 7, fontWeight: 700, letterSpacing: '0.06em', color: '#111111', background: WARN, borderRadius: 4, padding: '1px 5px' }}>WARTET</span>
             )}
           </div>
         ))}
@@ -288,7 +288,7 @@ function SunAnalysis({ feature, centroid, canCapture, onUpdateProperties, flaech
 
       {!result && (
         <button type="button" onClick={run} disabled={running}
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', padding: '9px 10px', borderRadius: 8, background: '#f59e0b15', border: '1px solid #f59e0b40', color: running ? MUTED : '#f59e0b', cursor: running ? 'default' : 'pointer', fontSize: 12, fontWeight: 600, fontFamily: SANS }}>
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', padding: '9px 10px', borderRadius: 8, background: '#EBA22C15', border: '1px solid #EBA22C40', color: running ? MUTED : '#EBA22C', cursor: running ? 'default' : 'pointer', fontSize: 12, fontWeight: 600, fontFamily: SANS }}>
           {running ? <Loader size={13} style={{ animation: 'spin 1s linear infinite' }} /> : <Sun size={13} />}
           {running ? (fortschritt ? `Berechne… ${fortschritt}` : 'Berechne Sonnenstunden…') : 'Sonnenstunden berechnen'}
         </button>
@@ -325,7 +325,7 @@ function SunAnalysis({ feature, centroid, canCapture, onUpdateProperties, flaech
                     </div>
                   )}
                   <div style={{ height: 3, borderRadius: 2, background: 'color-mix(in srgb, var(--luma-fg) 8%, transparent)', marginTop: 4, overflow: 'hidden' }}>
-                    <div style={{ width: `${pct}%`, height: '100%', background: '#f59e0b' }} />
+                    <div style={{ width: `${pct}%`, height: '100%', background: '#EBA22C' }} />
                   </div>
                 </div>
               )
@@ -387,7 +387,7 @@ function RainCheck({ feature, centroid, canCapture, onUpdateProperties }) {
 
       {!result && (
         <button type="button" onClick={run} disabled={running}
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', padding: '9px 10px', borderRadius: 8, background: '#38bdf815', border: '1px solid #38bdf840', color: running ? MUTED : '#38bdf8', cursor: running ? 'default' : 'pointer', fontSize: 12, fontWeight: 600, fontFamily: SANS }}>
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', padding: '9px 10px', borderRadius: 8, background: '#7FB2F215', border: '1px solid #7FB2F240', color: running ? MUTED : '#7FB2F2', cursor: running ? 'default' : 'pointer', fontSize: 12, fontWeight: 600, fontFamily: SANS }}>
           {running ? <Loader size={13} style={{ animation: 'spin 1s linear infinite' }} /> : '🌧️'}
           {running ? 'Prüfe Überflutungsgefahr…' : 'Überflutungsgefahr prüfen'}
         </button>
@@ -682,7 +682,7 @@ export default function FeaturePanel({
             ))}
             {canFloralis && canCapture && (
               <button onClick={onPlanInFlorales}
-                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', padding: '8px 10px', borderRadius: 8, background: '#22c55e18', border: '1px solid #22c55e40', color: '#22c55e', cursor: 'pointer', fontSize: 12, fontWeight: 600, fontFamily: SANS }}>
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', padding: '8px 10px', borderRadius: 8, background: '#80B16418', border: '1px solid #80B16440', color: '#80B164', cursor: 'pointer', fontSize: 12, fontWeight: 600, fontFamily: SANS }}>
                 🌿 {linkedPlans.length > 0 ? 'Neu in Florales planen' : 'In Florales planen'} →
               </button>
             )}

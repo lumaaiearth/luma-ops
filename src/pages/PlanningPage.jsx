@@ -36,13 +36,13 @@ const STATUS_LABELS = {
   maintenance: 'Pflege',
 }
 const STATUS_COLORS = {
-  planung:                { bg: '#e0f2fe', fg: '#0369a1' },
-  pdf_erstellt:           { bg: '#fef9c3', fg: '#854d0e' },
-  bestellung:             { bg: '#fed7aa', fg: '#9a3412' },
-  bestellung_bestaetigt:  { bg: '#bbf7d0', fg: '#065f46' },
-  pflanzung_laufend:      { bg: '#d1fae5', fg: '#047857' },
-  wachstum:               { bg: '#dcfce7', fg: '#15803d' },
-  maintenance:            { bg: '#f0fdf4', fg: '#166534' },
+  planung:                { bg: '#DBE8F3', fg: '#3657A2' },
+  pdf_erstellt:           { bg: '#FBF0C4', fg: '#AC5332' },
+  bestellung:             { bg: '#F4CB8C', fg: '#B5402A' },
+  bestellung_bestaetigt:  { bg: '#BBE2D8', fg: '#395E3D' },
+  pflanzung_laufend:      { bg: '#D3EDE4', fg: '#417E65' },
+  wachstum:               { bg: '#D3EDE4', fg: '#567F4A' },
+  maintenance:            { bg: '#FFFFFF', fg: '#466F45' },
 }
 
 /* ─── OPTION SETS ───────────────────────────────────────────────────────── */
@@ -447,15 +447,15 @@ export default function PlanningPage() {
 
       {/* ── MAP FEATURE BANNER ──────────────────────────────────────────── */}
       {fromMapFeature && (
-        <div style={{ background: '#22c55e18', borderBottom: `1px solid #22c55e30`, padding: '8px 24px', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+        <div style={{ background: '#80B16418', borderBottom: `1px solid #80B16430`, padding: '8px 24px', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
           <span style={{ fontSize: 14 }}>🗺️</span>
-          <span style={{ fontSize: 12, color: '#22c55e', fontFamily: "'Geist', sans-serif" }}>
+          <span style={{ fontSize: 12, color: '#80B164', fontFamily: "'Geist', sans-serif" }}>
             <b>{fromMapFeature.label}</b> aus BIOME
             {shapeMeta
               ? ` · ${shapeMeta.area_m2} m² · Umfang ${shapeMeta.perimeter_m} m${shapeMeta.centroid ? ` · ${shapeMeta.centroid.lat.toFixed(5)}, ${shapeMeta.centroid.lng.toFixed(5)}` : ''}`
               : ` · ${fromMapFeature.area_m2?.toFixed(1)} m² vorbelegt`}
           </span>
-          <button onClick={() => setFromMapFeature(null)} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#22c55e', cursor: 'pointer', display: 'flex', padding: 2 }}>
+          <button onClick={() => setFromMapFeature(null)} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#80B164', cursor: 'pointer', display: 'flex', padding: 2 }}>
             <X size={14} />
           </button>
         </div>
@@ -525,7 +525,7 @@ export default function PlanningPage() {
                 </div>
                 {beetView === '3d' ? (
                   plan.length === 0
-                    ? <div style={{ height: isMobile ? 240 : 320, display: 'flex', alignItems: 'center', justifyContent: 'center', color: MUTED, fontSize: 13, background: L ? '#f4f7f0' : '#0e1712', borderRadius: 8 }}>Fläche zuerst automatisch füllen oder Pflanzen wählen</div>
+                    ? <div style={{ height: isMobile ? 240 : 320, display: 'flex', alignItems: 'center', justifyContent: 'center', color: MUTED, fontSize: 13, background: L ? '#EEF3F6' : '#111111', borderRadius: 8 }}>Fläche zuerst automatisch füllen oder Pflanzen wählen</div>
                     : <Suspense fallback={<div style={{ height: isMobile ? 240 : 320, display: 'flex', alignItems: 'center', justifyContent: 'center', color: MUTED, fontSize: 13 }}>🧊 3D-Modelle werden geladen …</div>}>
                         <Beet3DPoly placement={plantsWithPlacement} beetW={beetW} beetH={beetH} beetForm={beetForm} polygon={shapeMeta.local.points} viewDir={viewDir} L={L} shadow={shadow} cardBg={cardBg} />
                       </Suspense>
@@ -668,7 +668,7 @@ export default function PlanningPage() {
                       <div style={{ fontSize: 18, fontWeight: 700, color: FG }}>{sheetPlant.name}</div>
                       <div style={{ fontSize: 11, fontStyle: 'italic', color: MUTED }}>{sheetPlant.latin}</div>
                     </div>
-                    {sheetPlant.heimisch && <span style={{ marginLeft: 'auto', fontSize: 9, background: '#047A3C18', color: '#047A3C', border: '1px solid #047A3C30', padding: '3px 8px', borderRadius: 100, fontWeight: 700 }}>heimisch</span>}
+                    {sheetPlant.heimisch && <span style={{ marginLeft: 'auto', fontSize: 9, background: '#567F4A18', color: '#567F4A', border: '1px solid #567F4A30', padding: '3px 8px', borderRadius: 100, fontWeight: 700 }}>heimisch</span>}
                   </div>
                   {/* Badges */}
                   <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', margin: '12px 0' }}>
@@ -696,22 +696,22 @@ export default function PlanningPage() {
                   <p style={{ fontSize: 14, color: FG, lineHeight: 1.7, marginBottom: 12 }}>{sheetPlant.beschreibung}</p>
                   {/* Raupenfutter */}
                   {sheetPlant.raupenfutter && sheetPlant.raupenfutter_arten?.length > 0 && (
-                    <div style={{ background: '#10b98112', border: '1px solid #10b98130', borderRadius: 8, padding: '10px 14px', marginBottom: 12 }}>
-                      <div style={{ fontSize: 11, fontWeight: 700, color: '#10b981', marginBottom: 4 }}>🐛 Raupenfutterpflanze für:</div>
+                    <div style={{ background: '#67A46912', border: '1px solid #67A46930', borderRadius: 8, padding: '10px 14px', marginBottom: 12 }}>
+                      <div style={{ fontSize: 11, fontWeight: 700, color: '#67A469', marginBottom: 4 }}>🐛 Raupenfutterpflanze für:</div>
                       <div style={{ fontSize: 12, color: FG }}>{sheetPlant.raupenfutter_arten.join(' · ')}</div>
                     </div>
                   )}
                   {/* Spezialisierte & assoziierte Arten */}
                   {(sheetPlant.spezialisten?.length > 0 || sheetPlant.assoziierte_arten) && (
-                    <div style={{ background: '#f59e0b12', border: '1px solid #f59e0b30', borderRadius: 8, padding: '10px 14px', marginBottom: 12 }}>
+                    <div style={{ background: '#EBA22C12', border: '1px solid #EBA22C30', borderRadius: 8, padding: '10px 14px', marginBottom: 12 }}>
                       {sheetPlant.assoziierte_arten ? (
                         <div style={{ fontSize: 12.5, color: FG, marginBottom: sheetPlant.spezialisten?.length ? 8 : 0 }}>
-                          <b style={{ color: '#b45309', fontSize: 15 }}>~{sheetPlant.assoziierte_arten}</b> assoziierte Insektenarten profitieren von dieser Pflanze.
+                          <b style={{ color: '#CF682A', fontSize: 15 }}>~{sheetPlant.assoziierte_arten}</b> assoziierte Insektenarten profitieren von dieser Pflanze.
                         </div>
                       ) : null}
                       {sheetPlant.spezialisten?.length > 0 && (
                         <>
-                          <div style={{ fontSize: 11, fontWeight: 700, color: '#b45309', marginBottom: 4 }}>🐝 Spezialisten (auf diese Pflanze angewiesen):</div>
+                          <div style={{ fontSize: 11, fontWeight: 700, color: '#CF682A', marginBottom: 4 }}>🐝 Spezialisten (auf diese Pflanze angewiesen):</div>
                           <div style={{ fontSize: 12, color: FG }}>{sheetPlant.spezialisten.join(' · ')}</div>
                         </>
                       )}
@@ -789,10 +789,10 @@ export default function PlanningPage() {
               {/* Stats */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px,1fr))', gap: 10, marginBottom: 16 }}>
                 <StatCard label="Pflanzen gesamt" value={totalPlants} emoji="🌱" color={A} L={L} shadow={shadow} />
-                <StatCard label="Arten" value={plan.length} emoji="🔢" color="#8b5cf6" L={L} shadow={shadow} />
-                <StatCard label="Heimisch" value={plan.filter(p => p.heimisch).length} emoji="🏡" color="#047A3C" L={L} shadow={shadow} />
-                <StatCard label="Ø Nektar" value={plan.filter(p=>p.nektar).length ? (plan.reduce((s,p)=>s+(p.nektar||0),0)/plan.filter(p=>p.nektar).length).toFixed(1) : '–'} emoji="🍯" color="#d97706" L={L} shadow={shadow} />
-                <StatCard label="Raupenfutter" value={plan.filter(p => p.raupenfutter).length} emoji="🐛" color="#10b981" L={L} shadow={shadow} />
+                <StatCard label="Arten" value={plan.length} emoji="🔢" color="#865ECF" L={L} shadow={shadow} />
+                <StatCard label="Heimisch" value={plan.filter(p => p.heimisch).length} emoji="🏡" color="#567F4A" L={L} shadow={shadow} />
+                <StatCard label="Ø Nektar" value={plan.filter(p=>p.nektar).length ? (plan.reduce((s,p)=>s+(p.nektar||0),0)/plan.filter(p=>p.nektar).length).toFixed(1) : '–'} emoji="🍯" color="#DC7D2A" L={L} shadow={shadow} />
+                <StatCard label="Raupenfutter" value={plan.filter(p => p.raupenfutter).length} emoji="🐛" color="#67A469" L={L} shadow={shadow} />
               </div>
 
               {/* Standort & Pflege (wissenschaftliche Indikatoren) */}
@@ -840,8 +840,8 @@ export default function PlanningPage() {
               {habitatPlan.length > 0 && (
                 <div style={{ marginBottom: 16 }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px,1fr))', gap: 10, marginBottom: 12 }}>
-                    <StatCard label="Habitat-Elemente" value={totalHabitats} emoji="🪵" color="#92400e" L={L} shadow={shadow} />
-                    <StatCard label="Aufwand ca." value={`${habitatPlan.reduce((s, h) => s + (h.aufwand_h || 0) * h.count, 0)} h`} emoji="⏱️" color="#0369a1" L={L} shadow={shadow} />
+                    <StatCard label="Habitat-Elemente" value={totalHabitats} emoji="🪵" color="#AC5332" L={L} shadow={shadow} />
+                    <StatCard label="Aufwand ca." value={`${habitatPlan.reduce((s, h) => s + (h.aufwand_h || 0) * h.count, 0)} h`} emoji="⏱️" color="#3657A2" L={L} shadow={shadow} />
                   </div>
                   <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', margin: '4px 0 8px', fontWeight: L ? 700 : 400 }}>Habitatelemente</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -853,7 +853,7 @@ export default function PlanningPage() {
               )}
 
               {/* Kalkulation (intern) */}
-              <div style={{ background: L ? '#f9fafb' : '#0f1a22', border: `1px solid ${BORDER}`, borderRadius: 10, padding: '12px 14px', marginBottom: 16 }}>
+              <div style={{ background: L ? '#FFFFFF' : '#1C2430', border: `1px solid ${BORDER}`, borderRadius: 10, padding: '12px 14px', marginBottom: 16 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
                   <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: L ? 700 : 400 }}>Kalkulation (intern)</span>
                   <span style={{ fontSize: 11, color: MUTED }}>EK {angebot.ek_summe.toLocaleString('de-DE', { minimumFractionDigits: 2 })} €</span>
@@ -862,7 +862,7 @@ export default function PlanningPage() {
                   <div><span style={{ fontSize: 20, fontWeight: 800, color: A }}>{angebot.vk_netto.toLocaleString('de-DE', { minimumFractionDigits: 2 })} €</span><span style={{ fontSize: 11, color: MUTED }}> VK netto</span></div>
                   <div style={{ fontSize: 12, color: MUTED }}>Pflanzen {angebot.pflanzen_vk.toLocaleString('de-DE', { minimumFractionDigits: 2 })} € · Material {angebot.material_vk.toLocaleString('de-DE', { minimumFractionDigits: 2 })} € · Arbeit {angebot.arbeit_std} h → {angebot.arbeit_vk.toLocaleString('de-DE', { minimumFractionDigits: 2 })} €</div>
                 </div>
-                {angebot.unbekannt > 0 && <div style={{ fontSize: 10.5, color: '#d97706', marginTop: 6 }}>⚠️ {angebot.unbekannt} Position(en) ohne hinterlegten Preis — VK unvollständig.</div>}
+                {angebot.unbekannt > 0 && <div style={{ fontSize: 10.5, color: '#DC7D2A', marginTop: 6 }}>⚠️ {angebot.unbekannt} Position(en) ohne hinterlegten Preis — VK unvollständig.</div>}
               </div>
 
               {/* Export */}
@@ -870,7 +870,7 @@ export default function PlanningPage() {
                 <button onClick={() => {
                   exportPdf(plan, { label: fromMapFeature?.label, beetArea, beetW, beetH, habitats: habitatPlan, site, shapeMeta, viewDir, cluster })
                   if (savedPlanId) updatePflanzplan(savedPlanId, { status: 'pdf_erstellt' })
-                }} style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#052e16', border: 'none', color: '#fff', borderRadius: 8, padding: '9px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>
+                }} style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#1F3D2E', border: 'none', color: '#fff', borderRadius: 8, padding: '9px 18px', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>
                   <Download size={13} /> Plan-PDF
                 </button>
                 <button onClick={() => exportBaumschulCsv(plan, { label: fromMapFeature?.label })} disabled={!plan.length}
@@ -886,7 +886,7 @@ export default function PlanningPage() {
                 </button>
                 <button onClick={() => savedPlanId && setShowOpsDialog(true)} disabled={!savedPlanId}
                   title={savedPlanId ? '' : 'Plan zuerst speichern'}
-                  style={{ display: 'flex', alignItems: 'center', gap: 6, background: savedPlanId ? A : (L ? '#e5e7eb' : '#1e2a32'), border: 'none', color: savedPlanId ? 'var(--luma-on-a)' : MUTED, borderRadius: 8, padding: '9px 16px', cursor: savedPlanId ? 'pointer' : 'not-allowed', fontSize: 13, fontWeight: 700 }}>
+                  style={{ display: 'flex', alignItems: 'center', gap: 6, background: savedPlanId ? A : (L ? '#EEF3F6' : '#1C2430'), border: 'none', color: savedPlanId ? 'var(--luma-on-a)' : MUTED, borderRadius: 8, padding: '9px 16px', cursor: savedPlanId ? 'pointer' : 'not-allowed', fontSize: 13, fontWeight: 700 }}>
                   🗂️ In LUMA Ops anlegen
                 </button>
                 {opsDone && <span style={{ display: 'flex', alignItems: 'center', fontSize: 12, color: A, fontWeight: 700 }}>✓ angelegt</span>}
@@ -904,7 +904,7 @@ export default function PlanningPage() {
                   <button
                     onClick={savePflanzplan}
                     disabled={(plan.length === 0 && habitatPlan.length === 0) || savingPlan}
-                    style={{ display: 'flex', alignItems: 'center', gap: 7, background: (plan.length || habitatPlan.length) ? '#052e16' : (L ? '#e5e7eb' : '#1e2a32'), border: 'none', color: (plan.length || habitatPlan.length) ? '#fff' : MUTED, borderRadius: 8, padding: '9px 18px', cursor: (plan.length || habitatPlan.length) ? 'pointer' : 'not-allowed', fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}
+                    style={{ display: 'flex', alignItems: 'center', gap: 7, background: (plan.length || habitatPlan.length) ? '#1F3D2E' : (L ? '#EEF3F6' : '#1C2430'), border: 'none', color: (plan.length || habitatPlan.length) ? '#fff' : MUTED, borderRadius: 8, padding: '9px 18px', cursor: (plan.length || habitatPlan.length) ? 'pointer' : 'not-allowed', fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}
                   >
                     {savedToProject ? '✓ Gespeichert' : savingPlan ? '...' : savedPlanId ? '💾 Aktualisieren' : '💾 Plan speichern'}
                   </button>
@@ -920,7 +920,7 @@ export default function PlanningPage() {
 
                 {/* Saved Plans List */}
                 {showSavedPlans && pflanzplaene.length > 0 && (
-                  <div style={{ background: L ? '#f9fafb' : '#0f1a22', border: `1px solid ${BORDER}`, borderRadius: 10, overflow: 'hidden' }}>
+                  <div style={{ background: L ? '#FFFFFF' : '#1C2430', border: `1px solid ${BORDER}`, borderRadius: 10, overflow: 'hidden' }}>
                     {pflanzplaene.map(pp => (
                       <div key={pp.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderBottom: `1px solid ${BORDER}`, cursor: 'pointer' }} onClick={() => loadPflanzplan(pp)}>
                         <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 7px', borderRadius: 20, background: STATUS_COLORS[pp.status]?.bg || A14, color: STATUS_COLORS[pp.status]?.fg || A }}>{STATUS_LABELS[pp.status] || pp.status}</span>
@@ -1114,13 +1114,13 @@ function Generator({ L, shadow, cardBg, onApply }) {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(90px,1fr))', gap: 8, marginBottom: 12 }}>
             <ScoreTile label="Arten" value={result.length} color={A} />
-            <ScoreTile label="Pflanzen" value={totalPl} color="#0369a1" />
-            <ScoreTile label="Blühmonate" value={`${covered.size}/12`} color={covered.size >= 8 ? '#16a34a' : '#d97706'} />
-            <ScoreTile label="Heimisch" value={`${heimP}%`} color="#047A3C" />
+            <ScoreTile label="Pflanzen" value={totalPl} color="#3657A2" />
+            <ScoreTile label="Blühmonate" value={`${covered.size}/12`} color={covered.size >= 8 ? '#67A469' : '#DC7D2A'} />
+            <ScoreTile label="Heimisch" value={`${heimP}%`} color="#567F4A" />
           </div>
           <div style={{ display: 'flex', gap: 3, marginBottom: 4 }}>
             {MONTHS.map((mn, i) => (
-              <div key={i} title={mn} style={{ flex: 1, height: 22, borderRadius: 3, background: covered.has(i + 1) ? A : (L ? '#e5e7eb' : '#1e2a32'), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 8, color: covered.has(i + 1) ? 'var(--luma-on-a)' : MUTED }}>{mn[0]}</div>
+              <div key={i} title={mn} style={{ flex: 1, height: 22, borderRadius: 3, background: covered.has(i + 1) ? A : (L ? '#EEF3F6' : '#1C2430'), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 8, color: covered.has(i + 1) ? 'var(--luma-on-a)' : MUTED }}>{mn[0]}</div>
             ))}
           </div>
           <div style={{ fontSize: 10, color: MUTED, marginBottom: 12 }}>Blühfolge über das Jahr (grün = abgedeckt)</div>
@@ -1244,9 +1244,9 @@ function StandortScreen({ L, shadow, cardBg, isMobile, shapeMeta, fromMapFeature
       <div style={card}>
         <div style={hd}>📍 Standortfaktoren</div>
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: 12 }}>
-          <FilterGroup label="☀️ Licht" opts={LICHT_OPTS} selected={licht} onSelect={v => setLicht(licht === v ? null : v)} color="#d97706" L={L} isMobile={isMobile} />
-          <FilterGroup label="💧 Wasser" opts={WASSER_OPTS} selected={wasser} onSelect={v => setWasser(wasser === v ? null : v)} color="#0ea5e9" L={L} isMobile={isMobile} />
-          <FilterGroup label="🌍 Boden" opts={BODEN_OPTS} selected={boden} onSelect={v => setBoden(boden === v ? null : v)} color="#92400e" L={L} isMobile={isMobile} />
+          <FilterGroup label="☀️ Licht" opts={LICHT_OPTS} selected={licht} onSelect={v => setLicht(licht === v ? null : v)} color="#DC7D2A" L={L} isMobile={isMobile} />
+          <FilterGroup label="💧 Wasser" opts={WASSER_OPTS} selected={wasser} onSelect={v => setWasser(wasser === v ? null : v)} color="#7FB2F2" L={L} isMobile={isMobile} />
+          <FilterGroup label="🌍 Boden" opts={BODEN_OPTS} selected={boden} onSelect={v => setBoden(boden === v ? null : v)} color="#AC5332" L={L} isMobile={isMobile} />
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 14 }}>
           <div>
@@ -1255,7 +1255,7 @@ function StandortScreen({ L, shadow, cardBg, isMobile, shapeMeta, fromMapFeature
               {DRAINAGE_OPTS.map(o => (
                 <button key={String(o.value)} onClick={() => setDrainage(drainage === o.value ? null : o.value)} style={{
                   padding: '6px 10px', borderRadius: 6, fontSize: 12, textAlign: 'left', cursor: 'pointer', fontWeight: drainage === o.value ? 700 : 500,
-                  border: drainage === o.value ? `1.5px solid #92400e` : `1px solid ${BORDER}`, background: drainage === o.value ? '#92400e14' : 'transparent', color: drainage === o.value ? '#92400e' : MUTED,
+                  border: drainage === o.value ? `1.5px solid #AC5332` : `1px solid ${BORDER}`, background: drainage === o.value ? '#AC533214' : 'transparent', color: drainage === o.value ? '#AC5332' : MUTED,
                 }}>{o.label}</button>
               ))}
             </div>
@@ -1266,7 +1266,7 @@ function StandortScreen({ L, shadow, cardBg, isMobile, shapeMeta, fromMapFeature
               {PH_OPTS.map(o => (
                 <button key={String(o.value)} onClick={() => setPh(ph === o.value ? null : o.value)} style={{
                   padding: '6px 10px', borderRadius: 6, fontSize: 12, textAlign: 'left', cursor: 'pointer', fontWeight: ph === o.value ? 700 : 500,
-                  border: ph === o.value ? `1.5px solid #7c3aed` : `1px solid ${BORDER}`, background: ph === o.value ? '#7c3aed14' : 'transparent', color: ph === o.value ? '#7c3aed' : MUTED,
+                  border: ph === o.value ? `1.5px solid #865ECF` : `1px solid ${BORDER}`, background: ph === o.value ? '#865ECF14' : 'transparent', color: ph === o.value ? '#865ECF' : MUTED,
                 }}>{o.label}</button>
               ))}
             </div>
@@ -1328,7 +1328,7 @@ function BeetPlaner({ plan, beetW, setBeetW, beetH, setBeetH, beetForm, setBeetF
     ctx.clearRect(0, 0, W, H)
 
     // Background
-    ctx.fillStyle = L ? '#f0fdf4' : '#0e1c0f'
+    ctx.fillStyle = L ? '#FFFFFF' : '#111111'
     if (beetForm === 'oval') {
       ctx.beginPath()
       ctx.ellipse(W / 2, H / 2, W / 2 - 2, H / 2 - 2, 0, 0, Math.PI * 2)
@@ -1362,7 +1362,7 @@ function BeetPlaner({ plan, beetW, setBeetW, beetH, setBeetH, beetForm, setBeetF
       ctx.beginPath()
       ctx.arc(cx, cy, r, 0, Math.PI * 2)
       if (blooming) {
-        ctx.fillStyle = (p.bluete_farbe || '#10b981') + 'cc'
+        ctx.fillStyle = (p.bluete_farbe || '#67A469') + 'cc'
         ctx.fill()
         ctx.strokeStyle = L ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.35)'
         ctx.lineWidth = 1
@@ -1399,7 +1399,7 @@ function BeetPlaner({ plan, beetW, setBeetW, beetH, setBeetH, beetForm, setBeetF
     ctx.fillRect(0, 0, TOT_W, TOT_H)
 
     // Header bar
-    ctx.fillStyle = '#052e16'
+    ctx.fillStyle = '#1F3D2E'
     ctx.fillRect(0, 0, TOT_W, HEADER_H)
     ctx.fillStyle = '#ffffff'
     ctx.font = 'bold 18px sans-serif'
@@ -1427,24 +1427,24 @@ function BeetPlaner({ plan, beetW, setBeetW, beetH, setBeetH, beetForm, setBeetF
     ctx.fillStyle = '#333'
     ctx.font = '10px monospace'
     ctx.fillText(`${scaleM}m`, 40 + scalePx + 4, sbY + 12)
-    ctx.fillStyle = '#052e16'
+    ctx.fillStyle = '#1F3D2E'
     ctx.fillRect(40, sbY + 4, scalePx, 4)
     ctx.fillStyle = '#fff'
     ctx.fillRect(40 + scalePx / 2, sbY + 4, scalePx / 2, 4)
     // tick marks
-    ctx.fillStyle = '#052e16'
+    ctx.fillStyle = '#1F3D2E'
     ctx.fillRect(40, sbY, 2, 12)
     ctx.fillRect(40 + scalePx, sbY, 2, 12)
 
     // Legend
     const lgY = sbY + SCALE_H
-    ctx.fillStyle = '#f8f8f8'
+    ctx.fillStyle = '#FFFFFF'
     ctx.fillRect(0, lgY, TOT_W, LEGEND_H)
-    ctx.strokeStyle = '#e2e8e2'
+    ctx.strokeStyle = '#ECEAE4'
     ctx.lineWidth = 1
     ctx.beginPath(); ctx.moveTo(0, lgY); ctx.lineTo(TOT_W, lgY); ctx.stroke()
 
-    ctx.fillStyle = '#052e16'
+    ctx.fillStyle = '#1F3D2E'
     ctx.font = 'bold 10px monospace'
     ctx.fillText('LEGENDE', 20, lgY + 18)
 
@@ -1460,7 +1460,7 @@ function BeetPlaner({ plan, beetW, setBeetW, beetH, setBeetH, beetForm, setBeetF
       const ly = lgY + 32 + i * 22
       ctx.beginPath()
       ctx.arc(lx + 7, ly - 4, 7, 0, Math.PI * 2)
-      ctx.fillStyle = p.bluete_farbe || '#10b981'
+      ctx.fillStyle = p.bluete_farbe || '#67A469'
       ctx.fill()
       ctx.strokeStyle = 'rgba(0,0,0,0.15)'
       ctx.lineWidth = 0.5
@@ -1472,7 +1472,7 @@ function BeetPlaner({ plan, beetW, setBeetW, beetH, setBeetH, beetForm, setBeetF
       ctx.fillStyle = '#555'
       ctx.font = '10px sans-serif'
       ctx.fillText(`${p.latin}`, lx + 20 + ctx.measureText(p.name + ' ').width + 2, ly)
-      ctx.fillStyle = '#047a3c'
+      ctx.fillStyle = '#567F4A'
       ctx.font = 'bold 11px monospace'
       ctx.textAlign = 'right'
       ctx.fillText(`${p.count}×`, TOT_W - 60, ly)
@@ -1676,7 +1676,7 @@ function ForageCalendar({ plan, L, shadow }) {
                 return (
                   <span key={m} title={`${g.label} · ${m}: ${v} Art(en)`} style={{
                     height: 22, borderRadius: 4, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: 9, fontWeight: 700, color: v > 0 ? '#fff' : (isSeason ? '#dc2626' : MUTED),
+                    fontSize: 9, fontWeight: 700, color: v > 0 ? '#fff' : (isSeason ? '#B5402A' : MUTED),
                     border: v === 0 && isSeason ? '1px solid rgba(220,38,38,0.4)' : 'none',
                   }}>{v > 0 ? v : (isSeason ? '!' : '·')}</span>
                 )
@@ -1686,7 +1686,7 @@ function ForageCalendar({ plan, L, shadow }) {
         </div>
       </div>
       {gaps.length > 0 && (
-        <div style={{ fontSize: 11, color: '#dc2626', marginTop: 10, background: 'rgba(220,38,38,0.08)', borderRadius: 6, padding: '7px 10px' }}>
+        <div style={{ fontSize: 11, color: '#B5402A', marginTop: 10, background: 'rgba(220,38,38,0.08)', borderRadius: 6, padding: '7px 10px' }}>
           ⚠️ Blühlücke: {groups.filter(g => FORAGE_SEASON.some(m => val(g.key, m - 1) === 0)).map(g => {
             const gm = FORAGE_SEASON.filter(m => val(g.key, m - 1) === 0).map(m => MONTHS[m - 1]).join(', ')
             return `${g.label} (${gm})`
@@ -1732,7 +1732,7 @@ function RasterPlan({ plan, beetW, beetH, beetArea, L, shadow, cardBg, label, po
       const x = ox + col * cell, y = oy + row * cell
       const id = grid.cells[idx]
       const leg = id && codeById.get(id)
-      ctx.fillStyle = leg ? leg.farbe : (L ? '#f1f4ef' : '#1a241d')
+      ctx.fillStyle = leg ? leg.farbe : (L ? '#EEF3F6' : '#2E2C28')
       ctx.globalAlpha = leg ? 0.9 : 1
       ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2)
       ctx.globalAlpha = 1
@@ -1762,7 +1762,7 @@ function RasterPlan({ plan, beetW, beetH, beetArea, L, shadow, cardBg, label, po
     const ctx = oc.getContext('2d'); ctx.scale(DPR, DPR)
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H)
     // Kopf
-    ctx.fillStyle = '#052e16'; ctx.fillRect(0, 0, W, HEAD)
+    ctx.fillStyle = '#1F3D2E'; ctx.fillRect(0, 0, W, HEAD)
     ctx.fillStyle = '#fff'; ctx.font = 'bold 17px sans-serif'
     ctx.fillText('PFLANZANLEITUNG — LUMA BIOME', 20, 23)
     ctx.font = '11px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.7)'
@@ -1775,7 +1775,7 @@ function RasterPlan({ plan, beetW, beetH, beetArea, L, shadow, cardBg, label, po
       const col = idx % grid.cols, row = Math.floor(idx / grid.cols)
       const x = gx0 + col * cell, y = gy0 + row * cell
       const leg = grid.cells[idx] && codeById.get(grid.cells[idx])
-      ctx.fillStyle = leg ? leg.farbe : '#f0f0f0'
+      ctx.fillStyle = leg ? leg.farbe : '#EEF3F6'
       ctx.fillRect(x, y, cell, cell)
       ctx.strokeStyle = 'rgba(5,46,22,0.18)'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, cell - 1, cell - 1)
       if (leg) {
@@ -1792,7 +1792,7 @@ function RasterPlan({ plan, beetW, beetH, beetArea, L, shadow, cardBg, label, po
     ctx.textAlign = 'left'
     // Legende
     const ly0 = gy0 + gh + 30
-    ctx.fillStyle = '#052e16'; ctx.font = 'bold 10px monospace'; ctx.fillText('LEGENDE', 20, ly0)
+    ctx.fillStyle = '#1F3D2E'; ctx.font = 'bold 10px monospace'; ctx.fillText('LEGENDE', 20, ly0)
     ctx.textAlign = 'right'; ctx.fillStyle = '#666'; ctx.font = '10px sans-serif'
     ctx.fillText(`${grid.legend.reduce((s, l) => s + l.cells, 0)} Pflanzen · ${beetArea.toFixed(1)} m²`, W - 20, ly0); ctx.textAlign = 'left'
     grid.legend.forEach((l, i) => {
@@ -1804,7 +1804,7 @@ function RasterPlan({ plan, beetW, beetH, beetArea, L, shadow, cardBg, label, po
       ctx.fillStyle = '#111'; ctx.font = '600 11px sans-serif'; ctx.fillText(l.name, 44, y)
       ctx.fillStyle = '#666'; ctx.font = 'italic 10px sans-serif'
       ctx.fillText(l.latin, 44 + ctx.measureText(l.name + '  ').width, y)
-      ctx.fillStyle = '#047a3c'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'right'
+      ctx.fillStyle = '#567F4A'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'right'
       ctx.fillText(`${l.cells}×`, W - 60, y)
       ctx.fillStyle = '#999'; ctx.font = '9px monospace'; ctx.fillText(`Ø${l.pflanzabstand}cm`, W - 20, y); ctx.textAlign = 'left'
     })
@@ -1858,9 +1858,9 @@ function RasterPlan({ plan, beetW, beetH, beetArea, L, shadow, cardBg, label, po
 }
 // Textfarbe (schwarz/weiß) nach Kontrast zur Zellfarbe wählen.
 function pickTextColor(hex) {
-  const h = (hex || '#10b981').replace('#', '')
+  const h = (hex || '#67A469').replace('#', '')
   const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16)
-  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1a2b1f' : '#ffffff'
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1F3D2E' : '#ffffff'
 }
 
 /* ─── PLANT CARD ─────────────────────────────────────────────────────────── */
@@ -2039,7 +2039,7 @@ function PlantCard({ plant: p, onTap, onAdd, onRemove, inPlan, isMobile, L, shad
           <div onClick={e => e.stopPropagation()} style={{ position: 'absolute', top: 8, right: 8, display: 'flex', gap: 4, alignItems: 'center' }}>
             <button onClick={onRemove} style={{ width: 24, height: 24, borderRadius: 6, background: 'rgba(0,0,0,0.5)', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Minus size={11} /></button>
             <span style={{ fontFamily: "'Geist Mono',monospace", fontSize: 12, fontWeight: 700, color: '#fff', minWidth: 14, textAlign: 'center', textShadow: '0 1px 3px rgba(0,0,0,0.6)' }}>{inPlan.count}</span>
-            <button onClick={onAdd} style={{ width: 24, height: 24, borderRadius: 6, background: '#047A3C', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Plus size={11} /></button>
+            <button onClick={onAdd} style={{ width: 24, height: 24, borderRadius: 6, background: '#567F4A', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Plus size={11} /></button>
           </div>
         ) : (
           <button onClick={e => { e.stopPropagation(); onAdd() }} style={{
@@ -2059,7 +2059,7 @@ function PlantCard({ plant: p, onTap, onAdd, onRemove, inPlan, isMobile, L, shad
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 2 }}>
             <div style={{ fontSize: 10, fontStyle: 'italic', color: MUTED, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.latin}</div>
-            {p.heimisch && <span style={{ fontSize: 8, background: '#047A3C18', color: '#047A3C', border: '1px solid #047A3C30', padding: '1px 5px', borderRadius: 100, fontWeight: 700, flexShrink: 0 }}>heimisch</span>}
+            {p.heimisch && <span style={{ fontSize: 8, background: '#567F4A18', color: '#567F4A', border: '1px solid #567F4A30', padding: '1px 5px', borderRadius: 100, fontWeight: 700, flexShrink: 0 }}>heimisch</span>}
           </div>
 
           {/* Badges */}
@@ -2111,7 +2111,7 @@ function PlantListRow({ plant: p, onTap, onAdd, onRemove, inPlan, L, shadow, car
           {p.bienen && <span style={{ fontSize: 11 }}>🐝</span>}
           {p.tagfalter && <span style={{ fontSize: 11 }}>🦋</span>}
           {p.raupenfutter && <span style={{ fontSize: 11 }}>🐛</span>}
-          {p.heimisch && <span style={{ fontSize: 8, background: '#047A3C18', color: '#047A3C', border: '1px solid #047A3C30', padding: '1px 5px', borderRadius: 100, fontWeight: 700 }}>heimisch</span>}
+          {p.heimisch && <span style={{ fontSize: 8, background: '#567F4A18', color: '#567F4A', border: '1px solid #567F4A30', padding: '1px 5px', borderRadius: 100, fontWeight: 700 }}>heimisch</span>}
         </div>
       </div>
       {/* +/- controls */}
@@ -2119,7 +2119,7 @@ function PlantListRow({ plant: p, onTap, onAdd, onRemove, inPlan, L, shadow, car
         <div onClick={e => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', gap: 4, marginRight: 10, flexShrink: 0 }}>
           <button onClick={onRemove} style={{ width: 28, height: 28, borderRadius: 7, background: 'none', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Minus size={12} /></button>
           <span style={{ fontFamily: "'Geist Mono',monospace", fontSize: 13, fontWeight: 700, color: FG, minWidth: 18, textAlign: 'center' }}>{inPlan.count}</span>
-          <button onClick={onAdd} style={{ width: 28, height: 28, borderRadius: 7, background: '#047A3C', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Plus size={12} /></button>
+          <button onClick={onAdd} style={{ width: 28, height: 28, borderRadius: 7, background: '#567F4A', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Plus size={12} /></button>
         </div>
       ) : (
         <button onClick={e => { e.stopPropagation(); onAdd() }} style={{
@@ -2258,9 +2258,9 @@ function WorkflowFooter({ active, setActive, isMobile, L, hasPlan }) {
 function MobileStandortFilter({ licht, setLicht, wasser, setWasser, boden, setBoden, L }) {
   const [sub, setSub] = useState('licht')
   const groups = [
-    { id: 'licht', label: '☀️ Licht', opts: LICHT_OPTS, val: licht, set: v => setLicht(licht === v ? null : v), color: '#d97706', active: licht != null },
-    { id: 'wasser', label: '💧 Wasser', opts: WASSER_OPTS, val: wasser, set: v => setWasser(wasser === v ? null : v), color: '#0ea5e9', active: wasser != null },
-    { id: 'boden', label: '🌍 Boden', opts: BODEN_OPTS, val: boden, set: v => setBoden(boden === v ? null : v), color: '#92400e', active: boden != null },
+    { id: 'licht', label: '☀️ Licht', opts: LICHT_OPTS, val: licht, set: v => setLicht(licht === v ? null : v), color: '#DC7D2A', active: licht != null },
+    { id: 'wasser', label: '💧 Wasser', opts: WASSER_OPTS, val: wasser, set: v => setWasser(wasser === v ? null : v), color: '#7FB2F2', active: wasser != null },
+    { id: 'boden', label: '🌍 Boden', opts: BODEN_OPTS, val: boden, set: v => setBoden(boden === v ? null : v), color: '#AC5332', active: boden != null },
   ]
   const active = groups.find(g => g.id === sub)
   return (
@@ -2613,7 +2613,7 @@ function renderIsoSnapshot(plan, beetW = 6, beetH = 4, month = 7) {
     ctx.strokeStyle = 'rgba(4,122,60,0.12)'
     for (let gx = -3; gx <= beetW + 3; gx++) { const a = P(gx, -2), b = P(gx, beetH + 2); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke() }
     for (let gy = -2; gy <= beetH + 2; gy++) { const a = P(-3, gy), b = P(beetW + 3, gy); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke() }
-    ctx.fillStyle = '#eef4ea'; ctx.beginPath();[[0, 0], [beetW, 0], [beetW, beetH], [0, beetH]].forEach((p, i) => { const q = P(p[0], p[1]); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]) }); ctx.closePath(); ctx.fill()
+    ctx.fillStyle = '#F2EDE1'; ctx.beginPath();[[0, 0], [beetW, 0], [beetW, beetH], [0, beetH]].forEach((p, i) => { const q = P(p[0], p[1]); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]) }); ctx.closePath(); ctx.fill()
     const growth = growthForMonth(month), gb = growthBucket(month)
     const order = placement.map(p => { const [sx, sy] = P(p.px, p.py); return { p, sx, sy } }).sort((a, b) => a.sy - b.sy)
     for (const { p, sx, sy } of order) {
@@ -2640,7 +2640,7 @@ function renderRasterSnapshot(plan, beetW = 6, beetH = 4, cellCm = 33, gridOpts 
     for (let idx = 0; idx < g.cells.length; idx++) {
       const col = idx % g.cols, row = Math.floor(idx / g.cols), x = pad + col * cell, y = pad + row * cell
       const leg = g.cells[idx] && by.get(g.cells[idx])
-      ctx.fillStyle = leg ? leg.farbe : '#f0f0f0'; ctx.fillRect(x, y, cell, cell)
+      ctx.fillStyle = leg ? leg.farbe : '#EEF3F6'; ctx.fillRect(x, y, cell, cell)
       ctx.strokeStyle = 'rgba(5,46,22,0.18)'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, cell - 1, cell - 1)
       if (leg && cell >= 16) { ctx.fillStyle = pickTextColor(leg.farbe); ctx.font = `bold ${Math.min(13, cell * 0.42)}px monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(leg.code, x + cell / 2, y + cell / 2) }
     }
@@ -2669,7 +2669,7 @@ function exportPdf(plan, { label, beetArea, beetW, beetH, habitats = [], site = 
   const rows = plan.map((p, i) => `
     <tr>
       <td class="nr">${i + 1}</td>
-      <td class="swatch-cell"><span class="swatch" style="background:${p.bluete_farbe || '#10b981'}"></span></td>
+      <td class="swatch-cell"><span class="swatch" style="background:${p.bluete_farbe || '#67A469'}"></span></td>
       <td class="name">${p.name}</td>
       <td class="latin">${p.latin || '—'}</td>
       <td class="center">${p.count}</td>
@@ -2712,13 +2712,13 @@ function exportPdf(plan, { label, beetArea, beetW, beetH, habitats = [], site = 
 <table>
   <thead><tr><th>Monat</th>${bio.monthly.map(m => `<th class="center">${m.name}</th>`).join('')}</tr></thead>
   <tbody>
-    <tr><td class="name">Blühende Arten</td>${bio.monthly.map(m => `<td class="center"${m.arten === 0 ? ' style="color:#b91c1c;font-weight:700;"' : ''}>${m.arten}</td>`).join('')}</tr>
+    <tr><td class="name">Blühende Arten</td>${bio.monthly.map(m => `<td class="center"${m.arten === 0 ? ' style="color:#B5402A;font-weight:700;"' : ''}>${m.arten}</td>`).join('')}</tr>
     <tr><td class="name">Pflanzen im Blühaspekt</td>${bio.monthly.map(m => `<td class="center">${m.individuen}</td>`).join('')}</tr>
   </tbody>
 </table>
 ${bio.luecken.length ? `<div class="order-note"><strong>⚠️ Trachtlücken</strong>${bio.luecken.map(l => `${l.name}${l.kritisch ? ' (keine blühende Art)' : ` (nur ${l.arten} Art(en))`}`).join(' · ')}</div>` : ''}
-${bio.spezialistenListe.length ? `<div style="font-size:9pt;color:#333;margin-top:10px;line-height:1.6;"><strong style="color:#052e16;">Geförderte Spezialisten-Wildbienen (${bio.spezialistenListe.length}):</strong> ${bio.spezialistenListe.join(', ')}.</div>` : ''}
-${bio.raupenListe.length ? `<div style="font-size:9pt;color:#333;margin-top:6px;line-height:1.6;"><strong style="color:#052e16;">Falterarten mit Raupenfutter (${bio.raupenListe.length}):</strong> ${bio.raupenListe.join(', ')}.</div>` : ''}
+${bio.spezialistenListe.length ? `<div style="font-size:9pt;color:#333;margin-top:10px;line-height:1.6;"><strong style="color:#1F3D2E;">Geförderte Spezialisten-Wildbienen (${bio.spezialistenListe.length}):</strong> ${bio.spezialistenListe.join(', ')}.</div>` : ''}
+${bio.raupenListe.length ? `<div style="font-size:9pt;color:#333;margin-top:6px;line-height:1.6;"><strong style="color:#1F3D2E;">Falterarten mit Raupenfutter (${bio.raupenListe.length}):</strong> ${bio.raupenListe.join(', ')}.</div>` : ''}
 ${bio.empfehlungen.length ? `<div class="section-h">Empfehlungen</div><ol style="font-size:9.5pt;color:#333;line-height:1.6;padding-left:18px;">${bio.empfehlungen.map(e => `<li>${e.text}</li>`).join('')}</ol>` : ''}
 <div style="font-size:8pt;color:#666;margin-top:8px;line-height:1.5;"><strong>Methodik:</strong> ${bio.methodik} Artdaten aus der kuratierten Florales-Datenbank (naturaDB/FloraWeb). Transparentes Punktemodell, kein zertifizierter Standard.</div>
 ` : ''
@@ -2730,7 +2730,7 @@ ${bio.empfehlungen.length ? `<div class="section-h">Empfehlungen</div><ol style=
   <div class="meta-item"><strong>${fmtDauer(care.gesamt3jahre.stunden)}</strong><span>Summe Jahr 1–3</span></div>
 </div>
 ${care.phasen.map(p => `
-<div style="font-size:10pt;font-weight:700;color:#052e16;margin:12px 0 4px;">${p.label} — ${fmtDauer(p.stunden)} (${p.min_pro_m2} min/m²)</div>
+<div style="font-size:10pt;font-weight:700;color:#1F3D2E;margin:12px 0 4px;">${p.label} — ${fmtDauer(p.stunden)} (${p.min_pro_m2} min/m²)</div>
 <div style="font-size:8.5pt;color:#555;margin-bottom:5px;">${p.beschreibung}</div>
 <table>
   <thead><tr><th>Arbeitsgang</th><th class="center">Monate</th><th class="center">Durchgänge</th><th class="center">Zeit</th></tr></thead>
@@ -2745,7 +2745,7 @@ ${care.phasen.map(p => `
   const matRows = mat.map(m => `<tr><td>${m.material}</td><td class="center">${m.menge}</td><td class="center">${m.einheit}</td></tr>`).join('')
   const einbauBoxes = habitats.filter(h => h.einbau_schritte?.length).map(h => `
     <div class="box">
-      <div style="font-weight:700; color:#052e16; font-size:10pt;">${h.bild_emoji || ''} ${h.name}${h.count > 1 ? ' · ' + h.count + '×' : ''}</div>
+      <div style="font-weight:700; color:#1F3D2E; font-size:10pt;">${h.bild_emoji || ''} ${h.name}${h.count > 1 ? ' · ' + h.count + '×' : ''}</div>
       ${h.standort_hinweis ? `<div style="font-size:8.5pt; color:#555; margin-top:2px;">Standort: ${h.standort_hinweis}${h.maschine ? ' · Gerät: ' + h.maschine : ''}</div>` : ''}
       <ol>${h.einbau_schritte.map(s => `<li>${s}</li>`).join('')}</ol>
     </div>`).join('')
@@ -2792,37 +2792,37 @@ ${pflegeRows ? `<div class="section-h">Pflegeplan</div>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11pt; color: #111; background: #fff; padding: 28mm 20mm; }
-  .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #052e16; padding-bottom: 10px; margin-bottom: 18px; }
-  .header-left h1 { font-size: 18pt; font-weight: 800; color: #052e16; letter-spacing: -0.02em; line-height: 1; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #1F3D2E; padding-bottom: 10px; margin-bottom: 18px; }
+  .header-left h1 { font-size: 18pt; font-weight: 800; color: #1F3D2E; letter-spacing: -0.02em; line-height: 1; }
   .header-left p { font-size: 9pt; color: #555; margin-top: 5px; }
   .header-right { text-align: right; font-size: 9pt; color: #555; line-height: 1.6; }
-  .header-right strong { display: block; font-size: 11pt; color: #052e16; }
-  .meta { display: flex; gap: 24px; margin-bottom: 18px; padding: 10px 14px; background: #f0fdf4; border-radius: 6px; border: 1px solid #bbf7d0; }
+  .header-right strong { display: block; font-size: 11pt; color: #1F3D2E; }
+  .meta { display: flex; gap: 24px; margin-bottom: 18px; padding: 10px 14px; background: #FFFFFF; border-radius: 6px; border: 1px solid #BBE2D8; }
   .meta-item { font-size: 9pt; }
-  .meta-item strong { display: block; font-size: 14pt; font-weight: 800; color: #047a3c; }
+  .meta-item strong { display: block; font-size: 14pt; font-weight: 800; color: #567F4A; }
   .meta-item span { color: #555; text-transform: uppercase; font-size: 7.5pt; letter-spacing: 0.06em; }
   table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
-  thead tr { background: #052e16; color: #fff; }
+  thead tr { background: #1F3D2E; color: #fff; }
   thead th { padding: 7px 10px; font-size: 8pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; text-align: left; }
   thead th.center { text-align: center; }
-  tbody tr:nth-child(even) { background: #f9fafb; }
-  tbody tr:hover { background: #ecfdf5; }
-  td { padding: 7px 10px; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
+  tbody tr:nth-child(even) { background: #FFFFFF; }
+  tbody tr:hover { background: #EEF3F6; }
+  td { padding: 7px 10px; border-bottom: 1px solid #EEF3F6; vertical-align: middle; }
   td.nr { color: #999; font-size: 9pt; width: 28px; }
   td.swatch-cell { width: 24px; padding-right: 0; }
   .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.15); }
   td.name { font-weight: 600; font-size: 11pt; }
   td.latin { color: #555; font-style: italic; font-size: 9.5pt; }
   td.center { text-align: center; font-size: 10pt; }
-  td.bloom { font-size: 9pt; color: #047a3c; font-weight: 600; }
-  .footer { margin-top: 28px; padding-top: 10px; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-between; font-size: 8pt; color: #999; }
-  .order-note { margin-top: 18px; padding: 12px 16px; border: 1.5px dashed #bbf7d0; border-radius: 6px; font-size: 9pt; color: #047a3c; background: #f0fdf4; }
-  .order-note strong { display: block; margin-bottom: 4px; font-size: 10pt; color: #052e16; }
-  .section-h { font-size: 13pt; font-weight: 800; color: #052e16; margin: 26px 0 10px; border-bottom: 2px solid #bbf7d0; padding-bottom: 4px; }
-  .box { margin-top: 10px; padding: 10px 14px; border: 1px solid #e5e7eb; border-radius: 6px; }
+  td.bloom { font-size: 9pt; color: #567F4A; font-weight: 600; }
+  .footer { margin-top: 28px; padding-top: 10px; border-top: 1px solid #EEF3F6; display: flex; justify-content: space-between; font-size: 8pt; color: #999; }
+  .order-note { margin-top: 18px; padding: 12px 16px; border: 1.5px dashed #BBE2D8; border-radius: 6px; font-size: 9pt; color: #567F4A; background: #FFFFFF; }
+  .order-note strong { display: block; margin-bottom: 4px; font-size: 10pt; color: #1F3D2E; }
+  .section-h { font-size: 13pt; font-weight: 800; color: #1F3D2E; margin: 26px 0 10px; border-bottom: 2px solid #BBE2D8; padding-bottom: 4px; }
+  .box { margin-top: 10px; padding: 10px 14px; border: 1px solid #EEF3F6; border-radius: 6px; }
   .box ol, .box ul { margin: 4px 0 0 18px; font-size: 9pt; color: #333; line-height: 1.6; }
   .viz { display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
-  .viz figure { border: 1px solid #e5e7eb; border-radius: 6px; padding: 8px; background: #fff; }
+  .viz figure { border: 1px solid #EEF3F6; border-radius: 6px; padding: 8px; background: #fff; }
   .viz img { width: 100%; height: auto; display: block; border-radius: 4px; }
   .viz figcaption { font-size: 8.5pt; color: #555; margin-top: 6px; text-align: center; }
   @media print {
@@ -2895,11 +2895,11 @@ ${careSection}
   <strong>Angebotsfrist:</strong> __________________ &nbsp;&nbsp; <strong>Lieferwunsch:</strong> __________________
 </div>
 
-<div style="margin-top:18px; border:1px solid #e5e7eb; border-radius:6px; padding:12px 16px;">
-  <div style="font-size:9pt; font-weight:700; color:#052e16; margin-bottom:8px;">Verfügbarkeitsbestätigung Baumschule</div>
+<div style="margin-top:18px; border:1px solid #EEF3F6; border-radius:6px; padding:12px 16px;">
+  <div style="font-size:9pt; font-weight:700; color:#1F3D2E; margin-bottom:8px;">Verfügbarkeitsbestätigung Baumschule</div>
   <table style="width:100%; border-collapse:collapse; font-size:9pt;">
-    <thead><tr style="background:#f9fafb;"><th style="text-align:left;padding:5px 8px;border:1px solid #e5e7eb;">Art</th><th style="text-align:center;padding:5px 8px;border:1px solid #e5e7eb;">Bestellt</th><th style="text-align:center;padding:5px 8px;border:1px solid #e5e7eb;">Verfügbar</th><th style="text-align:left;padding:5px 8px;border:1px solid #e5e7eb;">Alternativ / Notiz</th></tr></thead>
-    <tbody>${plan.map(p => `<tr><td style="padding:5px 8px;border:1px solid #e5e7eb;">${p.name}</td><td style="text-align:center;padding:5px 8px;border:1px solid #e5e7eb;">${p.count}</td><td style="text-align:center;padding:5px 8px;border:1px solid #e5e7eb;">☐ ja &nbsp; ☐ nein</td><td style="padding:5px 8px;border:1px solid #e5e7eb;"></td></tr>`).join('')}</tbody>
+    <thead><tr style="background:#FFFFFF;"><th style="text-align:left;padding:5px 8px;border:1px solid #EEF3F6;">Art</th><th style="text-align:center;padding:5px 8px;border:1px solid #EEF3F6;">Bestellt</th><th style="text-align:center;padding:5px 8px;border:1px solid #EEF3F6;">Verfügbar</th><th style="text-align:left;padding:5px 8px;border:1px solid #EEF3F6;">Alternativ / Notiz</th></tr></thead>
+    <tbody>${plan.map(p => `<tr><td style="padding:5px 8px;border:1px solid #EEF3F6;">${p.name}</td><td style="text-align:center;padding:5px 8px;border:1px solid #EEF3F6;">${p.count}</td><td style="text-align:center;padding:5px 8px;border:1px solid #EEF3F6;">☐ ja &nbsp; ☐ nein</td><td style="padding:5px 8px;border:1px solid #EEF3F6;"></td></tr>`).join('')}</tbody>
   </table>
 </div>
 

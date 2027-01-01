@@ -329,13 +329,13 @@ export default function Sun3DView({ center, mapFeatures = [], projectColorById =
   })
 
   return (
-    <div style={{ position: 'absolute', inset: 0, zIndex: 1500, background: '#e8e8e2' }}>
+    <div style={{ position: 'absolute', inset: 0, zIndex: 1500, background: '#ECEAE4' }}>
       <div ref={containerRef} style={{ position: 'absolute', inset: 0 }} />
 
       {/* Kopfzeile */}
       <div style={{ position: 'absolute', top: 12, left: 12, right: 12, display: 'flex', alignItems: 'center', gap: 8, zIndex: 10, pointerEvents: 'none' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '7px 12px', boxShadow: '0 2px 14px rgba(0,0,0,0.35)', pointerEvents: 'auto' }}>
-          <Sun size={14} color="#f59e0b" />
+          <Sun size={14} color="#EBA22C" />
           <span style={{ fontSize: 13, fontWeight: 600, color: FG, fontFamily: SANS }}>3D-Schatten</span>
           <span style={{ fontFamily: MONO, fontSize: 9, color: MUTED, border: `1px solid ${BORDER}`, borderRadius: 6, padding: '1px 6px' }}>BETA</span>
         </div>
@@ -345,14 +345,14 @@ export default function Sun3DView({ center, mapFeatures = [], projectColorById =
         </label>
         {trees.length > 0 && (
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '7px 12px', fontSize: 11, color: MUTED, fontFamily: SANS, cursor: 'pointer', pointerEvents: 'auto' }}>
-            <input type="checkbox" checked={showTrees} onChange={e => setShowTrees(e.target.checked)} style={{ accentColor: '#5c985a' }} />
+            <input type="checkbox" checked={showTrees} onChange={e => setShowTrees(e.target.checked)} style={{ accentColor: '#67A469' }} />
             🌳 Bäume ({trees.length})
           </label>
         )}
         {heatEntry?.bounds && (
           <label title="Vorberechnete Sonnenstunden am Boden (folgt der Datumswahl)"
             style={{ display: 'flex', alignItems: 'center', gap: 6, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '7px 12px', fontSize: 11, color: MUTED, fontFamily: SANS, cursor: 'pointer', pointerEvents: 'auto' }}>
-            <input type="checkbox" checked={showHeat} onChange={e => setShowHeat(e.target.checked)} style={{ accentColor: '#fbbf24' }} />
+            <input type="checkbox" checked={showHeat} onChange={e => setShowHeat(e.target.checked)} style={{ accentColor: '#F4C52F' }} />
             ☀️ Sonnen-Heatmap
           </label>
         )}
@@ -393,7 +393,7 @@ export default function Sun3DView({ center, mapFeatures = [], projectColorById =
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ fontFamily: MONO, fontSize: 15, fontWeight: 700, color: FG, minWidth: 48 }}>{fmtClock(minutes)}</span>
           <input type="range" min={240} max={1320} step={10} value={minutes} onChange={e => setMinutes(+e.target.value)}
-            style={{ flex: 1, accentColor: '#f59e0b' }} />
+            style={{ flex: 1, accentColor: '#EBA22C' }} />
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 5, fontFamily: MONO, fontSize: 9, color: MUTED, flexWrap: 'wrap' }}>
           <span>↑ {sunTimes.sunrise ? sunTimes.sunrise.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '—'} · ↓ {sunTimes.sunset ? sunTimes.sunset.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '—'}</span>

@@ -106,24 +106,24 @@ export function baueAngebotHtml(offer, opts = {}) {
   <style>
     * { box-sizing: border-box; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
-           color: #1a2b22; margin: 40px; font-size: 12px; line-height: 1.55; }
+           color: #2E2C28; margin: 40px; font-size: 12px; line-height: 1.55; }
     .brand { font-size: 11px; letter-spacing: 0.24em; color: #1F3D2E; font-weight: 700; text-transform: uppercase; }
     .kopf { display: flex; justify-content: space-between; gap: 24px; margin: 18px 0 28px; }
-    .kopf .meta { color: #6b7280; font-size: 11px; }
+    .kopf .meta { color: #7B766D; font-size: 11px; }
     h1 { font-size: 20px; margin: 0 0 4px; letter-spacing: -0.01em; }
     p { margin: 0 0 10px; max-width: 70ch; }
     table { width: 100%; border-collapse: collapse; margin: 18px 0; }
-    th { text-align: left; padding: 6px 8px; border-bottom: 2px solid #e5e7eb; font-size: 9.5px;
-         text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; font-weight: 600; }
-    td { padding: 9px 8px; border-bottom: 1px solid #f0f2f1; vertical-align: top; }
-    td.nr { width: 28px; color: #6b7280; }
+    th { text-align: left; padding: 6px 8px; border-bottom: 2px solid #EEF3F6; font-size: 9.5px;
+         text-transform: uppercase; letter-spacing: 0.05em; color: #7B766D; font-weight: 600; }
+    td { padding: 9px 8px; border-bottom: 1px solid #EEF3F6; vertical-align: top; }
+    td.nr { width: 28px; color: #7B766D; }
     .r { text-align: right; white-space: nowrap; }
     .pos-t { font-weight: 600; }
-    ul { margin: 4px 0 0; padding-left: 16px; color: #374151; }
+    ul { margin: 4px 0 0; padding-left: 16px; color: #20485F; }
     li { margin: 1px 0; }
-    tfoot td { border-top: 2px solid #e5e7eb; border-bottom: none; font-weight: 700; }
+    tfoot td { border-top: 2px solid #EEF3F6; border-bottom: none; font-weight: 700; }
     .pos { page-break-inside: avoid; }
-    .foot { margin-top: 34px; padding-top: 12px; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: 10px; }
+    .foot { margin-top: 34px; padding-top: 12px; border-top: 1px solid #EEF3F6; color: #7B766D; font-size: 10px; }
     @media print { body { margin: 18px; } }
   </style></head><body>
   <div class="brand">LUMA</div>

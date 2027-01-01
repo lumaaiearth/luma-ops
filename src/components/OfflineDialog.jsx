@@ -92,7 +92,7 @@ export default function OfflineDialog({ project, features, aktuelleGrundkarte, o
                 Orthomosaike des Projekts ({orthos.length}) mitnehmen
               </label>
             )}
-            <div data-test="offline-schaetzung" style={{ fontSize: 11, color: zuViele ? '#f87171' : MUTED, lineHeight: 1.5 }}>
+            <div data-test="offline-schaetzung" style={{ fontSize: 11, color: zuViele ? '#E3777C' : MUTED, lineHeight: 1.5 }}>
               Zoom {MIN_Z}–{feinsteStufe(plan.tile)}: {plan.grund.length.toLocaleString('de-DE')} Kacheln Grundkarte
               {plan.ortho.length > 0 && `, ${plan.ortho.length.toLocaleString('de-DE')} Kacheln Orthomosaik`}
               {' '}(etwa {Math.max(1, Math.round(plan.gesamt * 35 / 1024))} MB auf diesem Gerät).
@@ -112,14 +112,14 @@ export default function OfflineDialog({ project, features, aktuelleGrundkarte, o
           </>
         )}
         {stand && (
-          <div data-test="offline-stand" style={{ fontSize: 12, color: stand.fertig ? '#22c55e' : MUTED }}>
+          <div data-test="offline-stand" style={{ fontSize: 12, color: stand.fertig ? '#80B164' : MUTED }}>
             {stand.fertig ? 'Fertig: ' : stand.abgebrochen ? 'Abgebrochen: ' : ''}
             {(stand.geladen + stand.vorhanden).toLocaleString('de-DE')} von {stand.gesamt.toLocaleString('de-DE')} Kacheln offline verfügbar
             {stand.vorhanden > 0 && ` (${stand.vorhanden.toLocaleString('de-DE')} waren schon da)`}
             {stand.fehlend > 0 && ` · ${stand.fehlend.toLocaleString('de-DE')} ohne Bild oder nicht erreichbar`}
           </div>
         )}
-        {fehler && <div style={{ fontSize: 12, color: '#f87171' }}>{fehler}</div>}
+        {fehler && <div style={{ fontSize: 12, color: '#E3777C' }}>{fehler}</div>}
       </div>
     </div>
   )

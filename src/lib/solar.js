@@ -25,9 +25,9 @@ export const SEASONS = [
 ]
 
 export const LICHT_KLASSEN = {
-  1: { label: 'Vollsonnig', color: '#f59e0b', hint: '≥ 6 h Sommersonne — trockenheitsverträgliche, magere Auswahl fahren' },
-  2: { label: 'Halbschattig', color: '#a3e635', hint: '3–6 h Sommersonne — breiteste Pflanzenauswahl' },
-  3: { label: 'Schattig', color: '#60a5fa', hint: '< 3 h Sommersonne — Schattenstauden, Waldrand-Charakter' },
+  1: { label: 'Vollsonnig', color: '#EBA22C', hint: '≥ 6 h Sommersonne — trockenheitsverträgliche, magere Auswahl fahren' },
+  2: { label: 'Halbschattig', color: '#C8D94A', hint: '3–6 h Sommersonne — breiteste Pflanzenauswahl' },
+  3: { label: 'Schattig', color: '#6D95D9', hint: '< 3 h Sommersonne — Schattenstauden, Waldrand-Charakter' },
 }
 
 // Kronenansatz eines Katasterbaums — EINE Quelle der Wahrheit für Analyse,

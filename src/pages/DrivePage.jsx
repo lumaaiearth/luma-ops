@@ -33,7 +33,7 @@ function DriveCardHeader() {
   return (
     <div style={{
       height: 72,
-      background: 'linear-gradient(135deg, #1a73e8 0%, #0ea5e9 45%, #34a853 100%)',
+      background: 'linear-gradient(135deg, #426BBD 0%, #7FB2F2 45%, #67A469 100%)',
       borderRadius: '6px 6px 0 0',
       margin: '-16px -16px 12px -16px',
       display: 'flex', alignItems: 'center', justifyContent: 'center',

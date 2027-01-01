@@ -10,10 +10,10 @@ export async function initNative() {
     // Hintergrund je Theme — nicht „alles außer light ist dunkel": „Sand" ist
     // ebenfalls ein helles Theme und bekam sonst helle Icons auf hellem Grund.
     const BARS = {
-      forest:   { bg: '#070d12', dark: true },
+      forest:   { bg: '#111111', dark: true },
       terminal: { bg: '#000000', dark: true },
-      light:    { bg: '#f4f5f6', dark: false },
-      sand:     { bg: '#f8f5f0', dark: false },
+      light:    { bg: '#EEF3F6', dark: false },
+      sand:     { bg: '#ECEAE4', dark: false },
     }
     const bar = BARS[localStorage.getItem('luma-theme')] || BARS.light
     // Style.Dark = helle Icons (für dunklen Grund), Style.Light = dunkle Icons.

@@ -14,7 +14,7 @@ import { isoToday, formatDate } from '../lib/storage.js'
 const TASK_S = Object.fromEntries(TASK_STATUSES.map(s => [s.id, s]))
 const TASK_P = Object.fromEntries(TASK_PRIORITIES.map(p => [p.id, p]))
 
-const STATUS_COLOR = { planned: INFO, in_progress: A, done: OK, cancelled: '#6B7280' }
+const STATUS_COLOR = { planned: INFO, in_progress: A, done: OK, cancelled: '#7B766D' }
 const STATUS_LABEL = { planned: 'Geplant', in_progress: 'Läuft', done: 'Erledigt', cancelled: 'Abgesagt' }
 
 function StatCard({ icon: Icon, label, value, color }) {
@@ -89,14 +89,14 @@ export default function ClientPage() {
     const taskRows = openT.map(t => `<tr><td>${esc(t.title)}</td><td>${esc(clientProjects.find(p => p.id === t.project_id)?.name || '')}</td><td>${t.due_date || '—'}</td></tr>`).join('')
     const html = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>LUMA Report — ${esc(client.name)}</title>
       <style>
-        body { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #1a1a1a; margin: 32px; }
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #111111; margin: 32px; }
         h1 { font-size: 20px; margin-bottom: 2px; } h2 { font-size: 14px; margin: 24px 0 8px; border-bottom: 2px solid #1F3D2E; padding-bottom: 4px; }
-        .meta { color: #6b7280; font-size: 11px; margin-bottom: 18px; }
+        .meta { color: #7B766D; font-size: 11px; margin-bottom: 18px; }
         .kpis { display: flex; gap: 24px; margin: 12px 0 4px; }
-        .kpi b { display: block; font-size: 22px; font-weight: 600; } .kpi span { font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; }
+        .kpi b { display: block; font-size: 22px; font-weight: 600; } .kpi span { font-size: 10px; color: #7B766D; text-transform: uppercase; letter-spacing: 0.05em; }
         table { width: 100%; border-collapse: collapse; margin-top: 4px; }
-        th { text-align: left; padding: 6px 10px; border-bottom: 2px solid #e5e7eb; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; }
-        td { padding: 6px 10px; border-bottom: 1px solid #f3f4f6; }
+        th { text-align: left; padding: 6px 10px; border-bottom: 2px solid #EEF3F6; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #7B766D; }
+        td { padding: 6px 10px; border-bottom: 1px solid #EEF3F6; }
         @media print { body { margin: 16px; } }
       </style></head><body>
       <h1>${esc(client.name)}</h1>

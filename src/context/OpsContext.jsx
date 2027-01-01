@@ -699,7 +699,7 @@ export function OpsProvider({ children }) {
   // ── Boards / Bereiche ────────────────────────────────────────────────────────
   function createBoard(data) {
     const board = {
-      name: 'Neuer Bereich', emoji: '📋', color: '#08AA56', members: [], client_id: null,
+      name: 'Neuer Bereich', emoji: '📋', color: '#67A469', members: [], client_id: null,
       sort_order: boards.length,
       ...data,
       id: data.id || genId(),

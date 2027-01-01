@@ -14,7 +14,7 @@ export const BORDER_STRONG = 'var(--luma-border-strong)'
 export const FAINT         = 'var(--luma-faint)'   // tertiärer Text, Platzhalter
 
 // Semantische Statusfarben — pro Theme definiert (helles Theme = dunklere Töne).
-// Statt verstreuter Hex-Werte (#ef4444 …) überall diese Tokens verwenden.
+// Statt verstreuter Hex-Werte (#B5402A …) überall diese Tokens verwenden.
 export const ON_A    = 'var(--luma-on-a)'   // Textfarbe auf Akzent-Hintergrund
 export const OK      = 'var(--luma-ok)'
 export const WARN    = 'var(--luma-warn)'
@@ -38,7 +38,7 @@ export const A60 = mix(37.6)
 export const A80 = mix(50.2)
 
 /** Beliebige Farbe transparent mischen — für Status-Flächen aus Semantik-Tokens.
- *  tint(DANGER, 12) statt '#ef444418' (letzteres bricht im hellen Theme). */
+ *  tint(DANGER, 12) statt '#B5402A18' (letzteres bricht im hellen Theme). */
 export const tint = (color, pct) => `color-mix(in srgb, ${color} ${pct}%, transparent)`
 
 // ── Skalen ───────────────────────────────────────────────────────────────

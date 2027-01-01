@@ -512,7 +512,7 @@ function TodoList({ tasks, boards, today, isMobile, showBoard, onOpen, onToggle 
                   <div key={t.id} onClick={() => onOpen(t)} className="lu-option"
                     style={{ display: 'flex', alignItems: 'center', gap: 10, padding: isMobile ? '10px 10px' : '9px 12px', background: SURFACE, borderTop: i === 0 ? 'none' : `1px solid ${BORDER}`, cursor: 'pointer', opacity: done ? 0.6 : 1 }}>
                     <button onClick={e => { e.stopPropagation(); onToggle(t) }} title={done ? 'Als offen markieren' : 'Als erledigt markieren'}
-                      style={{ width: 20, height: 20, borderRadius: 6, flexShrink: 0, border: `1.5px solid ${done ? OK : (prio?.color || BORDER)}`, background: done ? OK : 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#001219', padding: 0 }}>
+                      style={{ width: 20, height: 20, borderRadius: 6, flexShrink: 0, border: `1.5px solid ${done ? OK : (prio?.color || BORDER)}`, background: done ? OK : 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#111111', padding: 0 }}>
                       {done && <Check size={13} strokeWidth={3} />}
                     </button>
                     <span title={prio?.label} style={{ width: 6, height: 6, borderRadius: '50%', background: prio?.color || BORDER, flexShrink: 0 }} />

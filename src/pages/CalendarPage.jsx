@@ -68,9 +68,9 @@ function getClientColor(job, projects, clients) {
   if (job.calendarColor) return job.calendarColor
   const type = JOB_TYPES.find(t => t.id === job.job_type)
   const proj = projects.find(p => p.id === job.project_id)
-  if (!proj) return type?.color || '#616161'
+  if (!proj) return type?.color || '#615E56'
   const cl = clients.find(c => c.id === proj.client_id)
-  return cl?.color || type?.color || '#616161'
+  return cl?.color || type?.color || '#615E56'
 }
 
 function EventBlock({ job, projects, clients, onOpen, onPointerDown, isGhost }) {
@@ -169,7 +169,7 @@ function AllDayStrip({ jobs, gcalEvents, projects, clients, onOpen, date, tasks 
         const clientColor = getClientColor(job, projects, clients)
         return (
           <div key={job.id} onClick={() => !job.isGCal && onOpen(job)}
-            style={{ fontSize: 12, color: FG, background: `${clientColor}22`, borderLeft: `2px solid ${job.calendarColor || type?.color || '#08AA56'}`, borderRadius: 2, padding: '2px 5px', cursor: job.isGCal ? 'default' : 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            style={{ fontSize: 12, color: FG, background: `${clientColor}22`, borderLeft: `2px solid ${job.calendarColor || type?.color || '#67A469'}`, borderRadius: 2, padding: '2px 5px', cursor: job.isGCal ? 'default' : 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {job.title}
           </div>
         )
@@ -179,7 +179,7 @@ function AllDayStrip({ jobs, gcalEvents, projects, clients, onOpen, date, tasks 
       )}
       {/* Aufgaben mit Zeitraum als Ganztags-Chips */}
       {tasks.slice(0, 2).map(t => {
-        const color = TASK_P_CAL[t.priority]?.color || '#A78BFA'
+        const color = TASK_P_CAL[t.priority]?.color || '#9E6ED2'
         return (
           <div key={`t-${t.id}`} onClick={() => onTaskClick?.(t)} title={t.title}
             style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 11, color: FG, background: `${color}18`, borderLeft: `2px dashed ${color}`, borderRadius: 2, padding: '2px 4px', cursor: 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -610,7 +610,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
             </div>
           )}
           <button onClick={scrollToNow}
-            style={{ padding: '5px 10px', borderRadius: 6, border: 'none', background: '#FFD600', color: '#1a1200', cursor: 'pointer', fontSize: 12, fontWeight: 700, fontFamily: "'Geist Mono', monospace", letterSpacing: '0.04em', boxShadow: '0 0 8px #FFD60066' }}>
+            style={{ padding: '5px 10px', borderRadius: 6, border: 'none', background: '#F6CB2F', color: '#111111', cursor: 'pointer', fontSize: 12, fontWeight: 700, fontFamily: "'Geist Mono', monospace", letterSpacing: '0.04em', boxShadow: '0 0 8px #F6CB2F66' }}>
             Now
           </button>
           {!isMobile && (
@@ -773,8 +773,8 @@ export default function CalendarPage({ viewSwitcher = null }) {
 
                     {/* Current time indicator */}
                     {isToday && nowTop > 0 && nowTop < TOTAL_H && (
-                      <div style={{ position: 'absolute', top: nowTop, left: -1, right: 0, height: 3, background: '#FFD600', pointerEvents: 'none', zIndex: 5, boxShadow: '0 0 8px #FFD60088' }}>
-                        <div style={{ position: 'absolute', left: -5, top: -4, width: 11, height: 11, borderRadius: '50%', background: '#FFD600', boxShadow: '0 0 6px #FFD600' }} />
+                      <div style={{ position: 'absolute', top: nowTop, left: -1, right: 0, height: 3, background: '#F6CB2F', pointerEvents: 'none', zIndex: 5, boxShadow: '0 0 8px #F6CB2F88' }}>
+                        <div style={{ position: 'absolute', left: -5, top: -4, width: 11, height: 11, borderRadius: '50%', background: '#F6CB2F', boxShadow: '0 0 6px #F6CB2F' }} />
                       </div>
                     )}
 
@@ -897,7 +897,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
                   })}
                   {dayJobs.length > 3 && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED }}>+{dayJobs.length - 3}</div>}
                   {tasksForDate(date).slice(0, 2).map(t => {
-                    const color = TASK_P_CAL[t.priority]?.color || '#A78BFA'
+                    const color = TASK_P_CAL[t.priority]?.color || '#9E6ED2'
                     return (
                       <div key={`mt-${t.id}`} onClick={e => { e.stopPropagation(); openTaskInList() }} title={t.title}
                         style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 11, color: FG, background: `${color}18`, borderLeft: `2px dashed ${color}`, borderRadius: 2, padding: '1px 5px', marginBottom: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'pointer' }}>
@@ -996,7 +996,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
                     <EmptyState title="Nichts geplant" hint="Tippe auf „Einsatz“, um etwas anzulegen." style={{ marginTop: 24 }} />
                   )}
                   {selTasks.map(t => {
-                    const color = TASK_P_CAL[t.priority]?.color || '#A78BFA'
+                    const color = TASK_P_CAL[t.priority]?.color || '#9E6ED2'
                     return (
                       <div key={`smt-${t.id}`} onClick={openTaskInList} className="lu-card lu-clickable"
                         style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 14, background: SURFACE, border: `1px dashed ${color}55`, marginBottom: 8, cursor: 'pointer' }}>
@@ -1193,7 +1193,7 @@ function CalendarSidebar({ view, setView, gcalConnected, gcalCalendars, enabledC
             display: 'flex', alignItems: 'center', gap: 10, padding: '8px 4px', borderRadius: 6, border: 'none',
             background: 'transparent', cursor: 'pointer', textAlign: 'left', width: '100%', marginBottom: 24,
           }}>
-            <div style={{ width: 14, height: 14, borderRadius: 3, flexShrink: 0, background: showTasks ? '#A78BFA' : 'transparent', border: `2px solid #A78BFA`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: 14, height: 14, borderRadius: 3, flexShrink: 0, background: showTasks ? '#9E6ED2' : 'transparent', border: `2px solid #9E6ED2`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {showTasks && <span style={{ color: '#fff', fontSize: 9, fontWeight: 900, lineHeight: 1 }}>✓</span>}
             </div>
             <span style={{ fontSize: 13, color: FG, display: 'flex', alignItems: 'center', gap: 6 }}><CheckSquare size={13} color={MUTED} /> Aufgaben (Zeitraum)</span>

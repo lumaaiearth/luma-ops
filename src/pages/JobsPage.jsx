@@ -11,7 +11,7 @@ import EinsatzAbschliessen from '../components/EinsatzAbschliessen.jsx'
 import { useBreakpoint } from '../lib/useBreakpoint.js'
 import { Plus, Repeat, Trash2, CheckCircle2, Circle, Pencil, ChevronRight, Archive, RotateCcw, Check } from 'lucide-react'
 
-const STATUS_COLORS  = { planned: INFO, in_progress: A, done: OK, cancelled: '#6B7280', archived: '#6B7280' }
+const STATUS_COLORS  = { planned: INFO, in_progress: A, done: OK, cancelled: '#7B766D', archived: '#7B766D' }
 const STATUS_LABELS  = { planned: 'Geplant', in_progress: 'Läuft', done: 'Erledigt', cancelled: 'Abgesagt', archived: 'Archiv' }
 const DURATION_LABEL = { full: 'Ganztags', half_am: 'Vormittag', half_pm: 'Nachmittag' }
 

@@ -59,8 +59,8 @@ export default function Beet2DSprites({ placement, beetW, beetH, L, shadow, card
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0)
     // Hintergrund (kein Boden): sanfter Verlauf
     const g = ctx.createLinearGradient(0, 0, 0, H)
-    if (L) { g.addColorStop(0, '#eef3f9'); g.addColorStop(1, '#f5f3ec') }
-    else { g.addColorStop(0, '#0e1712'); g.addColorStop(1, '#0a110d') }
+    if (L) { g.addColorStop(0, '#EEF3F6'); g.addColorStop(1, '#F2EDE1') }
+    else { g.addColorStop(0, '#111111'); g.addColorStop(1, '#111111') }
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
 
     const margin = 40
@@ -101,7 +101,7 @@ export default function Beet2DSprites({ placement, beetW, beetH, L, shadow, card
       } else if (img === null || !imgCache.has(p.id)) {
         // Fallback: farbiger Tropfen (Bild fehlt oder lädt noch)
         ctx.globalAlpha = alpha
-        ctx.fillStyle = (p.bluete_farbe || '#6a8f5a')
+        ctx.fillStyle = (p.bluete_farbe || '#6B8E4A')
         ctx.beginPath(); ctx.ellipse(it.x, it.y - hpx * 0.4, wpx / 2, hpx * 0.4, 0, 0, 7); ctx.fill()
         ctx.globalAlpha = 1
       }
@@ -176,7 +176,7 @@ export default function Beet2DSprites({ placement, beetW, beetH, L, shadow, card
         })}
       </div>
       {group !== 'alle' && groupArten > 0 && groupBluehend === 0 && (
-        <div style={{ fontSize: 11, color: '#dc2626', marginBottom: 8, background: 'rgba(220,38,38,0.08)', borderRadius: 6, padding: '6px 10px' }}>
+        <div style={{ fontSize: 11, color: '#B5402A', marginBottom: 8, background: 'rgba(220,38,38,0.08)', borderRadius: 6, padding: '6px 10px' }}>
           ⚠️ Im {MONTHS_FULL[month - 1]} blüht nichts für {POLLI_GROUPS.find(g => g.key === group)?.label}. Blühlücke — passende Art ergänzen.
         </div>
       )}

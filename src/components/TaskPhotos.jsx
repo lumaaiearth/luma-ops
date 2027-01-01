@@ -93,7 +93,7 @@ export default function TaskPhotos({ taskId, uploadedBy }) {
         <input ref={fileRef} type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={e => handleFiles(e.target.files)} />
       </div>
       {uploadError && (
-        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: '#ef4444', marginTop: 4, padding: '4px 8px', background: 'rgba(239,68,68,0.1)', borderRadius: 4, border: '1px solid rgba(239,68,68,0.25)' }}>
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: '#B5402A', marginTop: 4, padding: '4px 8px', background: 'rgba(239,68,68,0.1)', borderRadius: 4, border: '1px solid rgba(239,68,68,0.25)' }}>
           {uploadError}
         </div>
       )}
@@ -105,7 +105,7 @@ export default function TaskPhotos({ taskId, uploadedBy }) {
               style={{ position: 'relative', aspectRatio: '1', borderRadius: 6, overflow: 'hidden', background: SURFACE, border: `1px solid ${BORDER}`, cursor: 'pointer' }}
               onClick={() => setLightbox(photo)}>
               <SpeicherBild src={photo.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
-              {photo._pending && <div title="Wird bei Netz hochgeladen" style={{ position: 'absolute', top: 3, right: 3, background: 'rgba(245,158,11,0.9)', color: '#1a1200', borderRadius: 4, fontSize: 9, padding: '1px 4px', fontWeight: 700 }}>⏳</div>}
+              {photo._pending && <div title="Wird bei Netz hochgeladen" style={{ position: 'absolute', top: 3, right: 3, background: 'rgba(245,158,11,0.9)', color: '#111111', borderRadius: 4, fontSize: 9, padding: '1px 4px', fontWeight: 700 }}>⏳</div>}
             </div>
           ))}
         </div>
@@ -126,7 +126,7 @@ export default function TaskPhotos({ taskId, uploadedBy }) {
         <div style={{ position: 'fixed', inset: 0, zIndex: 2000, background: 'rgba(0,0,0,0.92)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
           onClick={() => setLightbox(null)}>
           <button type="button" onClick={e => { e.stopPropagation(); handleDelete(lightbox) }}
-            style={{ position: 'absolute', top: 16, left: 16, background: 'rgba(239,68,68,0.2)', border: '1px solid rgba(239,68,68,0.4)', borderRadius: 6, color: '#ef4444', cursor: 'pointer', padding: '6px 10px', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
+            style={{ position: 'absolute', top: 16, left: 16, background: 'rgba(239,68,68,0.2)', border: '1px solid rgba(239,68,68,0.4)', borderRadius: 6, color: '#B5402A', cursor: 'pointer', padding: '6px 10px', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
             <Trash2 size={14} /> Löschen
           </button>
           <button type="button" onClick={() => setLightbox(null)}

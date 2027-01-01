@@ -138,10 +138,10 @@ export function buildBioReport(plan = [], { area_m2 = null, site = null } = {}) 
     { key: 'winter', label: 'Winterstruktur', punkte: r1(sWinter), max: 10, hinweis: `${samenstaende} Arten mit Samenständen als Überwinterungsstruktur` },
   ]
   const score = Math.round(teil.reduce((s, t) => s + t.punkte, 0))
-  const stufe = score >= 80 ? { label: 'sehr hoch', farbe: '#047A3C' }
-    : score >= 65 ? { label: 'hoch', farbe: '#10b981' }
-      : score >= 50 ? { label: 'mittel', farbe: '#d97706' }
-        : { label: 'ausbaufähig', farbe: '#dc2626' }
+  const stufe = score >= 80 ? { label: 'sehr hoch', farbe: '#567F4A' }
+    : score >= 65 ? { label: 'hoch', farbe: '#67A469' }
+      : score >= 50 ? { label: 'mittel', farbe: '#DC7D2A' }
+        : { label: 'ausbaufähig', farbe: '#B5402A' }
 
   // ── Konkrete Empfehlungen ────────────────────────────────────────────────
   const empfehlungen = []

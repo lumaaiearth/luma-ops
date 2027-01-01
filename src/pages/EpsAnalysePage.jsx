@@ -8,12 +8,12 @@ import { ArrowLeft, Bug, Euro, Wrench, Leaf, Shield, Zap, TrendingUp, AlertTrian
 
 /* ─── DATA ─── */
 const KPIS = [
-  { label: 'Aktive Anbieter', value: '30–50', sub: 'Berlin-Brandenburg', emoji: '🏢', color: '#1d4ed8', colorL: '#1e40af' },
-  { label: 'Marktwachstum p.a.', value: '+12%', sub: 'durch Klimawandel', emoji: '📈', color: '#047A3C', colorL: '#065f46' },
-  { label: 'Nest-Absaugung', value: '€80–350', sub: 'je nach Aufwand', emoji: '🌿', color: '#b45309', colorL: '#92400e' },
-  { label: 'Bt-Prävention', value: 'ab €20', sub: 'pro Baum', emoji: '🧬', color: '#6d28d9', colorL: '#5b21b6' },
-  { label: 'Hubarbeitsbühne', value: '€400–800', sub: 'pro Tag', emoji: '🚜', color: '#b91c1c', colorL: '#991b1b' },
-  { label: 'Marktgröße', value: '~€8M', sub: 'Region p.a. (Schätzung)', emoji: '💶', color: '#0e7490', colorL: '#155e75' },
+  { label: 'Aktive Anbieter', value: '30–50', sub: 'Berlin-Brandenburg', emoji: '🏢', color: '#7053BB', colorL: '#5A49A7' },
+  { label: 'Marktwachstum p.a.', value: '+12%', sub: 'durch Klimawandel', emoji: '📈', color: '#567F4A', colorL: '#395E3D' },
+  { label: 'Nest-Absaugung', value: '€80–350', sub: 'je nach Aufwand', emoji: '🌿', color: '#CF682A', colorL: '#AC5332' },
+  { label: 'Bt-Prävention', value: 'ab €20', sub: 'pro Baum', emoji: '🧬', color: '#865ECF', colorL: '#7053BB' },
+  { label: 'Hubarbeitsbühne', value: '€400–800', sub: 'pro Tag', emoji: '🚜', color: '#B5402A', colorL: '#B5402A' },
+  { label: 'Marktgröße', value: '~€8M', sub: 'Region p.a. (Schätzung)', emoji: '💶', color: '#276F7C', colorL: '#245C6D' },
 ]
 
 const PRICE_DATA = [
@@ -26,29 +26,29 @@ const PRICE_DATA = [
 
 const COMPETITORS = [
   {
-    name: 'Rentokil Initial', type: 'Konzern', typeColor: '#dc2626',
-    threat: 'Hoch', threatColor: '#dc2626',
+    name: 'Rentokil Initial', type: 'Konzern', typeColor: '#B5402A',
+    threat: 'Hoch', threatColor: '#B5402A',
     methods: ['Mechanisch', 'Chemisch'],
     strengths: 'Bundesweites Netz, starker Vertrieb, bekannte Marke, Kommunalverträge',
     weaknesses: 'Hohe Preise, wenig flexibel, kaum Nachhaltigkeit, langsame Reaktion bei Kleinaufträgen',
   },
   {
-    name: 'Anticimex', type: 'Konzern', typeColor: '#dc2626',
-    threat: 'Hoch', threatColor: '#dc2626',
+    name: 'Anticimex', type: 'Konzern', typeColor: '#B5402A',
+    threat: 'Hoch', threatColor: '#B5402A',
     methods: ['Bt-Spritzung', 'Mechanisch'],
     strengths: 'Starkes Online-Marketing, Bt kommuniziert, ab €20/Baum, digitale Terminbuchung, Jahresverträge',
     weaknesses: 'Pauschalaussagen, wenig individuelle Beratung, kein echter Bio-Fokus',
   },
   {
-    name: 'Berliner Bär eG', type: 'Regional', typeColor: '#047A3C',
-    threat: 'Mittel', threatColor: '#d97706',
+    name: 'Berliner Bär eG', type: 'Regional', typeColor: '#567F4A',
+    threat: 'Mittel', threatColor: '#DC7D2A',
     methods: ['Mechanisch', 'Biologisch'],
     strengths: 'Genossenschaftlich, Preisvorteil, regionale Verwurzelung, persönlicher Kontakt',
     weaknesses: 'Begrenzte Kapazitäten, wenig digitale Präsenz, keine Preistransparenz',
   },
   {
-    name: 'Baumpflege Schmidt', type: 'Spezialist', typeColor: '#1d4ed8',
-    threat: 'Mittel', threatColor: '#d97706',
+    name: 'Baumpflege Schmidt', type: 'Spezialist', typeColor: '#7053BB',
+    threat: 'Mittel', threatColor: '#DC7D2A',
     methods: ['Baumpflege', 'EPS-Entfernung'],
     strengths: 'Baumexpertise, Kundennähe, flexible Termine',
     weaknesses: 'Klein, keine Preisangaben, begrenztes Volumen, kein Bt-Fokus',
@@ -57,25 +57,25 @@ const COMPETITORS = [
 
 const METHODS = [
   {
-    emoji: '🌿', title: 'Biologisch (Bt)', color: '#047A3C', colorL: '#065f46',
+    emoji: '🌿', title: 'Biologisch (Bt)', color: '#567F4A', colorL: '#395E3D',
     desc: 'Bacillus thuringiensis (Foray, XenTari, Delfin) — Spritzung April–Mai bei Raupenstadium L1–L2. Ungefährlich für Mensch, Tier, Biene.',
     cost: 'ab €20/Baum', timing: 'April–Mai',
     highlight: 'Marktlücke — kaum Anbieter kommunizieren dies aktiv',
   },
   {
-    emoji: '🪣', title: 'Mechanisch (Absaugung)', color: '#1d4ed8', colorL: '#1e40af',
+    emoji: '🪣', title: 'Mechanisch (Absaugung)', color: '#7053BB', colorL: '#5A49A7',
     desc: 'Industriestaubsauger mit HEPA-H14-Filter. Standardverfahren für aktive Nester. PSA Klasse 3 erforderlich.',
     cost: '€80–350/Nest', timing: 'Mai–September',
     highlight: 'Sofortlösung, kein Chemikalieneinsatz',
   },
   {
-    emoji: '🔥', title: 'Thermisch (Abbrennen)', color: '#b45309', colorL: '#92400e',
+    emoji: '🔥', title: 'Thermisch (Abbrennen)', color: '#CF682A', colorL: '#AC5332',
     desc: 'Verbrennen der Nester mit Gasbrenner. Nur für zugängliche Nester. Brandschutz erforderlich.',
     cost: '€60–200/Nest', timing: 'Ganzjährig',
     highlight: 'Günstig bei erreichbaren Nestern',
   },
   {
-    emoji: '💊', title: 'Chemisch (Pyrethroide)', color: '#b91c1c', colorL: '#991b1b',
+    emoji: '💊', title: 'Chemisch (Pyrethroide)', color: '#B5402A', colorL: '#B5402A',
     desc: 'Pyrethroide wie Deltamethrin. Nur als letztes Mittel — schädlich für Bienen, stark rückläufig.',
     cost: '€50–150/Behandlung', timing: 'Mai–Juli',
     highlight: 'Schnellwirkung, aber starkes Imageproblem',
@@ -83,11 +83,11 @@ const METHODS = [
 ]
 
 const USP_RECS = [
-  { emoji: '🌱', title: 'Bio-First Positionierung', color: '#047A3C', colorL: '#065f46', desc: 'Als einziger Anbieter, der ausschließlich biologische Methoden (Bt) anbietet und aktiv kommuniziert. Klarer Weißer Fleck im Markt.' },
-  { emoji: '📊', title: 'Preistransparenz', color: '#1d4ed8', colorL: '#1e40af', desc: 'Öffentliche Preisliste auf luma-biome.de. Kaum ein Wettbewerber tut das — erzeugt sofort Vertrauen.' },
-  { emoji: '📆', title: 'Jahresvertrag + Monitoring', color: '#6d28d9', colorL: '#5b21b6', desc: 'Prävention im Frühjahr + Monitoring-Begehung im Herbst als Abo-Modell. Recurring Revenue, planbare Kapazität.' },
-  { emoji: '🤝', title: 'Kooperationsnetz Baumpflege', color: '#b45309', colorL: '#92400e', desc: 'Partnerprogramm mit Baumpflegern ohne EPS-Lizenz — wir übernehmen EPS, sie bringen Kunden.' },
-  { emoji: '🏛️', title: 'Kommunale Rahmenverträge', color: '#0e7490', colorL: '#155e75', desc: 'Bezirksämter, Landesbetrieb Forsten, Straßen Berlin als Zielkunden. Langfristige Sicherheit.' },
+  { emoji: '🌱', title: 'Bio-First Positionierung', color: '#567F4A', colorL: '#395E3D', desc: 'Als einziger Anbieter, der ausschließlich biologische Methoden (Bt) anbietet und aktiv kommuniziert. Klarer Weißer Fleck im Markt.' },
+  { emoji: '📊', title: 'Preistransparenz', color: '#7053BB', colorL: '#5A49A7', desc: 'Öffentliche Preisliste auf luma-biome.de. Kaum ein Wettbewerber tut das — erzeugt sofort Vertrauen.' },
+  { emoji: '📆', title: 'Jahresvertrag + Monitoring', color: '#865ECF', colorL: '#7053BB', desc: 'Prävention im Frühjahr + Monitoring-Begehung im Herbst als Abo-Modell. Recurring Revenue, planbare Kapazität.' },
+  { emoji: '🤝', title: 'Kooperationsnetz Baumpflege', color: '#CF682A', colorL: '#AC5332', desc: 'Partnerprogramm mit Baumpflegern ohne EPS-Lizenz — wir übernehmen EPS, sie bringen Kunden.' },
+  { emoji: '🏛️', title: 'Kommunale Rahmenverträge', color: '#276F7C', colorL: '#245C6D', desc: 'Bezirksämter, Landesbetrieb Forsten, Straßen Berlin als Zielkunden. Langfristige Sicherheit.' },
 ]
 
 /* ─── COMPONENT ─── */
@@ -96,7 +96,7 @@ export default function EpsAnalysePage() {
   const navigate = useNavigate()
   const { isLight: L } = useTheme()
 
-  const accentBar = L ? '#d97706' : '#f59e0b'
+  const accentBar = L ? '#DC7D2A' : '#EBA22C'
   const cardBg = L ? '#fff' : SURFACE
   const innerBg = L ? 'rgba(0,0,0,0.035)' : BG
   const shadowCard = L ? '0 1px 4px rgba(0,0,0,0.08), 0 0 0 1.5px rgba(0,0,0,0.07)' : `0 0 0 1px ${BORDER}`
@@ -120,14 +120,14 @@ export default function EpsAnalysePage() {
       {/* Hero */}
       <div style={{
         background: L
-          ? 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #fffbf0 100%)'
-          : 'linear-gradient(135deg, #0d1b0f 0%, #132214 50%, #0a1a0d 100%)',
+          ? 'linear-gradient(135deg, #F2EDE1 0%, #FBF0C4 50%, #FFFFFF 100%)'
+          : 'linear-gradient(135deg, #111111 0%, #2E2C28 50%, #111111 100%)',
         border: L ? '1.5px solid rgba(217,119,6,0.3)' : `1px solid rgba(245,158,11,0.15)`,
         borderRadius: 14, padding: '36px 36px 32px', marginBottom: 36,
         position: 'relative', overflow: 'hidden',
         boxShadow: L ? '0 2px 16px rgba(0,0,0,0.08)' : 'none',
       }}>
-        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, background: 'linear-gradient(90deg, #d97706, #dc2626)', borderRadius: '14px 14px 0 0' }} />
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, background: 'linear-gradient(90deg, #DC7D2A, #B5402A)', borderRadius: '14px 14px 0 0' }} />
         <div style={{ position: 'absolute', right: -30, top: -30, width: 180, height: 180, borderRadius: '50%', background: `radial-gradient(circle, ${L ? 'rgba(217,119,6,0.08)' : 'rgba(245,158,11,0.06)'} 0%, transparent 70%)` }} />
 
         <div style={{
@@ -136,23 +136,23 @@ export default function EpsAnalysePage() {
           border: L ? '1.5px solid rgba(217,119,6,0.4)' : '1px solid rgba(245,158,11,0.25)',
           borderRadius: 100, padding: '4px 14px', marginBottom: 16,
         }}>
-          <Bug size={11} color={L ? '#b45309' : '#f59e0b'} />
-          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: L ? '#92400e' : '#fbbf24', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700 }}>
+          <Bug size={11} color={L ? '#CF682A' : '#EBA22C'} />
+          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: L ? '#AC5332' : '#F4C52F', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700 }}>
             Marktanalyse · Juni 2025
           </span>
         </div>
 
-        <h1 style={{ fontSize: 28, fontWeight: L ? 800 : 600, color: L ? '#0a1409' : '#f0f7fc', letterSpacing: '-0.03em', marginBottom: 10, maxWidth: 680 }}>
+        <h1 style={{ fontSize: 28, fontWeight: L ? 800 : 600, color: L ? '#111111' : '#EEF3F6', letterSpacing: '-0.03em', marginBottom: 10, maxWidth: 680 }}>
           EPS Markt & Wettbewerbsanalyse<br />
-          <span style={{ color: L ? '#b45309' : '#fbbf24' }}>Berlin-Brandenburg 2025</span>
+          <span style={{ color: L ? '#CF682A' : '#F4C52F' }}>Berlin-Brandenburg 2025</span>
         </h1>
-        <p style={{ fontSize: 14, color: L ? '#44403c' : 'rgba(240,247,252,0.7)', maxWidth: 620, lineHeight: 1.75 }}>
+        <p style={{ fontSize: 14, color: L ? '#48453F' : 'rgba(240,247,252,0.7)', maxWidth: 620, lineHeight: 1.75 }}>
           Vollständige Analyse des Markts für Eichenprozessionsspinner-Bekämpfung: Wettbewerber, Preismodelle, Methoden (biologisch, mechanisch, chemisch) und strategische Empfehlungen für Lumas Positionierung.
         </p>
       </div>
 
       {/* KPI Grid */}
-      <Sect icon={<TrendingUp size={16} color={c('#60a5fa','#1d4ed8')} />} title="Marktüberblick" subtitle="Key Indicators" L={L}>
+      <Sect icon={<TrendingUp size={16} color={c('#6D95D9','#7053BB')} />} title="Marktüberblick" subtitle="Key Indicators" L={L}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(155px, 1fr))', gap: 12 }}>
           {KPIS.map(k => {
             const col = L ? k.colorL : k.color
@@ -172,7 +172,7 @@ export default function EpsAnalysePage() {
       </Sect>
 
       {/* Price Chart */}
-      <Sect icon={<Euro size={16} color={c('#34d399','#047A3C')} />} title="Preisgestaltung" subtitle="Typische Marktpreise Berlin-Brandenburg" L={L}>
+      <Sect icon={<Euro size={16} color={c('#67A469','#567F4A')} />} title="Preisgestaltung" subtitle="Typische Marktpreise Berlin-Brandenburg" L={L}>
         <div style={{ background: cardBg, borderRadius: 12, padding: '24px 12px 12px', boxShadow: shadowCard }}>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={PRICE_DATA} margin={{ top: 5, right: 20, left: 5, bottom: 5 }}>
@@ -181,20 +181,20 @@ export default function EpsAnalysePage() {
               <YAxis tick={{ fill: MUTED, fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => `€${v}`} />
               <Tooltip
                 contentStyle={{
-                  background: L ? '#fff' : '#0e1c26',
+                  background: L ? '#fff' : '#1C2430',
                   border: L ? '1.5px solid rgba(0,0,0,0.12)' : '1px solid rgba(255,255,255,0.1)',
                   borderRadius: 8, fontSize: 12,
                   color: FG,
                 }}
                 formatter={(val, name) => [`€${val}`, name === 'min' ? 'Mindestpreis' : 'Maximalpreis']}
               />
-              <Bar dataKey="min" name="min" fill={L ? '#047A3C' : '#10b981'} radius={[4,4,0,0]} />
-              <Bar dataKey="max" name="max" fill={L ? '#1d4ed8' : '#3b82f6'} radius={[4,4,0,0]} />
+              <Bar dataKey="min" name="min" fill={L ? '#567F4A' : '#67A469'} radius={[4,4,0,0]} />
+              <Bar dataKey="max" name="max" fill={L ? '#7053BB' : '#537FD2'} radius={[4,4,0,0]} />
             </BarChart>
           </ResponsiveContainer>
           <div style={{ display: 'flex', gap: 20, justifyContent: 'center', marginTop: 8 }}>
-            <LegDot color={L ? '#047A3C' : '#10b981'} label="Mindestpreis" L={L} />
-            <LegDot color={L ? '#1d4ed8' : '#3b82f6'} label="Maximalpreis" L={L} />
+            <LegDot color={L ? '#567F4A' : '#67A469'} label="Mindestpreis" L={L} />
+            <LegDot color={L ? '#7053BB' : '#537FD2'} label="Maximalpreis" L={L} />
           </div>
         </div>
 
@@ -206,7 +206,7 @@ export default function EpsAnalysePage() {
             { label: 'Notfalleinsatz', price: '+25–40%', note: 'Wochenende / kurzfristig' },
           ].map(p => (
             <div key={p.label} style={{ background: innerBg, borderRadius: 8, padding: '14px 16px', border: L ? '1px solid rgba(0,0,0,0.08)' : 'none' }}>
-              <div style={{ fontSize: 16, fontWeight: 800, color: L ? '#b45309' : '#f59e0b', marginBottom: 4 }}>{p.price}</div>
+              <div style={{ fontSize: 16, fontWeight: 800, color: L ? '#CF682A' : '#EBA22C', marginBottom: 4 }}>{p.price}</div>
               <div style={{ fontSize: 12, fontWeight: 600, color: FG, marginBottom: 2 }}>{p.label}</div>
               <div style={{ fontSize: 11, color: MUTED }}>{p.note}</div>
             </div>
@@ -215,7 +215,7 @@ export default function EpsAnalysePage() {
       </Sect>
 
       {/* Methods */}
-      <Sect icon={<Wrench size={16} color={c('#fbbf24','#b45309')} />} title="Methoden & Ausrüstung" subtitle="Eingesetzte Verfahren im Markt" L={L}>
+      <Sect icon={<Wrench size={16} color={c('#F4C52F','#CF682A')} />} title="Methoden & Ausrüstung" subtitle="Eingesetzte Verfahren im Markt" L={L}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px,1fr))', gap: 12 }}>
           {METHODS.map(m => {
             const col = L ? m.colorL : m.color
@@ -243,28 +243,28 @@ export default function EpsAnalysePage() {
         {/* Bt box */}
         <div style={{
           marginTop: 16,
-          background: L ? '#f0fdf4' : 'rgba(4,122,60,0.06)',
+          background: L ? '#FFFFFF' : 'rgba(4,122,60,0.06)',
           border: L ? '1.5px solid rgba(4,122,60,0.3)' : '1px solid rgba(16,185,129,0.2)',
           borderRadius: 12, padding: '22px 24px',
           boxShadow: L ? '0 1px 4px rgba(0,0,0,0.06)' : 'none',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-            <Leaf size={16} color={L ? '#047A3C' : '#10b981'} />
-            <span style={{ fontSize: 14, fontWeight: 700, color: L ? '#047A3C' : '#10b981' }}>Bacillus thuringiensis (Bt) — die Marktlücke</span>
+            <Leaf size={16} color={L ? '#567F4A' : '#67A469'} />
+            <span style={{ fontSize: 14, fontWeight: 700, color: L ? '#567F4A' : '#67A469' }}>Bacillus thuringiensis (Bt) — die Marktlücke</span>
           </div>
-          <p style={{ fontSize: 13, color: L ? '#374151' : MUTED, lineHeight: 1.75, marginBottom: 12 }}>
-            Bt ist ein natürlich vorkommendes Bodenbakterium, das ausschließlich Schmetterlingsraupen befällt. Präparate wie <strong style={{color: FG}}>Foray ES, XenTari WG</strong> und <strong style={{color: FG}}>Delfin WG</strong> sind in Deutschland zugelassen. Spritzung muss im Frühjahr (April–Mai) bei Raupenstadium L1–L2 erfolgen. <strong style={{color: L ? '#047A3C' : '#10b981'}}>Kaum ein Anbieter in Berlin-Brandenburg kommuniziert Bt aktiv als Kernleistung</strong> — dies ist Lumas größte Chance.
+          <p style={{ fontSize: 13, color: L ? '#20485F' : MUTED, lineHeight: 1.75, marginBottom: 12 }}>
+            Bt ist ein natürlich vorkommendes Bodenbakterium, das ausschließlich Schmetterlingsraupen befällt. Präparate wie <strong style={{color: FG}}>Foray ES, XenTari WG</strong> und <strong style={{color: FG}}>Delfin WG</strong> sind in Deutschland zugelassen. Spritzung muss im Frühjahr (April–Mai) bei Raupenstadium L1–L2 erfolgen. <strong style={{color: L ? '#567F4A' : '#67A469'}}>Kaum ein Anbieter in Berlin-Brandenburg kommuniziert Bt aktiv als Kernleistung</strong> — dies ist Lumas größte Chance.
           </p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {['Foray ES', 'XenTari WG', 'Delfin WG', 'Rimi (Bayer)', 'Carpovirusine Pro'].map(p => (
-              <Chip key={p} color={L ? '#047A3C' : '#10b981'} label={p} L={L} />
+              <Chip key={p} color={L ? '#567F4A' : '#67A469'} label={p} L={L} />
             ))}
           </div>
         </div>
       </Sect>
 
       {/* Competitors */}
-      <Sect icon={<AlertTriangle size={16} color={c('#f87171','#dc2626')} />} title="Wettbewerber" subtitle="Hauptanbieter im Markt Berlin-Brandenburg" L={L}>
+      <Sect icon={<AlertTriangle size={16} color={c('#E3777C','#B5402A')} />} title="Wettbewerber" subtitle="Hauptanbieter im Markt Berlin-Brandenburg" L={L}>
         <div style={{ display: 'grid', gap: 12 }}>
           {COMPETITORS.map(comp => (
             <div key={comp.name} style={{ background: cardBg, borderRadius: 12, padding: '20px 24px', boxShadow: shadowCard }}>
@@ -287,11 +287,11 @@ export default function EpsAnalysePage() {
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
                 <div>
-                  <div style={{ fontSize: 10, fontWeight: 700, color: L ? '#047A3C' : '#10b981', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>✓ Stärken</div>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: L ? '#567F4A' : '#67A469', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>✓ Stärken</div>
                   <p style={{ fontSize: 12.5, color: MUTED, lineHeight: 1.65 }}>{comp.strengths}</p>
                 </div>
                 <div>
-                  <div style={{ fontSize: 10, fontWeight: 700, color: L ? '#b91c1c' : '#ef4444', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>✗ Schwächen</div>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: L ? '#B5402A' : '#B5402A', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>✗ Schwächen</div>
                   <p style={{ fontSize: 12.5, color: MUTED, lineHeight: 1.65 }}>{comp.weaknesses}</p>
                 </div>
               </div>
@@ -301,7 +301,7 @@ export default function EpsAnalysePage() {
       </Sect>
 
       {/* USPs */}
-      <Sect icon={<Star size={16} color={c('#fbbf24','#b45309')} />} title="Strategische Empfehlungen" subtitle="USPs für Luma im EPS-Markt" L={L}>
+      <Sect icon={<Star size={16} color={c('#F4C52F','#CF682A')} />} title="Strategische Empfehlungen" subtitle="USPs für Luma im EPS-Markt" L={L}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px,1fr))', gap: 12 }}>
           {USP_RECS.map((u, i) => {
             const col = L ? u.colorL : u.color
@@ -320,7 +320,7 @@ export default function EpsAnalysePage() {
       {/* Executive Summary */}
       <div style={{
         marginTop: 16,
-        background: L ? '#f0fdf4' : 'rgba(4,122,60,0.06)',
+        background: L ? '#FFFFFF' : 'rgba(4,122,60,0.06)',
         border: L ? '1.5px solid rgba(4,122,60,0.3)' : '1px solid rgba(16,185,129,0.2)',
         borderRadius: 14, padding: '28px 32px',
         boxShadow: L ? '0 2px 12px rgba(0,0,0,0.07)' : 'none',
@@ -333,11 +333,11 @@ export default function EpsAnalysePage() {
             borderRadius: 10,
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
           }}>
-            <Zap size={18} color={L ? '#047A3C' : '#10b981'} />
+            <Zap size={18} color={L ? '#567F4A' : '#67A469'} />
           </div>
           <div>
-            <div style={{ fontSize: 16, fontWeight: 800, color: L ? '#047A3C' : '#10b981', marginBottom: 10 }}>Executive Summary</div>
-            <p style={{ fontSize: 13.5, color: L ? '#374151' : MUTED, lineHeight: 1.85, maxWidth: 720 }}>
+            <div style={{ fontSize: 16, fontWeight: 800, color: L ? '#567F4A' : '#67A469', marginBottom: 10 }}>Executive Summary</div>
+            <p style={{ fontSize: 13.5, color: L ? '#20485F' : MUTED, lineHeight: 1.85, maxWidth: 720 }}>
               Der EPS-Markt in Berlin-Brandenburg wächst durch den Klimawandel mit ~12% p.a. und ist trotzdem fragmentiert. <strong style={{color: FG}}>Lumas größte Chance: Bio-First-Positionierung mit Bt</strong> — kein Konkurrent kommuniziert dies konsequent. Kombiniert mit Preistransparenz, Jahresverträgen und einem Kooperationsnetz für Baumpfleger kann Luma in 2–3 Jahren zur regionalen Referenz für nachhaltige EPS-Bekämpfung werden. Sofortiger Quick-Win: öffentliche Preisliste + Bt-Landingpage auf <strong style={{color: FG}}>luma-biome.de</strong>.
             </p>
           </div>

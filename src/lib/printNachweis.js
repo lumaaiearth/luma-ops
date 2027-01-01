@@ -152,48 +152,48 @@ export function baueNachweisHtml(nachweis, opts = {}) {
   <style>
     * { box-sizing: border-box; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
-           color: #1a2b22; margin: 34px; font-size: 12px; line-height: 1.5; }
+           color: #2E2C28; margin: 34px; font-size: 12px; line-height: 1.5; }
     .brand { font-size: 11px; letter-spacing: 0.24em; color: #1F3D2E; font-weight: 700; text-transform: uppercase; }
     h1 { font-size: 21px; margin: 8px 0 4px; letter-spacing: -0.01em; }
-    h2 { font-size: 13px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid #e5e7eb;
+    h2 { font-size: 13px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid #EEF3F6;
          display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-    .meta { color: #6b7280; font-size: 11px; }
-    .muted { color: #9ca3af; }
+    .meta { color: #7B766D; font-size: 11px; }
+    .muted { color: #A8A092; }
     .r { text-align: right; }
     .head-meta { margin-bottom: 22px; }
 
     .kpis { display: flex; gap: 10px; margin: 0 0 26px; }
-    .kpi { flex: 1; border: 1px solid #d8e6dd; border-radius: 8px; padding: 12px 14px; background: #f6fbf8; }
+    .kpi { flex: 1; border: 1px solid #D3EDE4; border-radius: 8px; padding: 12px 14px; background: #FFFFFF; }
     .kpi-v { font-size: 19px; font-weight: 700; color: #1F3D2E; line-height: 1.15; }
-    .kpi-l { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b7280; margin-top: 4px; }
+    .kpi-l { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.07em; color: #7B766D; margin-top: 4px; }
 
     .block { margin-bottom: 26px; page-break-inside: avoid; }
     .obj-sum { font-size: 11px; font-weight: 500; color: #1F3D2E; white-space: nowrap; }
 
     table { width: 100%; border-collapse: collapse; }
-    th { text-align: left; padding: 5px 8px; border-bottom: 2px solid #e5e7eb; font-size: 9.5px;
-         text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; font-weight: 600; }
-    td { padding: 6px 8px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
-    tfoot td { border-top: 2px solid #e5e7eb; border-bottom: none; }
+    th { text-align: left; padding: 5px 8px; border-bottom: 2px solid #EEF3F6; font-size: 9.5px;
+         text-transform: uppercase; letter-spacing: 0.05em; color: #7B766D; font-weight: 600; }
+    td { padding: 6px 8px; border-bottom: 1px solid #EEF3F6; vertical-align: top; }
+    tfoot td { border-top: 2px solid #EEF3F6; border-bottom: none; }
 
     .months { display: flex; gap: 4px; align-items: flex-end; }
     .month { flex: 1; text-align: center; }
     .bar-wrap { height: 54px; display: flex; align-items: flex-end; }
     .bar { width: 100%; background: #1F3D2E; border-radius: 3px 3px 0 0; min-height: 1px; }
-    .m-l { font-size: 8.5px; color: #6b7280; margin-top: 3px; }
+    .m-l { font-size: 8.5px; color: #7B766D; margin-top: 3px; }
     .m-v { font-size: 8.5px; color: #1F3D2E; font-weight: 600; }
 
     .fotos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .fotos figure { margin: 0; width: 118px; }
-    .fotos img { width: 118px; height: 88px; object-fit: cover; border-radius: 5px; border: 1px solid #e5e7eb; display: block; }
-    .fotos figcaption { font-size: 8.5px; color: #6b7280; margin-top: 3px; text-align: center; }
+    .fotos img { width: 118px; height: 88px; object-fit: cover; border-radius: 5px; border: 1px solid #EEF3F6; display: block; }
+    .fotos figcaption { font-size: 8.5px; color: #7B766D; margin-top: 3px; text-align: center; }
 
-    .foot { margin-top: 30px; padding-top: 12px; border-top: 1px solid #e5e7eb;
-            color: #6b7280; font-size: 10px; }
+    .foot { margin-top: 30px; padding-top: 12px; border-top: 1px solid #EEF3F6;
+            color: #7B766D; font-size: 10px; }
 
     @media print {
       body { margin: 16px; }
-      .kpi { background: #f6fbf8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .kpi { background: #FFFFFF !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style></head><body>

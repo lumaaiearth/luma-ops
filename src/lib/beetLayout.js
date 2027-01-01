@@ -202,7 +202,7 @@ export function buildGrid(plan, beetW, beetH, cellCm, opts = {}) {
   }
 
   const legend = quota.map(({ p, n }, i) => ({
-    id: p.id, name: p.name, latin: p.latin, farbe: p.bluete_farbe || '#10b981',
+    id: p.id, name: p.name, latin: p.latin, farbe: p.bluete_farbe || '#67A469',
     code: gridCode(i), cells: n, heimisch: p.heimisch, pflanzabstand: p.pflanzabstand || 40,
   }))
   return { cols, rows, cellCm, cells, inside, legend }

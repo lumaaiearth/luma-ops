@@ -32,10 +32,10 @@ const RANGES = [
 
 // Messgrößen, die als Punktwolke/Verlauf dargestellt werden können
 const METRICS = [
-  { type: 'soil_moisture', label: 'Bodenfeuchte', unit: '%', icon: '💧', color: '#38bdf8', low: 25, high: 60 },
-  { type: 'soil_temp', label: 'Bodentemperatur', unit: '°C', icon: '🌡', color: '#f97316', low: 5, high: 28 },
-  { type: 'air_temp', label: 'Lufttemperatur', unit: '°C', icon: '🌤', color: '#ef4444', low: 0, high: 30 },
-  { type: 'rainfall', label: 'Niederschlag', unit: 'mm', icon: '🌧', color: '#0ea5e9', low: 0, high: 20 },
+  { type: 'soil_moisture', label: 'Bodenfeuchte', unit: '%', icon: '💧', color: '#7FB2F2', low: 25, high: 60 },
+  { type: 'soil_temp', label: 'Bodentemperatur', unit: '°C', icon: '🌡', color: '#DC7D2A', low: 5, high: 28 },
+  { type: 'air_temp', label: 'Lufttemperatur', unit: '°C', icon: '🌤', color: '#B5402A', low: 0, high: 30 },
+  { type: 'rainfall', label: 'Niederschlag', unit: 'mm', icon: '🌧', color: '#7FB2F2', low: 0, high: 20 },
 ]
 
 // Farbverlauf einer Messgröße (niedrig → hoch)
@@ -551,7 +551,7 @@ export default function ClimateDashboardPage() {
                       <div style={{ fontFamily: SANS, fontSize: 12 }}>
                         <b>{s.name}</b><br />
                         {Number.isFinite(v) ? `${v} ${metric.unit}` : 'kein Messwert'}
-                        {s.status !== 'ok' && <><br /><span style={{ color: s.status === 'critical' ? '#ef4444' : '#f59e0b' }}>{s.status === 'critical' ? 'kritisch' : 'Warnung'}</span></>}
+                        {s.status !== 'ok' && <><br /><span style={{ color: s.status === 'critical' ? '#B5402A' : '#EBA22C' }}>{s.status === 'critical' ? 'kritisch' : 'Warnung'}</span></>}
                       </div>
                     </LTooltip>
                   </CircleMarker>

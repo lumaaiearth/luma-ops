@@ -17,7 +17,7 @@ const LABEL = {
   letterSpacing: '0.12em', textTransform: 'uppercase', display: 'block', marginBottom: 5,
 }
 
-const STATUS_COLORS = { active: A, paused: WARN, completed: '#6B7280' }
+const STATUS_COLORS = { active: A, paused: WARN, completed: '#7B766D' }
 const STATUS_LABELS = { active: 'Aktiv', paused: 'Pausiert', completed: 'Abgeschlossen' }
 
 // ── Project Form Modal ─────────────────────────────────────────────────────────
@@ -236,7 +236,7 @@ function FreelancerModal({ person, usedColors, onSave, onClose }) {
                 {FREELANCER_COLORS.slice(0, 10).map(c => (
                   <button key={c} type="button" onClick={() => setForm(f => ({ ...f, color: c }))}
                     style={{ width: 22, height: 22, borderRadius: '50%', background: c, border: form.color === c ? `2px solid ${FG}` : '2px solid transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    {form.color === c && <Check size={11} color="#001219" strokeWidth={3} />}
+                    {form.color === c && <Check size={11} color="#111111" strokeWidth={3} />}
                   </button>
                 ))}
               </div>

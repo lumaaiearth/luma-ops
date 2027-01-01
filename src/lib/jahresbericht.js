@@ -178,22 +178,22 @@ export function jahresberichtHtml(b, { autoPrint = true } = {}) {
 <title>Jahresbericht ${esc(k.jahr)} – ${esc(k.projekt)}</title>
 <style>
   @page { size: A4; margin: 16mm 15mm; }
-  body { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; color: #1a1f1c; font-size: 11pt; line-height: 1.45; margin: 0; }
-  header { border-bottom: 2px solid #0b8043; padding-bottom: 8px; margin-bottom: 14px; }
-  h1 { font-size: 20pt; margin: 0; } .sub { color: #5b6660; font-size: 10pt; }
-  h2 { font-size: 12.5pt; margin: 18px 0 6px; color: #0b8043; break-after: avoid; }
+  body { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; color: #111111; font-size: 11pt; line-height: 1.45; margin: 0; }
+  header { border-bottom: 2px solid #567F4A; padding-bottom: 8px; margin-bottom: 14px; }
+  h1 { font-size: 20pt; margin: 0; } .sub { color: #615E56; font-size: 10pt; }
+  h2 { font-size: 12.5pt; margin: 18px 0 6px; color: #567F4A; break-after: avoid; }
   table { border-collapse: collapse; width: 100%; margin-bottom: 6px; }
-  th { text-align: left; font-weight: 500; color: #5b6660; width: 38%; padding: 3px 8px 3px 0; vertical-align: top; }
+  th { text-align: left; font-weight: 500; color: #615E56; width: 38%; padding: 3px 8px 3px 0; vertical-align: top; }
   td { padding: 3px 0; }
-  .fehlt { color: #8a948e; font-style: italic; }
-  .klein { font-size: 9pt; color: #5b6660; }
+  .fehlt { color: #938D81; font-style: italic; }
+  .klein { font-size: 9pt; color: #615E56; }
   .monate { display: flex; gap: 4px; align-items: flex-end; height: 104px; margin: 8px 0 2px; }
-  .balken { flex: 1; text-align: center; font-size: 8pt; color: #5b6660; display: flex; flex-direction: column; justify-content: flex-end; }
-  .b { background: #0b8043; border-radius: 2px 2px 0 0; min-height: 1px; }
+  .balken { flex: 1; text-align: center; font-size: 8pt; color: #615E56; display: flex; flex-direction: column; justify-content: flex-end; }
+  .b { background: #567F4A; border-radius: 2px 2px 0 0; min-height: 1px; }
   .fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   figure { margin: 0; } figure img { width: 100%; height: 120px; object-fit: cover; border-radius: 3px; }
-  figcaption { font-size: 8pt; color: #5b6660; }
-  footer { margin-top: 22px; border-top: 1px solid #d4dbd6; padding-top: 6px; font-size: 8.5pt; color: #5b6660; }
+  figcaption { font-size: 8pt; color: #615E56; }
+  footer { margin-top: 22px; border-top: 1px solid #E7E2D8; padding-top: 6px; font-size: 8.5pt; color: #615E56; }
   section { break-inside: avoid; }
 </style></head><body>
 <header>

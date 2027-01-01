@@ -17,7 +17,7 @@ const SANS = "'Geist', sans-serif"
 
 // Bewusst feste, helle Druckfarben (unabhängig vom App-Theme) — der Bericht
 // soll auf Papier und als PDF identisch aussehen.
-const INK = '#111827', SOFT = '#6b7280', LINE = '#e5e7eb', PAPER = '#ffffff', TINT = '#f9fafb'
+const INK = '#1C2430', SOFT = '#7B766D', LINE = '#EEF3F6', PAPER = '#ffffff', TINT = '#FFFFFF'
 
 function Section({ icon: Icon, title, subtitle, children }) {
   return (
@@ -221,7 +221,7 @@ export default function ClimateReport({ feature, project, heatmapEntry, onClose 
               <Loader size={13} style={{ animation: 'spin 1s linear infinite' }} /> Lade amtliche Klimadaten (Umweltatlas Berlin)…
             </div>
           )}
-          {fehler && <div style={{ fontFamily: MONO, fontSize: 11, color: '#b91c1c', marginBottom: 16 }}>{fehler}</div>}
+          {fehler && <div style={{ fontFamily: MONO, fontSize: 11, color: '#B5402A', marginBottom: 16 }}>{fehler}</div>}
 
           {/* 1 Sonne */}
           <Section icon={Sun} title="Sonne & Licht" subtitle="eigene Simulation · LoD2-Dachmodell + Baumkataster">
@@ -259,7 +259,7 @@ export default function ClimateReport({ feature, project, heatmapEntry, onClose 
             {heatmapEntry?.heatmaps?.sommer && (
               <div style={{ marginTop: 10, display: 'flex', gap: 12, alignItems: 'flex-start', breakInside: 'avoid' }}>
                 <img src={`/lod2/${heatmapEntry.heatmaps.sommer}`} alt="Sonnenstunden-Raster"
-                  style={{ width: 190, height: 190, objectFit: 'cover', border: `1px solid ${LINE}`, borderRadius: 6, background: '#0f172a' }} />
+                  style={{ width: 190, height: 190, objectFit: 'cover', border: `1px solid ${LINE}`, borderRadius: 6, background: '#1C2430' }} />
                 <div style={{ fontSize: 11, color: SOFT, fontFamily: SANS, lineHeight: 1.6 }}>
                   <b style={{ color: INK }}>Sonnenstunden im Umfeld (21.6.)</b><br />
                   4-m-Raster, dunkelblau = ganztägig verschattet, gelb = volle Sonne.
@@ -326,7 +326,7 @@ export default function ClimateReport({ feature, project, heatmapEntry, onClose 
                 {tipps.map((t, i) => (
                   <li key={i} style={{ fontFamily: SANS, fontSize: 12, lineHeight: 1.6, breakInside: 'avoid' }}>
                     <b>{t.titel}</b><br />
-                    <span style={{ color: '#374151' }}>{t.text}</span>
+                    <span style={{ color: '#20485F' }}>{t.text}</span>
                   </li>
                 ))}
               </ol>

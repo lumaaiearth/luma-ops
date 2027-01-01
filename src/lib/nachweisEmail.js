@@ -13,9 +13,9 @@
 import { formatStunden, formatDatum, formatProzent, nachweisAlsText } from './leistungsnachweis.js'
 
 const GRUEN = '#1F3D2E'
-const TEXT  = '#1a2b22'
-const GRAU  = '#6b7280'
-const LINIE = '#e5e7eb'
+const TEXT  = '#2E2C28'
+const GRAU  = '#7B766D'
+const LINIE = '#EEF3F6'
 
 function esc(s) {
   return String(s ?? '')
@@ -62,7 +62,7 @@ export function baueNachweisEmail(nachweis, opts = {}) {
   <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 24px;">
     <tr>
       ${kpis.map(([l, v], i) => `${i > 0 ? '<td style="width:8px;"></td>' : ''}
-      <td style="padding:12px 10px;background:#f6fbf8;border:1px solid #d8e6dd;border-radius:8px;text-align:center;">
+      <td style="padding:12px 10px;background:#FFFFFF;border:1px solid #D3EDE4;border-radius:8px;text-align:center;">
         <div style="font-size:19px;font-weight:700;color:${GRUEN};line-height:1.2;">${esc(v)}</div>
         <div style="font-size:10px;color:${GRAU};text-transform:uppercase;letter-spacing:0.06em;padding-top:4px;">${esc(l)}</div>
       </td>`).join('')}
@@ -122,8 +122,8 @@ export function baueNachweisEmail(nachweis, opts = {}) {
 <html lang="de"><head><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>${esc(betreff)}</title></head>
-<body style="margin:0;padding:0;background:#f4f6f5;">
-  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#f4f6f5;">
+<body style="margin:0;padding:0;background:#EEF3F6;">
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#EEF3F6;">
     <tr><td align="center" style="padding:24px 12px;">
       <table role="presentation" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
         <tr><td>

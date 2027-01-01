@@ -108,15 +108,15 @@ function nextTreeNumber(features, projectId) {
 }
 
 const PROJECT_COLORS = [
-  '#08AA56', '#22EAA7', '#6EA8C0', '#F59E0B', '#A78BFA', '#F472B6', '#34D399', '#60A5FA',
+  '#67A469', '#80B164', '#5EAAA6', '#EBA22C', '#9E6ED2', '#D16795', '#67A469', '#6D95D9',
 ]
 
 const FEATURE_MODES = [
-  { id: 'tree',  label: 'Baum',          icon: '🌳', color: '#22c55e', desc: 'Einzelbaum mit Kataster- und Kontrolldaten' },
-  { id: 'area',  label: 'Projektfläche', icon: '📐', color: '#60a5fa', desc: 'Gesamte Projektfläche' },
-  { id: 'bed',   label: 'Beet / Fläche', icon: '🌿', color: '#a3e635', desc: 'Beet, Stauden, Gehölze' },
-  { id: 'point', label: 'Punkt',         icon: '📍', color: '#f59e0b', desc: 'Freier Standortpunkt' },
-  { id: 'line',  label: 'Linie',         icon: '〰️', color: '#c084fc', desc: 'Weg, Grenze, Achse' },
+  { id: 'tree',  label: 'Baum',          icon: '🌳', color: '#80B164', desc: 'Einzelbaum mit Kataster- und Kontrolldaten' },
+  { id: 'area',  label: 'Projektfläche', icon: '📐', color: '#6D95D9', desc: 'Gesamte Projektfläche' },
+  { id: 'bed',   label: 'Beet / Fläche', icon: '🌿', color: '#C8D94A', desc: 'Beet, Stauden, Gehölze' },
+  { id: 'point', label: 'Punkt',         icon: '📍', color: '#EBA22C', desc: 'Freier Standortpunkt' },
+  { id: 'line',  label: 'Linie',         icon: '〰️', color: '#9E6ED2', desc: 'Weg, Grenze, Achse' },
 ]
 
 // Die Vitalitätsstufen kommen aus dem Standards-Register, nicht aus dieser
@@ -238,7 +238,7 @@ function makeSearchPinIcon() {
 
 function makeUserIcon() {
   return L.divIcon({
-    html: `<div style="width:16px;height:16px;border-radius:50%;background:#3b82f6;border:3px solid #fff;box-shadow:0 0 0 2px rgba(59,130,246,0.35),0 2px 8px rgba(0,0,0,0.5)"></div>`,
+    html: `<div style="width:16px;height:16px;border-radius:50%;background:#537FD2;border:3px solid #fff;box-shadow:0 0 0 2px rgba(59,130,246,0.35),0 2px 8px rgba(0,0,0,0.5)"></div>`,
     className: '',
     iconSize: [16, 16],
     iconAnchor: [8, 8],
@@ -436,7 +436,7 @@ function UserLocation({ userPos }) {
     <>
       {userPos.accuracy > 0 && (
         <Circle center={[userPos.lat, userPos.lng]} radius={userPos.accuracy}
-          pathOptions={{ color: '#3b82f6', weight: 1, opacity: 0.5, fillColor: '#3b82f6', fillOpacity: 0.08 }} />
+          pathOptions={{ color: '#537FD2', weight: 1, opacity: 0.5, fillColor: '#537FD2', fillOpacity: 0.08 }} />
       )}
       <Marker position={[userPos.lat, userPos.lng]} icon={makeUserIcon()} zIndexOffset={1000} />
     </>
@@ -660,7 +660,7 @@ function FeatureForm({ mode, project, color, existingFeature, draft, onSave, onC
           </button>
           {(mode === 'bed' || mode === 'area') && areaM2 > 0 && (
             <button onClick={() => { onSave({ label: label || modeInfo.label, properties: form }, true) }}
-              style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '9px 12px', borderRadius: 8, background: '#22c55e20', border: '1px solid #22c55e40', color: '#22c55e', cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '9px 12px', borderRadius: 8, background: '#80B16420', border: '1px solid #80B16440', color: '#80B164', cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
               🌿 Florales™ →
             </button>
           )}
@@ -820,7 +820,7 @@ function DroneImageModal({ project, color, onSave, onCancel, versteckt = false, 
       <div data-test="drohnenbild-dialog" style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 20, width: 420, maxWidth: '95vw', maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.6)' }}>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 8, background: '#8b5cf620', border: '1px solid #8b5cf640', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>🚁</div>
+          <div style={{ width: 32, height: 32, borderRadius: 8, background: '#865ECF20', border: '1px solid #865ECF40', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>🚁</div>
           <div>
             <div style={{ fontSize: 14, fontWeight: 600, color: FG }}>Drohnenbild hinzufügen</div>
             <div style={{ fontSize: 11, color: MUTED }}>{project?.name}</div>
@@ -831,11 +831,11 @@ function DroneImageModal({ project, color, onSave, onCancel, versteckt = false, 
         {/* Drop zone */}
         <div
           ref={dropRef}
-          onDragOver={e => { e.preventDefault(); e.currentTarget.style.borderColor = '#8b5cf6' }}
+          onDragOver={e => { e.preventDefault(); e.currentTarget.style.borderColor = '#865ECF' }}
           onDragLeave={e => { e.currentTarget.style.borderColor = BORDER }}
           onDrop={e => { e.preventDefault(); e.currentTarget.style.borderColor = BORDER; handleFile(e.dataTransfer.files[0]) }}
           onClick={() => document.getElementById('drone-file-input').click()}
-          style={{ border: `2px dashed ${file ? '#8b5cf6' : BORDER}`, borderRadius: 8, padding: '20px', textAlign: 'center', cursor: 'pointer', marginBottom: 14, transition: 'border-color .15s', background: file ? '#8b5cf608' : 'transparent' }}>
+          style={{ border: `2px dashed ${file ? '#865ECF' : BORDER}`, borderRadius: 8, padding: '20px', textAlign: 'center', cursor: 'pointer', marginBottom: 14, transition: 'border-color .15s', background: file ? '#865ECF08' : 'transparent' }}>
           <input id="drone-file-input" type="file" accept="image/*,.tif,.tiff" style={{ display: 'none' }} onChange={e => handleFile(e.target.files[0])} />
           {preview ? (
             <img src={preview} alt="" style={{ maxHeight: 100, maxWidth: '100%', borderRadius: 4, objectFit: 'contain' }} />
@@ -857,14 +857,14 @@ function DroneImageModal({ project, color, onSave, onCancel, versteckt = false, 
         <div style={{ marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
             <label style={{ ...labelStyle, marginBottom: 0 }}>Bounding Box (WGS84)</label>
-            {autoDetected && <span style={{ fontSize: 9, background: '#22c55e20', color: '#22c55e', border: '1px solid #22c55e40', borderRadius: 4, padding: '1px 6px', fontFamily: "'Geist Mono', monospace" }}>AUTO</span>}
-            {rahmenGesetzt && !autoDetected && <span style={{ fontSize: 9, background: '#8b5cf620', color: '#8b5cf6', border: '1px solid #8b5cf640', borderRadius: 4, padding: '1px 6px', fontFamily: "'Geist Mono', monospace" }}>AUF KARTE GESETZT</span>}
+            {autoDetected && <span style={{ fontSize: 9, background: '#80B16420', color: '#80B164', border: '1px solid #80B16440', borderRadius: 4, padding: '1px 6px', fontFamily: "'Geist Mono', monospace" }}>AUTO</span>}
+            {rahmenGesetzt && !autoDetected && <span style={{ fontSize: 9, background: '#865ECF20', color: '#865ECF', border: '1px solid #865ECF40', borderRadius: 4, padding: '1px 6px', fontFamily: "'Geist Mono', monospace" }}>AUF KARTE GESETZT</span>}
           </div>
           {/* Ohne Georeferenz (JPG/PNG): Rahmen auf der Karte aufziehen statt
               vier Koordinaten abzutippen. */}
           {onRahmenAufziehen && (
             <button type="button" onClick={onRahmenAufziehen} data-test="rahmen-aufziehen"
-              style={{ width: '100%', marginBottom: 8, padding: '8px 10px', borderRadius: 7, border: '1px solid #8b5cf650', background: '#8b5cf612', color: '#8b5cf6', cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif" }}>
+              style={{ width: '100%', marginBottom: 8, padding: '8px 10px', borderRadius: 7, border: '1px solid #865ECF50', background: '#865ECF12', color: '#865ECF', cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif" }}>
               ▭ Rahmen auf der Karte aufziehen
             </button>
           )}
@@ -885,14 +885,14 @@ function DroneImageModal({ project, color, onSave, onCancel, versteckt = false, 
         <div style={{ marginBottom: 16 }}>
           <label style={labelStyle}>Transparenz: {Math.round((1 - opacity) * 100)}%</label>
           <input type="range" min="0.1" max="1" step="0.05" value={opacity} onChange={e => setOpacity(e.target.value)}
-            style={{ width: '100%', accentColor: '#8b5cf6' }} />
+            style={{ width: '100%', accentColor: '#865ECF' }} />
         </div>
 
-        {error && <div style={{ fontSize: 12, color: '#f87171', marginBottom: 10, padding: '6px 10px', background: '#f8717110', borderRadius: 6 }}>{error}</div>}
+        {error && <div style={{ fontSize: 12, color: '#E3777C', marginBottom: 10, padding: '6px 10px', background: '#E3777C10', borderRadius: 6 }}>{error}</div>}
 
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={handleSave} disabled={uploading}
-            style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px 18px', borderRadius: 8, background: uploading ? BORDER : '#8b5cf6', border: 'none', color: '#fff', cursor: uploading ? 'default' : 'pointer', fontSize: 13, fontWeight: 600, fontFamily: "'Geist', sans-serif" }}>
+            style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px 18px', borderRadius: 8, background: uploading ? BORDER : '#865ECF', border: 'none', color: '#fff', cursor: uploading ? 'default' : 'pointer', fontSize: 13, fontWeight: 600, fontFamily: "'Geist', sans-serif" }}>
             {uploading ? '⏳ Wird hochgeladen...' : <><Upload size={13} /> Hochladen & speichern</>}
           </button>
           <button onClick={onCancel}
@@ -966,7 +966,7 @@ function OrthoTilesModal({ project, onSave, onCancel }) {
       <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 20, width: 440, maxWidth: '95vw', maxHeight: '88vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.6)' }}>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 8, background: '#0ea5e920', border: '1px solid #0ea5e940', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Layers size={16} color="#0ea5e9" /></div>
+          <div style={{ width: 32, height: 32, borderRadius: 8, background: '#7FB2F220', border: '1px solid #7FB2F240', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Layers size={16} color="#7FB2F2" /></div>
           <div>
             <div style={{ fontSize: 14, fontWeight: 600, color: FG }}>Orthomosaik (Kacheln)</div>
             <div style={{ fontSize: 11, color: MUTED }}>{project?.name} · hochauflösend</div>
@@ -974,7 +974,7 @@ function OrthoTilesModal({ project, onSave, onCancel }) {
           <button onClick={onCancel} style={{ marginLeft: 'auto', width: 28, height: 28, borderRadius: 6, border: 'none', background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X size={14} /></button>
         </div>
 
-        <div style={{ fontSize: 11, color: MUTED, lineHeight: 1.6, marginBottom: 14, padding: '9px 12px', background: '#0ea5e910', border: '1px solid #0ea5e930', borderRadius: 8 }}>
+        <div style={{ fontSize: 11, color: MUTED, lineHeight: 1.6, marginBottom: 14, padding: '9px 12px', background: '#7FB2F210', border: '1px solid #7FB2F230', borderRadius: 8 }}>
           Orthomosaik als GeoTIFF wählen — die App erzeugt die Kacheln selbst. Bereits
           mit gdal2tiles erzeugte Kacheln (<code style={{ color: FG }}>npm run tiles</code>, siehe DRONE_ORTHO.md)
           lassen sich weiter unten von Hand registrieren.
@@ -1000,14 +1000,14 @@ function OrthoTilesModal({ project, onSave, onCancel }) {
 
         {/* Bounds mit optionalem GeoTIFF-Assist */}
         <div style={{ marginBottom: 10 }}>
-          <label style={labelStyle}>Koordinaten (Bounds){autoDetected && <span style={{ color: '#22c55e', marginLeft: 6, textTransform: 'none', letterSpacing: 0 }}>✓ erkannt</span>}</label>
+          <label style={labelStyle}>Koordinaten (Bounds){autoDetected && <span style={{ color: '#80B164', marginLeft: 6, textTransform: 'none', letterSpacing: 0 }}>✓ erkannt</span>}</label>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
             <input style={inputStyle} value={bounds.north} onChange={e => setBounds(b => ({ ...b, north: e.target.value }))} placeholder="Nord (lat)" />
             <input style={inputStyle} value={bounds.south} onChange={e => setBounds(b => ({ ...b, south: e.target.value }))} placeholder="Süd (lat)" />
             <input style={inputStyle} value={bounds.west} onChange={e => setBounds(b => ({ ...b, west: e.target.value }))} placeholder="West (lng)" />
             <input style={inputStyle} value={bounds.east} onChange={e => setBounds(b => ({ ...b, east: e.target.value }))} placeholder="Ost (lng)" />
           </div>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 8, fontSize: 11, color: '#0ea5e9', cursor: 'pointer' }}>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 8, fontSize: 11, color: '#7FB2F2', cursor: 'pointer' }}>
             <Upload size={12} /> Koordinaten aus GeoTIFF übernehmen
             <input type="file" accept=".tif,.tiff" style={{ display: 'none' }} onChange={e => pickGeoTiff(e.target.files[0])} />
           </label>
@@ -1027,19 +1027,19 @@ function OrthoTilesModal({ project, onSave, onCancel }) {
 
         <div style={{ marginBottom: 10 }}>
           <label style={labelStyle}>Transparenz — {Math.round(opacity * 100)}%</label>
-          <input type="range" min="0.1" max="1" step="0.05" value={opacity} onChange={e => setOpacity(+e.target.value)} style={{ width: '100%', accentColor: '#0ea5e9' }} />
+          <input type="range" min="0.1" max="1" step="0.05" value={opacity} onChange={e => setOpacity(+e.target.value)} style={{ width: '100%', accentColor: '#7FB2F2' }} />
         </div>
 
         <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, fontSize: 12, color: MUTED, cursor: 'pointer' }}>
-          <input type="checkbox" checked={tms} onChange={e => setTms(e.target.checked)} style={{ accentColor: '#0ea5e9' }} />
+          <input type="checkbox" checked={tms} onChange={e => setTms(e.target.checked)} style={{ accentColor: '#7FB2F2' }} />
           Kacheln im TMS-Schema (y invertiert) — nur falls ohne <code style={{ color: FG }}>--xyz</code> erzeugt
         </label>
 
-        {error && <div style={{ fontSize: 11, color: '#f87171', marginBottom: 12 }}>{error}</div>}
+        {error && <div style={{ fontSize: 11, color: '#E3777C', marginBottom: 12 }}>{error}</div>}
 
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={handleSave}
-            style={{ flex: 1, padding: '9px 14px', borderRadius: 8, background: '#0ea5e9', border: 'none', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: "'Geist', sans-serif" }}>
+            style={{ flex: 1, padding: '9px 14px', borderRadius: 8, background: '#7FB2F2', border: 'none', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: "'Geist', sans-serif" }}>
             Kachel-Ebene speichern
           </button>
           <button onClick={onCancel}
@@ -1098,7 +1098,7 @@ function SensorFormModal({ project, position, onSave, onCancel }) {
       onClick={e => e.target === e.currentTarget && onCancel()}>
       <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 20, width: 380, maxWidth: '95vw', maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.6)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 8, background: '#38bdf820', border: '1px solid #38bdf840', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>📡</div>
+          <div style={{ width: 32, height: 32, borderRadius: 8, background: '#7FB2F220', border: '1px solid #7FB2F240', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>📡</div>
           <div>
             <div style={{ fontSize: 14, fontWeight: 600, color: FG }}>Sensor anlegen</div>
             <div style={{ fontSize: 11, color: MUTED }}>{project?.name}</div>
@@ -1116,7 +1116,7 @@ function SensorFormModal({ project, position, onSave, onCancel }) {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 5 }}>
             {Object.entries(SENSOR_TYPE_LABELS).map(([t, label]) => (
               <button key={t} onClick={() => pickType(t)}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 9px', borderRadius: 7, border: `1px solid ${type === t ? '#38bdf860' : BORDER}`, background: type === t ? '#38bdf815' : 'transparent', color: type === t ? '#38bdf8' : MUTED, cursor: 'pointer', fontSize: 11, fontFamily: "'Geist', sans-serif", textAlign: 'left' }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 9px', borderRadius: 7, border: `1px solid ${type === t ? '#7FB2F260' : BORDER}`, background: type === t ? '#7FB2F215' : 'transparent', color: type === t ? '#7FB2F2' : MUTED, cursor: 'pointer', fontSize: 11, fontFamily: "'Geist', sans-serif", textAlign: 'left' }}>
                 {SENSOR_TYPE_ICONS[t]} {label}
               </button>
             ))}
@@ -1142,7 +1142,7 @@ function SensorFormModal({ project, position, onSave, onCancel }) {
           GPS: {position.lat.toFixed(6)}, {position.lng.toFixed(6)}
         </div>
 
-        {error && <div style={{ fontSize: 12, color: '#f87171', marginBottom: 10 }}>{error}</div>}
+        {error && <div style={{ fontSize: 12, color: '#E3777C', marginBottom: 10 }}>{error}</div>}
 
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={handleSave} className="lu-btn-primary"
@@ -1459,7 +1459,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
       const cid = p.client_id || 'other'
       const cl = (clients || []).find(c => c.id === cid)
       const cname = cl?.name || p.client || 'Sonstige'
-      if (!groups[cid]) groups[cid] = { id: cid, name: cname, color: cl?.color || '#6B7280', projects: [] }
+      if (!groups[cid]) groups[cid] = { id: cid, name: cname, color: cl?.color || '#7B766D', projects: [] }
       groups[cid].projects.push({ ...p, _idx: i })
     })
     return Object.values(groups)
@@ -2000,7 +2000,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                   <div style={{ display: 'flex', gap: 3, marginBottom: 7, flexWrap: 'wrap' }}>
                     {[['fruehling', '🌱 21.3.'], ['sommer', '☀️ 21.6.'], ['herbst', '🍂 23.9.'], ['winter', '❄️ 21.12.']].map(([k, l]) => (
                       <button key={k} onClick={() => setHeatmapSeason(k)}
-                        style={{ padding: '3px 7px', borderRadius: 8, border: `1px solid ${heatmapSeason === k ? '#fbbf2460' : BORDER}`, background: heatmapSeason === k ? '#fbbf2415' : 'transparent', color: heatmapSeason === k ? '#fbbf24' : MUTED, cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif" }}>
+                        style={{ padding: '3px 7px', borderRadius: 8, border: `1px solid ${heatmapSeason === k ? '#F4C52F60' : BORDER}`, background: heatmapSeason === k ? '#F4C52F15' : 'transparent', color: heatmapSeason === k ? '#F4C52F' : MUTED, cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif" }}>
                         {l}
                       </button>
                     ))}
@@ -2082,7 +2082,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                       }}>
                         <div style={{ width: 9, height: 9, borderRadius: '50%', background: color, flexShrink: 0, opacity: hidden ? 0.3 : 1 }} />
                         <span style={{ fontSize: 12, color: hidden ? MUTED : FG, fontWeight: isActive ? 600 : 400, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
-                        {pJobs.length > 0 && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: '#F6BF26', background: '#F6BF2618', padding: '1px 4px', borderRadius: 6, flexShrink: 0 }}>{pJobs.length}</span>}
+                        {pJobs.length > 0 && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: '#F4C52F', background: '#F4C52F18', padding: '1px 4px', borderRadius: 6, flexShrink: 0 }}>{pJobs.length}</span>}
                         {allFeatures.length > 0 && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color, background: color+'18', padding: '1px 4px', borderRadius: 6, flexShrink: 0 }}>{allFeatures.length}</span>}
                       </button>
                       <button onClick={() => toggleProjectVisibility(p.id)}
@@ -2124,7 +2124,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                                   </span>
                                   {linkedPlanCount > 0 && (
                                     <span title={`${linkedPlanCount} Pflanzplan/-pläne in Florales™`}
-                                      style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: '#22c55e', background: '#22c55e18', border: '1px solid #22c55e40', padding: '0 4px', borderRadius: 6, flexShrink: 0 }}>
+                                      style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: '#80B164', background: '#80B16418', border: '1px solid #80B16440', padding: '0 4px', borderRadius: 6, flexShrink: 0 }}>
                                       🌿{linkedPlanCount}
                                     </span>
                                   )}
@@ -2154,7 +2154,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                                   <input type="range" min="0.05" max="1" step="0.05"
                                     value={currentOpacity}
                                     onChange={e => setDroneOpacity(prev => ({ ...prev, [feat.id]: +e.target.value }))}
-                                    style={{ flex: 1, accentColor: isOrtho ? '#0ea5e9' : '#8b5cf6', height: 3 }} />
+                                    style={{ flex: 1, accentColor: isOrtho ? '#7FB2F2' : '#865ECF', height: 3 }} />
                                   <span style={{ fontSize: 9, color: MUTED, fontFamily: "'Geist Mono', monospace", minWidth: 24 }}>{Math.round(currentOpacity * 100)}%</span>
                                 </div>
                               )}
@@ -2164,7 +2164,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
     
                         {/* Sensoren des Projekts (📡, klick → hinfliegen, Link → Sensorseite) */}
                         {(sensorsByProject[p.id] || []).map(s => {
-                          const sColor = s.status === 'critical' ? 'var(--luma-danger)' : s.status === 'warning' ? 'var(--luma-warn)' : '#38bdf8'
+                          const sColor = s.status === 'critical' ? 'var(--luma-danger)' : s.status === 'warning' ? 'var(--luma-warn)' : '#7FB2F2'
                           return (
                             <div key={`sensor-${s.id}`} style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                               <div className="lu-option"
@@ -2197,19 +2197,19 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                                 </button>
                               ))}
                               <button onClick={() => startDraw(p, 'sensor')}
-                                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #38bdf840', background: '#38bdf812', color: '#38bdf8', cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
+                                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #7FB2F240', background: '#7FB2F212', color: '#7FB2F2', cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
                                 📡 Sensor
                               </button>
                               <button onClick={() => setDroneModal(p)}
-                                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #8b5cf640', background: '#8b5cf612', color: '#8b5cf6', cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
+                                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #865ECF40', background: '#865ECF12', color: '#865ECF', cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
                                 🚁 Drohnenbild
                               </button>
                               <button onClick={() => setOrthoModal(p)}
-                                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #0ea5e940', background: '#0ea5e912', color: '#0ea5e9', cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
+                                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #7FB2F240', background: '#7FB2F212', color: '#7FB2F2', cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
                                 🗺️ Orthomosaik
                               </button>
                               <button onClick={() => setOfflineProjekt(p)} data-test="offline-knopf" title="Kartenkacheln dieses Gebiets für die Arbeit ohne Netz speichern"
-                                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #64748b40', background: '#64748b12', color: '#94a3b8', cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
+                                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #276F7C40', background: '#276F7C12', color: '#A0C2E8', cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
                                 📥 Offline
                               </button>
                             </div>
@@ -2267,14 +2267,14 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
 
         <button onClick={() => setShowJobs(v => !v)}
           style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '6px 10px', borderRadius: 6, border: `1px solid ${showJobs ? `color-mix(in srgb, ${A} 31%, transparent)` : BORDER}`, background: showJobs ? A14 : 'transparent', color: showJobs ? A : MUTED, cursor: 'pointer', fontSize: 12, width: '100%' }}>
-          <div style={{ width: 8, height: 8, borderRadius: 2, background: '#F59E0B' }} />
+          <div style={{ width: 8, height: 8, borderRadius: 2, background: '#EBA22C' }} />
           Einsätze (14 Tage)
           <span style={{ marginLeft: 'auto', fontFamily: "'Geist Mono', monospace", fontSize: 10 }}>{upcomingJobs.length}</span>
         </button>
 
         <button onClick={() => setShowTasks(v => !v)}
           style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '6px 10px', borderRadius: 6, border: `1px solid ${showTasks ? `color-mix(in srgb, ${A} 31%, transparent)` : BORDER}`, background: showTasks ? A14 : 'transparent', color: showTasks ? A : MUTED, cursor: 'pointer', fontSize: 12, width: '100%', marginTop: 6 }}>
-          <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#A78BFA' }} />
+          <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#9E6ED2' }} />
           Aufgaben mit Ort
           <span style={{ marginLeft: 'auto', fontFamily: "'Geist Mono', monospace", fontSize: 10 }}>{mappableTasks.length}</span>
         </button>
@@ -2296,19 +2296,19 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
 
       <div ref={kartenRahmen} style={{ flex: 1, position: 'relative', minWidth: 0 }}>
         <style>{`
-          .leaflet-popup-content-wrapper { background: #0d1a23 !important; border: 1px solid rgba(255,255,255,0.12) !important; border-radius: 8px !important; box-shadow: 0 8px 24px rgba(0,0,0,0.6) !important; color: #e8f0f5 !important; }
-          .leaflet-popup-tip { background: #0d1a23 !important; }
+          .leaflet-popup-content-wrapper { background: #1C2430 !important; border: 1px solid rgba(255,255,255,0.12) !important; border-radius: 8px !important; box-shadow: 0 8px 24px rgba(0,0,0,0.6) !important; color: #EEF3F6 !important; }
+          .leaflet-popup-tip { background: #1C2430 !important; }
           .leaflet-popup-content { margin: 10px 14px !important; }
-          .leaflet-container { background: #080f14; }
+          .leaflet-container { background: #111111; }
           .leaflet-control-attribution { background: rgba(0,0,0,0.6) !important; color: rgba(255,255,255,0.3) !important; font-size: 9px !important; }
           .leaflet-control-attribution a { color: rgba(8,170,86,0.7) !important; }
-          .leaflet-control-zoom a { background: #0d1a23 !important; border-color: rgba(255,255,255,0.12) !important; color: #e8f0f5 !important; }
+          .leaflet-control-zoom a { background: #1C2430 !important; border-color: rgba(255,255,255,0.12) !important; color: #EEF3F6 !important; }
           .leaflet-control-zoom a:hover { background: rgba(8,170,86,0.2) !important; }
           .leaflet-pm-toolbar .leaflet-pm-icon { filter: invert(1) brightness(0.75); }
-          .leaflet-pm-toolbar { background: #0d1a23 !important; border: 1px solid rgba(255,255,255,0.12) !important; border-radius: 8px !important; overflow: hidden; }
-          .leaflet-pm-toolbar .leaflet-pm-actions a, .button-container .leaflet-pm-action { background: #0d1a23 !important; border-color: rgba(255,255,255,0.1) !important; color: #e8f0f5 !important; }
-          .button-container { background: #0d1a23 !important; border-color: rgba(255,255,255,0.12) !important; }
-          .button-container button { background: #0d1a23 !important; border-color: rgba(255,255,255,0.12) !important; color: #e8f0f5 !important; }
+          .leaflet-pm-toolbar { background: #1C2430 !important; border: 1px solid rgba(255,255,255,0.12) !important; border-radius: 8px !important; overflow: hidden; }
+          .leaflet-pm-toolbar .leaflet-pm-actions a, .button-container .leaflet-pm-action { background: #1C2430 !important; border-color: rgba(255,255,255,0.1) !important; color: #EEF3F6 !important; }
+          .button-container { background: #1C2430 !important; border-color: rgba(255,255,255,0.12) !important; }
+          .button-container button { background: #1C2430 !important; border-color: rgba(255,255,255,0.12) !important; color: #EEF3F6 !important; }
           .button-container button:hover { background: rgba(9,190,96,0.18) !important; }
           .button-container button.active { background: rgba(9,190,96,0.22) !important; border-color: rgba(9,190,96,0.5) !important; }
         `}</style>
@@ -2376,7 +2376,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
             <Marker position={[searchPin.lat, searchPin.lng]} icon={makeSearchPinIcon()} zIndexOffset={1100}>
               <Popup>
                 <div style={{ fontFamily: "'Geist', sans-serif", minWidth: 160 }}>
-                  <div style={{ fontWeight: 600, fontSize: 13, color: '#e8f0f5', marginBottom: 3 }}>{searchPin.label}</div>
+                  <div style={{ fontWeight: 600, fontSize: 13, color: '#EEF3F6', marginBottom: 3 }}>{searchPin.label}</div>
                   <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: 'rgba(232,240,245,0.45)', marginBottom: 6 }}>
                     {searchPin.lat.toFixed(6)}, {searchPin.lng.toFixed(6)}
                   </div>
@@ -2392,7 +2392,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
           {/* Vorschau: gerade gesetzter, noch ungespeicherter Punkt */}
           {drawMode && pendingGeometry?.type === 'Point' && (
             <Marker position={[pendingGeometry.coordinates[1], pendingGeometry.coordinates[0]]}
-              icon={drawMode === 'sensor' ? makeSensorIcon('#38bdf8', 24) : makeTreeIcon('#22c55e', 24)} zIndexOffset={900} />
+              icon={drawMode === 'sensor' ? makeSensorIcon('#7FB2F2', 24) : makeTreeIcon('#80B164', 24)} zIndexOffset={900} />
           )}
 
           {/* Drone image overlays */}
@@ -2502,7 +2502,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                     <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: sColor, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 3 }}>
                       {SENSOR_TYPE_ICONS[s.type] || '📡'} {SENSOR_TYPE_LABELS[s.type] || s.type}
                     </div>
-                    <div style={{ fontWeight: 600, fontSize: 13, color: '#e8f0f5', marginBottom: 3 }}>{s.name}</div>
+                    <div style={{ fontWeight: 600, fontSize: 13, color: '#EEF3F6', marginBottom: 3 }}>{s.name}</div>
                     <div style={{ fontSize: 22, fontWeight: 300, color: sColor, lineHeight: 1.1, marginBottom: 3 }}>
                       {s.value == null
                         ? <span style={{ fontSize: 12, color: 'rgba(232,240,245,0.55)' }}>noch keine Messung</span>
@@ -2530,7 +2530,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
               <Marker key={p.id} position={[p.lat, p.lng]} icon={makePin(color, isActive ? 20 : 14)}>
                 <Popup>
                   <div style={{ fontFamily: "'Geist', sans-serif" }}>
-                    <div style={{ fontWeight: 600, fontSize: 13, color: '#e8f0f5', marginBottom: 3 }}>{p.name}</div>
+                    <div style={{ fontWeight: 600, fontSize: 13, color: '#EEF3F6', marginBottom: 3 }}>{p.name}</div>
                     <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color, marginBottom: 4 }}>{p.client}</div>
                     <div style={{ fontSize: 11, color: 'rgba(232,240,245,0.5)', marginBottom: 4 }}>{p.location}</div>
                     {mapFeatures.filter(f => f.project_id === p.id).length > 0 && (
@@ -2539,7 +2539,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                       </div>
                     )}
                     {(jobsByProject[p.id] || []).length > 0 && (
-                      <div style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid rgba(255,255,255,0.08)', fontSize: 11, color: '#F59E0B' }}>
+                      <div style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid rgba(255,255,255,0.08)', fontSize: 11, color: '#EBA22C' }}>
                         {jobsByProject[p.id].length} Einsatz{jobsByProject[p.id].length > 1 ? 'e' : ''} (14 Tage)
                       </div>
                     )}
@@ -2558,13 +2558,13 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
             const proj = projects.find(p => p.id === j.project_id)
             if (!proj?.lat) return null
             const jtype = JOB_TYPES.find(t => t.id === j.job_type)
-            const color = jtype?.color || '#F59E0B'
+            const color = jtype?.color || '#EBA22C'
             const offset = 0.0006
             return (
               <Marker key={j.id} position={[proj.lat + offset, proj.lng + offset]} icon={makePin(color, 10)}>
                 <Popup>
                   <div style={{ fontFamily: "'Geist', sans-serif" }}>
-                    <div style={{ fontWeight: 500, fontSize: 12, color: '#e8f0f5', marginBottom: 2 }}>{j.title}</div>
+                    <div style={{ fontWeight: 500, fontSize: 12, color: '#EEF3F6', marginBottom: 2 }}>{j.title}</div>
                     <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color, marginBottom: 3 }}>{j.date} · {jtype?.label || j.job_type}</div>
                     <div style={{ fontSize: 11, color: 'rgba(232,240,245,0.5)' }}>{proj.name}</div>
                     {(j.assigned_users || []).length > 0 && (
@@ -2585,7 +2585,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
 
           {/* Task markers (Aufgaben mit Ort) */}
           {showTasks && mappableTasks.map((t, i) => {
-            const color = TASK_P[t.priority]?.color || '#A78BFA'
+            const color = TASK_P[t.priority]?.color || '#9E6ED2'
             const st = TASK_S[t.status]
             const proj = projects.find(p => p.id === t.project_id)
             const owner = t.owner_id ? findPerson(t.owner_id) : null
@@ -2595,7 +2595,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                 <Popup>
                   <div style={{ fontFamily: "'Geist', sans-serif" }}>
                     <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 3 }}>Aufgabe{st ? ` · ${st.label}` : ''}</div>
-                    <div style={{ fontWeight: 600, fontSize: 13, color: '#e8f0f5', marginBottom: 3 }}>{t.title}</div>
+                    <div style={{ fontWeight: 600, fontSize: 13, color: '#EEF3F6', marginBottom: 3 }}>{t.title}</div>
                     {proj && <div style={{ fontSize: 11, color: 'rgba(232,240,245,0.5)', marginBottom: 2 }}>{proj.name}</div>}
                     {t.due_date && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: 'rgba(232,240,245,0.6)' }}>fällig {t.due_date}</div>}
                     {owner && <div style={{ fontSize: 11, color: 'rgba(232,240,245,0.6)', marginTop: 3 }}>👤 {owner.name}</div>}
@@ -2724,7 +2724,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
             {/* Sensor-Kacheln: aktueller Wert + Messverlauf je Sensor */}
             <button onClick={() => { setSensorPanel(v => !v); setSensorHistOn(true); setEbenenPanel(false) }}
               title="Sensor-Kacheln: aktueller Wert und Messverlauf je Sensor" className="lu-chip"
-              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${sensorPanel ? 'rgba(56,189,248,0.5)' : 'transparent'}`, background: sensorPanel ? 'rgba(56,189,248,0.14)' : 'transparent', color: sensorPanel ? '#38bdf8' : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${sensorPanel ? 'rgba(56,189,248,0.5)' : 'transparent'}`, background: sensorPanel ? 'rgba(56,189,248,0.14)' : 'transparent', color: sensorPanel ? '#7FB2F2' : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
               <span style={{ fontSize: 13 }}>📡</span>{!kompakt && 'Sensoren'}
               {sensorAlarmCount > 0 && <Badge color={DANGER}>{sensorAlarmCount}</Badge>}
             </button>
@@ -2733,12 +2733,12 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
               <span style={{ fontSize: 13 }}>☀️</span>{!kompakt && '3D-Schatten'}
             </button>
             <button onClick={() => setGpsOn(v => !v)} title="Meinen Standort anzeigen (GPS)"
-              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${gpsOn ? 'rgba(59,130,246,0.5)' : 'transparent'}`, background: gpsOn ? 'rgba(59,130,246,0.14)' : 'transparent', color: gpsOn ? '#3b82f6' : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 8px', borderRadius: 7, border: `1px solid ${gpsOn ? 'rgba(59,130,246,0.5)' : 'transparent'}`, background: gpsOn ? 'rgba(59,130,246,0.14)' : 'transparent', color: gpsOn ? '#537FD2' : MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
               <LocateFixed size={13} />{!kompakt && 'Standort'}
             </button>
             {canCapture && gpsOn && userPos && (
               <button onClick={captureTreeAtPosition} title="Baum an meiner aktuellen GPS-Position erfassen"
-                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 10px', borderRadius: 7, border: '1px solid #22c55e50', background: '#22c55e18', color: '#22c55e', cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0, fontWeight: 600 }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 10px', borderRadius: 7, border: '1px solid #80B16450', background: '#80B16418', color: '#80B164', cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap', flexShrink: 0, fontWeight: 600 }}>
                 🌳 Baum hier
               </button>
             )}
@@ -3065,7 +3065,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
 
         {/* Draw mode indicator banner */}
         {drawMode && !pendingGeometry && (
-          <div style={{ position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 1000, background: SURFACE, border: `1px solid color-mix(in srgb, ${drawMode === 'measure' || drawMode === 'measure_area' || drawMode === 'sensor' ? '#38bdf8' : FEATURE_MODES.find(m => m.id === drawMode)?.color || A} 38%, transparent)`, borderRadius: 14, padding: '8px 16px', fontSize: 12, color: FG, fontFamily: "'Geist', sans-serif", boxShadow: '0 2px 12px rgba(0,0,0,0.5)', maxWidth: 'calc(100% - 24px)' }}>
+          <div style={{ position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 1000, background: SURFACE, border: `1px solid color-mix(in srgb, ${drawMode === 'measure' || drawMode === 'measure_area' || drawMode === 'sensor' ? '#7FB2F2' : FEATURE_MODES.find(m => m.id === drawMode)?.color || A} 38%, transparent)`, borderRadius: 14, padding: '8px 16px', fontSize: 12, color: FG, fontFamily: "'Geist', sans-serif", boxShadow: '0 2px 12px rgba(0,0,0,0.5)', maxWidth: 'calc(100% - 24px)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span>{drawMode === 'measure' ? '📏' : drawMode === 'measure_area' ? '📐' : drawMode === 'sensor' ? '📡' : FEATURE_MODES.find(m => m.id === drawMode)?.icon}</span>
               <span>
@@ -3100,12 +3100,12 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
         {/* Mess-Ergebnis */}
         {measureResult && !drawMode && (
           <div className="lu-fade-in" style={{ position: 'absolute', bottom: 24, left: '50%', transform: 'translateX(-50%)', zIndex: 1000, background: SURFACE, border: '1px solid rgba(56,189,248,0.4)', borderRadius: 10, padding: '10px 16px', boxShadow: '0 4px 20px rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', gap: 12 }}>
-            <Ruler size={15} color="#38bdf8" />
+            <Ruler size={15} color="#7FB2F2" />
             {measureResult.area != null ? (
               <>
                 <div>
                   <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Gemessene Fläche</div>
-                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 18, fontWeight: 700, color: '#38bdf8', lineHeight: 1.2 }}>{fmtArea(measureResult.area)}</div>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 18, fontWeight: 700, color: '#7FB2F2', lineHeight: 1.2 }}>{fmtArea(measureResult.area)}</div>
                 </div>
                 <div>
                   <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Umfang</div>
@@ -3115,7 +3115,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
             ) : (
               <div>
                 <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Gemessene Strecke</div>
-                <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 18, fontWeight: 700, color: '#38bdf8', lineHeight: 1.2 }}>{fmtLen(measureResult.length)}</div>
+                <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 18, fontWeight: 700, color: '#7FB2F2', lineHeight: 1.2 }}>{fmtLen(measureResult.length)}</div>
               </div>
             )}
             <button onClick={() => startDrawFromToolbar(measureResult.area != null ? 'measure_area' : 'measure')} className="lu-btn-ghost" title="Erneut messen"

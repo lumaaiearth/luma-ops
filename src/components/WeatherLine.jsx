@@ -21,10 +21,10 @@ export default function WeatherLine({ wfc, size = 'sm' }) {
         {wfc.tempMax}°<span style={{ color: MUTED, fontWeight: 400 }}>/{wfc.tempMin}°</span>
       </span>
       {wfc.precipProb != null && wfc.precipProb >= (big ? 20 : 40) && (
-        <span style={{ fontFamily: MONO, fontSize: big ? 11 : 8.5, color: rainWarn ? '#3B82F6' : MUTED, fontWeight: rainWarn ? 700 : 400 }}>☂{wfc.precipProb}%</span>
+        <span style={{ fontFamily: MONO, fontSize: big ? 11 : 8.5, color: rainWarn ? '#537FD2' : MUTED, fontWeight: rainWarn ? 700 : 400 }}>☂{wfc.precipProb}%</span>
       )}
       {uvHigh && (
-        <span style={{ fontFamily: MONO, fontSize: big ? 10 : 8, fontWeight: 700, color: '#1a1200', background: '#FFD600', borderRadius: 4, padding: big ? '1px 5px' : '0px 3px' }}>UV{Math.round(wfc.uvMax)}</span>
+        <span style={{ fontFamily: MONO, fontSize: big ? 10 : 8, fontWeight: 700, color: '#111111', background: '#F6CB2F', borderRadius: 4, padding: big ? '1px 5px' : '0px 3px' }}>UV{Math.round(wfc.uvMax)}</span>
       )}
     </div>
   )
