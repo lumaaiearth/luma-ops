@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { X, MapPin, CalendarPlus, ExternalLink, CheckSquare, Square, Plus, Archive, ArchiveRestore, Trash2 } from 'lucide-react'
+import { X, MapPin, CalendarPlus, ExternalLink, CheckSquare, Square, Plus, Archive, ArchiveRestore, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
 import { TASK_STATUSES, TASK_PRIORITIES, TASK_EFFORTS, TASK_TYPES } from '../data/seed.js'
 import { findPerson } from '../lib/people.js'
 import PeoplePicker from './PeoplePicker.jsx'
@@ -10,7 +10,7 @@ import { useTime } from '../context/TimeContext.jsx'
 import { genId, isoToday } from '../lib/storage.js'
 import TaskPhotos from './TaskPhotos.jsx'
 import TaskFiles from './TaskFiles.jsx'
-import { A, SURFACE, BORDER, FG, MUTED, CARD, A06, A08 } from '../lib/theme.js'
+import { A, SURFACE, BORDER, FG, MUTED, CARD, A06, A08, RADIUS, TEXT } from '../lib/theme.js'
 import { Modal, ModalActions, INPUT_STYLE, LABEL_STYLE, DateInput } from './ui.jsx'
 
 /* ─── Pill selector (single choice from a coloured list) ───────────────────── */
@@ -79,6 +79,20 @@ function TagInput({ id, tags, onChange, placeholder, historyKey }) {
   )
 }
 
+/* Wie viele der freiwilligen Angaben (alles außer Titel, Verantwortlich, fällig am)
+   sind ausgefüllt? Bereich und der daraus übernommene Kunde zählen nicht mit:
+   der Bereich steht schon in der Kopfzeile des Dialogs. */
+function zaehleMehrAngaben(t) {
+  if (!t) return 0
+  const voll = v => (Array.isArray(v) ? v.length > 0 : !!v)
+  let n = ['task_type', 'project_id', 'effort', 'start_date', 'location', 'description', 'summary', 'job_id',
+    'assigned_users', 'material', 'tools', 'checklist'].filter(k => voll(t[k])).length
+  if (t.client_id && !t.board_id && !t.project_id) n++
+  if (t.priority && t.priority !== 'medium') n++
+  if (t.status && !['not_started', 'done'].includes(t.status)) n++
+  return n
+}
+
 export default function TaskModal({ initialTask, defaults, onSave, onClose }) {
   const { projects, clients, jobs, boards, people, createJob, updateTask, setTaskStatus, deleteTask, purgeTask } = useOps()
   const { user, myTeamId } = useAuth()
@@ -119,6 +133,13 @@ export default function TaskModal({ initialTask, defaults, onSave, onClose }) {
     summary:        initialTask?.summary || '',
   })
   const [checkInput, setCheckInput] = useState('')
+
+  // „Mehr Angaben“: zu beim Anlegen; offen, wenn die Aufgabe dort schon etwas trägt.
+  const [mehr, setMehr] = useState(() => editing && (zaehleMehrAngaben(initialTask) > 0 || taskEntries.length > 0))
+  const mehrAnzahl = zaehleMehrAngaben(form)
+  const statusAuswahl = editing
+    ? TASK_STATUSES
+    : TASK_STATUSES.filter(s => !['done', 'archive'].includes(s.id) || s.id === form.status)
 
   function addCheckItem(text) {
     const t = text.trim()
@@ -267,261 +288,279 @@ export default function TaskModal({ initialTask, defaults, onSave, onClose }) {
 
           {/* Title */}
           <div>
-            <label style={LABEL_STYLE}>Aufgabe *</label>
-            <input style={INPUT_STYLE} value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="z.B. Rankhilfen für Kletterpflanzen installieren" required autoFocus={!editing} />
+            <label style={LABEL_STYLE} htmlFor="task-title">Aufgabe</label>
+            <input id="task-title" data-test="aufgabe-titel" style={INPUT_STYLE} value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="z.B. Rankhilfen für Kletterpflanzen installieren" required autoFocus={!editing} />
           </div>
 
-          {/* Bereich + Aufgabentyp */}
+          {/* Verantwortlich + fällig am: mehr braucht eine Aufgabe im Alltag nicht */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div>
-              <label style={LABEL_STYLE}>Bereich</label>
-              <select style={{ ...INPUT_STYLE, borderColor: board ? board.color + '60' : BORDER, color: board ? board.color : FG }} value={form.board_id} onChange={e => selectBoard(e.target.value)}>
-                <option value="" style={{ color: FG }}>— kein Bereich —</option>
-                {boards.map(b => <option key={b.id} value={b.id} style={{ color: FG }}>{b.emoji} {b.name}</option>)}
+              <label style={LABEL_STYLE} htmlFor="task-owner">Verantwortlich</label>
+              <select id="task-owner" data-test="aufgabe-verantwortlich" style={INPUT_STYLE} value={form.owner_id || ''}
+                onChange={e => { const v = e.target.value; setForm(f => ({ ...f, owner_id: v, assigned_users: f.assigned_users.filter(u => u !== v) })) }}>
+                <option value="">Noch niemand</option>
+                {people.filter(p => !p.freelancer).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                {people.some(p => p.freelancer) && (
+                  <optgroup label="Freie Mitarbeitende">
+                    {people.filter(p => p.freelancer).map(p => <option key={p.id} value={p.id}>{p.name}{p.firma ? ` (${p.firma})` : ''}</option>)}
+                  </optgroup>
+                )}
               </select>
             </div>
-            <div>
-              <label style={LABEL_STYLE}>Aufgabentyp</label>
-              <select style={{ ...INPUT_STYLE, borderColor: form.task_type ? `color-mix(in srgb, ${typeColor} 38%, transparent)` : BORDER, color: form.task_type ? typeColor : FG }} value={form.task_type} onChange={e => setForm(f => ({ ...f, task_type: e.target.value }))}>
-                <option value="" style={{ color: FG }}>— Typ wählen —</option>
-                {TASK_TYPES.map(t => <option key={t.id} value={t.id} style={{ color: FG }}>{t.label}</option>)}
-              </select>
-            </div>
-          </div>
-
-          {/* Kunde + Projekt */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <div>
-              <label style={LABEL_STYLE}>Kunde</label>
-              <select style={INPUT_STYLE} value={form.client_id} onChange={e => setForm(f => ({ ...f, client_id: e.target.value }))}>
-                <option value="">— kein Kunde —</option>
-                {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-            </div>
-            <div>
-              <label style={LABEL_STYLE}>Projekt</label>
-              <select style={INPUT_STYLE} value={form.project_id} onChange={e => selectProject(e.target.value)}>
-                <option value="">— kein Projekt —</option>
-                {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-              </select>
-            </div>
-          </div>
-
-          {/* Status */}
-          <div>
-            <label style={LABEL_STYLE}>Status</label>
-            <PillSelect options={TASK_STATUSES} value={form.status} onChange={v => setForm(f => ({ ...f, status: v }))} />
-          </div>
-
-          {/* Priority + Effort */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
-            <div>
-              <label style={LABEL_STYLE}>Priorität</label>
-              <PillSelect options={TASK_PRIORITIES} value={form.priority} onChange={v => setForm(f => ({ ...f, priority: v }))} />
-            </div>
-            <div>
-              <label style={LABEL_STYLE}>Aufwand</label>
-              <PillSelect options={TASK_EFFORTS} value={form.effort} onChange={v => setForm(f => ({ ...f, effort: v }))} allowNull />
-            </div>
-          </div>
-
-          {/* Verantwortlich */}
-          <div>
-            <label style={LABEL_STYLE}>Verantwortlich</label>
-            <PeoplePicker value={form.owner_id} onChange={v => setForm(f => ({ ...f, owner_id: v, assigned_users: f.assigned_users.filter(u => u !== v) }))} />
-          </div>
-
-          {/* Mitarbeitende */}
-          <div>
-            <label style={LABEL_STYLE}>Mitarbeitende</label>
-            <PeoplePicker multi value={form.assigned_users} exclude={form.owner_id ? [form.owner_id] : []} onChange={v => setForm(f => ({ ...f, assigned_users: v }))} />
-          </div>
-
-          {/* Zeitraum */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <div>
-              <label style={LABEL_STYLE}>Zeitraum von</label>
-              <DateInput value={form.start_date || ''} onChange={v => setForm(f => ({ ...f, start_date: v }))} />
-            </div>
-            <div>
-              <label style={LABEL_STYLE}>bis / fällig</label>
+            <div data-test="aufgabe-faellig">
+              <label style={LABEL_STYLE}>Fällig am</label>
               <DateInput value={form.due_date || ''} min={form.start_date || undefined} onChange={v => setForm(f => ({ ...f, due_date: v }))} />
             </div>
           </div>
 
-          {/* Ort + Karte */}
-          <div ref={locRef}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <label style={LABEL_STYLE}>Ort</label>
-              {(form.lat && form.lng) || form.project_id ? (
-                <button type="button" onClick={showOnMap}
-                  style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', color: A, cursor: 'pointer', fontSize: 11, fontFamily: "'Geist Mono', monospace", marginBottom: 6 }}>
-                  <ExternalLink size={11} /> Auf Karte zeigen
-                </button>
-              ) : null}
+          {/* Alles Übrige ist freiwillig und klappt erst auf Wunsch auf. */}
+          <button type="button" data-test="aufgabe-mehr" aria-expanded={mehr} onClick={() => setMehr(m => !m)} className="lu-btn-ghost lu-tap"
+            style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 44, padding: '0 14px 0 10px', borderRadius: RADIUS.md, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: TEXT.base, fontFamily: "'Geist', sans-serif" }}>
+            {mehr ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+            {mehr ? 'Weniger Angaben' : 'Mehr Angaben'}
+            {!mehr && mehrAnzahl > 0 && <span style={{ color: FG }}>· {mehrAnzahl} ausgefüllt</span>}
+          </button>
+
+          {mehr && (
+          <div data-test="aufgabe-mehr-bereich" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            {/* Bereich + Aufgabentyp */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div>
+                <label style={LABEL_STYLE}>Bereich</label>
+                <select style={{ ...INPUT_STYLE, borderColor: board ? board.color + '60' : BORDER, color: board ? board.color : FG }} value={form.board_id} onChange={e => selectBoard(e.target.value)}>
+                  <option value="" style={{ color: FG }}>— kein Bereich —</option>
+                  {boards.map(b => <option key={b.id} value={b.id} style={{ color: FG }}>{b.emoji} {b.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label style={LABEL_STYLE}>Aufgabentyp</label>
+                <select style={{ ...INPUT_STYLE, borderColor: form.task_type ? `color-mix(in srgb, ${typeColor} 38%, transparent)` : BORDER, color: form.task_type ? typeColor : FG }} value={form.task_type} onChange={e => setForm(f => ({ ...f, task_type: e.target.value }))}>
+                  <option value="" style={{ color: FG }}>— Typ wählen —</option>
+                  {TASK_TYPES.map(t => <option key={t.id} value={t.id} style={{ color: FG }}>{t.label}</option>)}
+                </select>
+              </div>
             </div>
-            <div style={{ position: 'relative' }}>
-              <MapPin size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: form.lat ? A : MUTED, pointerEvents: 'none', zIndex: 1 }} />
-              <input style={{ ...INPUT_STYLE, paddingLeft: 34 }} value={form.location} onChange={e => handleLocationChange(e.target.value)}
-                onFocus={() => locSuggestions.length > 0 && setLocOpen(true)} placeholder="Adresse eingeben…" autoComplete="off" />
-              {locOpen && locSuggestions.length > 0 && (
-                <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0, zIndex: 500, background: CARD, border: `1px solid ${BORDER}`, borderRadius: 6, maxHeight: 220, overflowY: 'auto', boxShadow: '0 12px 32px rgba(0,0,0,0.55)' }}>
-                  {locSuggestions.map((item, i) => (
-                    <div key={i} onMouseDown={e => { e.preventDefault(); selectLocation(item) }}
-                      className="lu-option"
-                      style={{ padding: '9px 14px', borderBottom: i < locSuggestions.length - 1 ? `1px solid ${BORDER}` : 'none' }}>
-                      <div style={{ fontSize: 13, color: FG, lineHeight: 1.3 }}>{item.display_name.split(',').slice(0, 2).join(',')}</div>
-                      <div style={{ fontSize: 10, color: MUTED, fontFamily: "'Geist Mono', monospace", marginTop: 2 }}>{[item.address?.city || item.address?.town, item.address?.postcode].filter(Boolean).join(' · ')}</div>
-                    </div>
-                  ))}
+
+            {/* Kunde + Projekt */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div>
+                <label style={LABEL_STYLE}>Kunde</label>
+                <select style={INPUT_STYLE} value={form.client_id} onChange={e => setForm(f => ({ ...f, client_id: e.target.value }))}>
+                  <option value="">— kein Kunde —</option>
+                  {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label style={LABEL_STYLE}>Projekt</label>
+                <select style={INPUT_STYLE} value={form.project_id} onChange={e => selectProject(e.target.value)}>
+                  <option value="">— kein Projekt —</option>
+                  {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              </div>
+            </div>
+
+            {/* Status: beim Anlegen ohne „Erledigt“ und „Archiv“, das wäre eine Aufgabe, die es nie gab */}
+            <div>
+              <label style={LABEL_STYLE}>Status</label>
+              <PillSelect options={statusAuswahl} value={form.status} onChange={v => setForm(f => ({ ...f, status: v }))} />
+            </div>
+
+            {/* Priority + Effort */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
+              <div>
+                <label style={LABEL_STYLE}>Priorität</label>
+                <PillSelect options={TASK_PRIORITIES} value={form.priority} onChange={v => setForm(f => ({ ...f, priority: v }))} />
+              </div>
+              <div>
+                <label style={LABEL_STYLE}>Aufwand</label>
+                <PillSelect options={TASK_EFFORTS} value={form.effort} onChange={v => setForm(f => ({ ...f, effort: v }))} allowNull />
+              </div>
+            </div>
+
+            {/* Mitarbeitende */}
+            <div>
+              <label style={LABEL_STYLE}>Mitarbeitende</label>
+              <PeoplePicker multi value={form.assigned_users} exclude={form.owner_id ? [form.owner_id] : []} onChange={v => setForm(f => ({ ...f, assigned_users: v }))} />
+            </div>
+
+            {/* Beginn (das Ende steht oben als „Fällig am“) */}
+            <div style={{ maxWidth: 260 }}>
+              <label style={LABEL_STYLE}>Beginnt am</label>
+              <DateInput value={form.start_date || ''} max={form.due_date || undefined} onChange={v => setForm(f => ({ ...f, start_date: v }))} />
+            </div>
+
+            {/* Ort + Karte */}
+            <div ref={locRef}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label style={LABEL_STYLE}>Ort</label>
+                {(form.lat && form.lng) || form.project_id ? (
+                  <button type="button" onClick={showOnMap}
+                    style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', color: A, cursor: 'pointer', fontSize: 11, fontFamily: "'Geist Mono', monospace", marginBottom: 6 }}>
+                    <ExternalLink size={11} /> Auf Karte zeigen
+                  </button>
+                ) : null}
+              </div>
+              <div style={{ position: 'relative' }}>
+                <MapPin size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: form.lat ? A : MUTED, pointerEvents: 'none', zIndex: 1 }} />
+                <input style={{ ...INPUT_STYLE, paddingLeft: 34 }} value={form.location} onChange={e => handleLocationChange(e.target.value)}
+                  onFocus={() => locSuggestions.length > 0 && setLocOpen(true)} placeholder="Adresse eingeben…" autoComplete="off" />
+                {locOpen && locSuggestions.length > 0 && (
+                  <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0, zIndex: 500, background: CARD, border: `1px solid ${BORDER}`, borderRadius: 6, maxHeight: 220, overflowY: 'auto', boxShadow: '0 12px 32px rgba(0,0,0,0.55)' }}>
+                    {locSuggestions.map((item, i) => (
+                      <div key={i} onMouseDown={e => { e.preventDefault(); selectLocation(item) }}
+                        className="lu-option"
+                        style={{ padding: '9px 14px', borderBottom: i < locSuggestions.length - 1 ? `1px solid ${BORDER}` : 'none' }}>
+                        <div style={{ fontSize: 13, color: FG, lineHeight: 1.3 }}>{item.display_name.split(',').slice(0, 2).join(',')}</div>
+                        <div style={{ fontSize: 10, color: MUTED, fontFamily: "'Geist Mono', monospace", marginTop: 2 }}>{[item.address?.city || item.address?.town, item.address?.postcode].filter(Boolean).join(' · ')}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Material + Werkzeug */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div>
+                <label style={LABEL_STYLE}>Material</label>
+                <TagInput id="task-material" tags={form.material} onChange={v => setForm(f => ({ ...f, material: v }))} placeholder="Draht, Substrat…" historyKey="luma_material_history" />
+              </div>
+              <div>
+                <label style={LABEL_STYLE}>Werkzeug</label>
+                <TagInput id="task-tools" tags={form.tools} onChange={v => setForm(f => ({ ...f, tools: v }))} placeholder="Leiter, Drahtschere…" historyKey="luma_tools_history" />
+              </div>
+            </div>
+
+            {/* Description */}
+            <div>
+              <label style={LABEL_STYLE}>Beschreibung</label>
+              <textarea style={{ ...INPUT_STYLE, resize: 'vertical', minHeight: 80 }} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Details zur Aufgabe…" />
+            </div>
+
+            {/* Checkliste / Teilaufgaben */}
+            <div>
+              <label style={LABEL_STYLE}>
+                Checkliste{form.checklist.length > 0 && <span style={{ color: A, marginLeft: 6 }}>{checkDone}/{form.checklist.length}</span>}
+              </label>
+              {form.checklist.length > 0 && (
+                <div style={{ height: 4, background: A06, borderRadius: 4, overflow: 'hidden', marginBottom: 10 }}>
+                  <div style={{ width: `${Math.round((checkDone / form.checklist.length) * 100)}%`, height: '100%', background: A, transition: 'width 0.2s' }} />
                 </div>
               )}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 8 }}>
+                {form.checklist.map(item => (
+                  <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 2px' }}>
+                    <button type="button" onClick={() => toggleCheckItem(item.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: item.done ? A : MUTED, display: 'flex', flexShrink: 0, padding: 0 }}>
+                      {item.done ? <CheckSquare size={16} /> : <Square size={16} />}
+                    </button>
+                    <span style={{ flex: 1, fontSize: 13, color: item.done ? MUTED : FG, textDecoration: item.done ? 'line-through' : 'none' }}>{item.text}</span>
+                    <button type="button" onClick={() => removeCheckItem(item.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: MUTED, display: 'flex', flexShrink: 0, padding: 0 }}><X size={12} /></button>
+                  </div>
+                ))}
+              </div>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <input value={checkInput} onChange={e => setCheckInput(e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCheckItem(checkInput) } }}
+                  placeholder="Teilaufgabe hinzufügen…"
+                  style={{ ...INPUT_STYLE, padding: '8px 10px', fontSize: 13 }} />
+                <button type="button" onClick={() => addCheckItem(checkInput)}
+                  style={{ padding: '0 12px', borderRadius: 6, background: A06, border: `1px solid ${BORDER}`, color: A, cursor: 'pointer', display: 'flex', alignItems: 'center', flexShrink: 0 }}><Plus size={16} /></button>
+              </div>
             </div>
-          </div>
 
-          {/* Material + Werkzeug */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            {/* Summary */}
             <div>
-              <label style={LABEL_STYLE}>Material</label>
-              <TagInput id="task-material" tags={form.material} onChange={v => setForm(f => ({ ...f, material: v }))} placeholder="Draht, Substrat…" historyKey="luma_material_history" />
+              <label style={LABEL_STYLE}>Zusammenfassung <span style={{ color: MUTED, fontWeight: 400, fontSize: 9 }}>(kurz)</span></label>
+              <input style={INPUT_STYLE} value={form.summary} onChange={e => setForm(f => ({ ...f, summary: e.target.value }))} placeholder="Einzeiler / Ergebnis" />
             </div>
+
+            {/* Link to Einsatz */}
             <div>
-              <label style={LABEL_STYLE}>Werkzeug</label>
-              <TagInput id="task-tools" tags={form.tools} onChange={v => setForm(f => ({ ...f, tools: v }))} placeholder="Leiter, Drahtschere…" historyKey="luma_tools_history" />
+              <label style={LABEL_STYLE}>Mit Einsatz verknüpfen <span style={{ color: MUTED, fontWeight: 400, fontSize: 9 }}>(optional)</span></label>
+              <select style={INPUT_STYLE} value={form.job_id} onChange={e => setForm(f => ({ ...f, job_id: e.target.value }))}>
+                <option value="">— kein Einsatz —</option>
+                {linkableJobs.map(j => <option key={j.id} value={j.id}>{j.title} · {j.date}</option>)}
+              </select>
             </div>
-          </div>
 
-          {/* Description */}
-          <div>
-            <label style={LABEL_STYLE}>Beschreibung</label>
-            <textarea style={{ ...INPUT_STYLE, resize: 'vertical', minHeight: 80 }} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Details zur Aufgabe…" />
-          </div>
-
-          {/* Checkliste / Teilaufgaben */}
-          <div>
-            <label style={LABEL_STYLE}>
-              Checkliste{form.checklist.length > 0 && <span style={{ color: A, marginLeft: 6 }}>{checkDone}/{form.checklist.length}</span>}
-            </label>
-            {form.checklist.length > 0 && (
-              <div style={{ height: 4, background: A06, borderRadius: 4, overflow: 'hidden', marginBottom: 10 }}>
-                <div style={{ width: `${Math.round((checkDone / form.checklist.length) * 100)}%`, height: '100%', background: A, transition: 'width 0.2s' }} />
+            {/* Fotos (nur im Bearbeiten-Modus, braucht Task-ID) */}
+            {editing && initialTask?.id && (
+              <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 16 }}>
+                <TaskPhotos taskId={initialTask.id} uploadedBy={user?.id || 'unknown'} />
               </div>
             )}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 8 }}>
-              {form.checklist.map(item => (
-                <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 2px' }}>
-                  <button type="button" onClick={() => toggleCheckItem(item.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: item.done ? A : MUTED, display: 'flex', flexShrink: 0, padding: 0 }}>
-                    {item.done ? <CheckSquare size={16} /> : <Square size={16} />}
-                  </button>
-                  <span style={{ flex: 1, fontSize: 13, color: item.done ? MUTED : FG, textDecoration: item.done ? 'line-through' : 'none' }}>{item.text}</span>
-                  <button type="button" onClick={() => removeCheckItem(item.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: MUTED, display: 'flex', flexShrink: 0, padding: 0 }}><X size={12} /></button>
-                </div>
-              ))}
-            </div>
-            <div style={{ display: 'flex', gap: 6 }}>
-              <input value={checkInput} onChange={e => setCheckInput(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCheckItem(checkInput) } }}
-                placeholder="Teilaufgabe hinzufügen…"
-                style={{ ...INPUT_STYLE, padding: '8px 10px', fontSize: 13 }} />
-              <button type="button" onClick={() => addCheckItem(checkInput)}
-                style={{ padding: '0 12px', borderRadius: 6, background: A06, border: `1px solid ${BORDER}`, color: A, cursor: 'pointer', display: 'flex', alignItems: 'center', flexShrink: 0 }}><Plus size={16} /></button>
-            </div>
-          </div>
 
-          {/* Summary */}
-          <div>
-            <label style={LABEL_STYLE}>Zusammenfassung <span style={{ color: MUTED, fontWeight: 400, fontSize: 9 }}>(kurz)</span></label>
-            <input style={INPUT_STYLE} value={form.summary} onChange={e => setForm(f => ({ ...f, summary: e.target.value }))} placeholder="Einzeiler / Ergebnis" />
-          </div>
-
-          {/* Link to Einsatz */}
-          <div>
-            <label style={LABEL_STYLE}>Mit Einsatz verknüpfen <span style={{ color: MUTED, fontWeight: 400, fontSize: 9 }}>(optional)</span></label>
-            <select style={INPUT_STYLE} value={form.job_id} onChange={e => setForm(f => ({ ...f, job_id: e.target.value }))}>
-              <option value="">— kein Einsatz —</option>
-              {linkableJobs.map(j => <option key={j.id} value={j.id}>{j.title} · {j.date}</option>)}
-            </select>
-          </div>
-
-          {/* Fotos (nur im Bearbeiten-Modus, braucht Task-ID) */}
-          {editing && initialTask?.id && (
-            <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 16 }}>
-              <TaskPhotos taskId={initialTask.id} uploadedBy={user?.id || 'unknown'} />
-            </div>
-          )}
-
-          {/* Datei-Anhänge (nur im Bearbeiten-Modus) */}
-          {editing && initialTask?.id && (
-            <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 16 }}>
-              <TaskFiles taskId={initialTask.id} uploadedBy={user?.id || 'unknown'} />
-            </div>
-          )}
-
-          {/* Zeiterfassung (nur im Bearbeiten-Modus) */}
-          {editing && initialTask?.id && (
-            <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 16 }}>
-              <label style={LABEL_STYLE}>
-                Zeiterfassung{loggedHours > 0 && <span style={{ color: A, marginLeft: 6 }}>{loggedHours}h erfasst</span>}
-              </label>
-              {taskEntries.length > 0 && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 8 }}>
-                  {[...taskEntries].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6).map(e => {
-                    const u = findPerson(e.user_id)
-                    return (
-                      <div key={e.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: MUTED }}>
-                        <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, minWidth: 64 }}>{e.date}</span>
-                        {u && <span style={{ color: u.color, minWidth: 44 }}>{u.name}</span>}
-                        <span style={{ color: FG, fontWeight: 600, minWidth: 34 }}>{e.hours}h</span>
-                        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.description}</span>
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-                <select value={timeForm.user_id} onChange={e => setTimeForm(f => ({ ...f, user_id: e.target.value }))}
-                  style={{ ...INPUT_STYLE, width: 'auto', flex: '0 0 auto', padding: '8px 10px', fontSize: 13 }}>
-                  {people.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                </select>
-                <input type="number" min="0.25" step="0.25" value={timeForm.hours} onChange={e => setTimeForm(f => ({ ...f, hours: e.target.value }))}
-                  placeholder="Std." style={{ ...INPUT_STYLE, width: 70, flex: '0 0 auto', padding: '8px 10px', fontSize: 13 }} />
-                <div style={{ width: 150, flex: '0 0 auto' }}>
-                  <DateInput value={timeForm.date} onChange={v => setTimeForm(f => ({ ...f, date: v }))}
-                    style={{ padding: '8px 10px', fontSize: 13 }} />
-                </div>
-                <input value={timeForm.description} onChange={e => setTimeForm(f => ({ ...f, description: e.target.value }))}
-                  placeholder="Tätigkeit (optional)" style={{ ...INPUT_STYLE, flex: 1, minWidth: 120, padding: '8px 10px', fontSize: 13 }} />
-                <button type="button" onClick={addTime}
-                  style={{ padding: '8px 14px', borderRadius: 6, background: A06, border: `1px solid ${BORDER}`, color: A, cursor: 'pointer', fontSize: 13, flexShrink: 0 }}>+ Zeit</button>
+            {/* Datei-Anhänge (nur im Bearbeiten-Modus) */}
+            {editing && initialTask?.id && (
+              <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 16 }}>
+                <TaskFiles taskId={initialTask.id} uploadedBy={user?.id || 'unknown'} />
               </div>
+            )}
+
+            {/* Zeiterfassung (nur im Bearbeiten-Modus) */}
+            {editing && initialTask?.id && (
+              <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 16 }}>
+                <label style={LABEL_STYLE}>
+                  Zeiterfassung{loggedHours > 0 && <span style={{ color: A, marginLeft: 6 }}>{loggedHours}h erfasst</span>}
+                </label>
+                {taskEntries.length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 8 }}>
+                    {[...taskEntries].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6).map(e => {
+                      const u = findPerson(e.user_id)
+                      return (
+                        <div key={e.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: MUTED }}>
+                          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, minWidth: 64 }}>{e.date}</span>
+                          {u && <span style={{ color: u.color, minWidth: 44 }}>{u.name}</span>}
+                          <span style={{ color: FG, fontWeight: 600, minWidth: 34 }}>{e.hours}h</span>
+                          <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.description}</span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <select value={timeForm.user_id} onChange={e => setTimeForm(f => ({ ...f, user_id: e.target.value }))}
+                    style={{ ...INPUT_STYLE, width: 'auto', flex: '0 0 auto', padding: '8px 10px', fontSize: 13 }}>
+                    {people.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
+                  </select>
+                  <input type="number" min="0.25" step="0.25" value={timeForm.hours} onChange={e => setTimeForm(f => ({ ...f, hours: e.target.value }))}
+                    placeholder="Std." style={{ ...INPUT_STYLE, width: 70, flex: '0 0 auto', padding: '8px 10px', fontSize: 13 }} />
+                  <div style={{ width: 150, flex: '0 0 auto' }}>
+                    <DateInput value={timeForm.date} onChange={v => setTimeForm(f => ({ ...f, date: v }))}
+                      style={{ padding: '8px 10px', fontSize: 13 }} />
+                  </div>
+                  <input value={timeForm.description} onChange={e => setTimeForm(f => ({ ...f, description: e.target.value }))}
+                    placeholder="Tätigkeit (optional)" style={{ ...INPUT_STYLE, flex: 1, minWidth: 120, padding: '8px 10px', fontSize: 13 }} />
+                  <button type="button" onClick={addTime}
+                    style={{ padding: '8px 14px', borderRadius: 6, background: A06, border: `1px solid ${BORDER}`, color: A, cursor: 'pointer', fontSize: 13, flexShrink: 0 }}>+ Zeit</button>
+                </div>
+              </div>
+            )}
+
+            {/* Seltene Schritte: Einsatz daraus machen, archivieren, löschen */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', borderTop: `1px solid ${BORDER}`, paddingTop: 16 }}>
+                  <button type="button" onClick={convertToJob} title="Aus dieser Aufgabe einen terminierten Einsatz erstellen" className="lu-btn-ghost"
+                    style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 14px', borderRadius: 6, background: 'transparent', border: `1px solid color-mix(in srgb, ${A} 33%, transparent)`, color: A, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>
+                    <CalendarPlus size={14} /> In Einsatz umwandeln
+                  </button>
+                  {editing && (
+                    <button type="button" onClick={handleArchiveToggle} title={isArchived ? 'Aufgabe wieder aktiv setzen' : 'Aufgabe ins Archiv verschieben'} className="lu-btn-ghost"
+                      style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 14px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>
+                      {isArchived ? <><ArchiveRestore size={14} /> Aus Archiv holen</> : <><Archive size={14} /> Archivieren</>}
+                    </button>
+                  )}
+                  {editing && (
+                    <button type="button" onClick={handleDelete} title={isArchived ? 'Aufgabe endgültig löschen' : 'Aufgabe in den Papierkorb verschieben'} className="lu-btn-danger"
+                      style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 14px', borderRadius: 6, background: 'transparent', border: `1px solid color-mix(in srgb, var(--luma-danger) 35%, transparent)`, color: 'var(--luma-danger)', cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>
+                      <Trash2 size={14} /> {isArchived ? 'Endgültig löschen' : 'Löschen'}
+                    </button>
+                  )}
             </div>
+          </div>
           )}
 
           {/* Actions */}
-          <ModalActions
-            onCancel={onClose}
-            submitLabel={editing ? 'Speichern' : 'Aufgabe anlegen'}
-            left={
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <button type="button" onClick={convertToJob} title="Aus dieser Aufgabe einen terminierten Einsatz erstellen" className="lu-btn-ghost"
-                  style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 14px', borderRadius: 6, background: 'transparent', border: `1px solid color-mix(in srgb, ${A} 33%, transparent)`, color: A, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>
-                  <CalendarPlus size={14} /> In Einsatz umwandeln
-                </button>
-                {editing && (
-                  <button type="button" onClick={handleArchiveToggle} title={isArchived ? 'Aufgabe wieder aktiv setzen' : 'Aufgabe ins Archiv verschieben'} className="lu-btn-ghost"
-                    style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 14px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>
-                    {isArchived ? <><ArchiveRestore size={14} /> Aus Archiv holen</> : <><Archive size={14} /> Archivieren</>}
-                  </button>
-                )}
-                {editing && (
-                  <button type="button" onClick={handleDelete} title={isArchived ? 'Aufgabe endgültig löschen' : 'Aufgabe in den Papierkorb verschieben'} className="lu-btn-danger"
-                    style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 14px', borderRadius: 6, background: 'transparent', border: `1px solid color-mix(in srgb, var(--luma-danger) 35%, transparent)`, color: 'var(--luma-danger)', cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>
-                    <Trash2 size={14} /> {isArchived ? 'Endgültig löschen' : 'Löschen'}
-                  </button>
-                )}
-              </div>
-            }
-          />
+          <ModalActions onCancel={onClose} submitLabel={editing ? 'Speichern' : 'Aufgabe anlegen'} />
         </form>
     </Modal>
   )
