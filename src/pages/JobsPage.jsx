@@ -2,21 +2,21 @@ import { useState, useEffect } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { useOps } from '../context/OpsContext.jsx'
 import { A, SURFACE, BORDER, FG, MUTED, OK, DANGER, INFO } from '../lib/theme.js'
-import { PageHeader, Button, Tabs, Chips, EmptyState, Badge, Avatar } from '../components/ui.jsx'
-import { JOB_TYPES, VEHICLES } from '../data/seed.js'
+import { Seite, PageHeader, Button, Tabs, Chips, EmptyState, ListeLaedt, Badge, Avatar } from '../components/ui.jsx'
+import { JOB_TYPES } from '../data/seed.js'
 import { peopleForIds, avatarFor } from '../lib/people.js'
 import { formatDate, isoToday } from '../lib/storage.js'
 import JobModal from '../components/JobModal.jsx'
 import EinsatzAbschliessen from '../components/EinsatzAbschliessen.jsx'
 import { useBreakpoint } from '../lib/useBreakpoint.js'
-import { Plus, Repeat, Trash2, CheckCircle2, Circle, Pencil, ChevronRight, Archive, RotateCcw, Check } from 'lucide-react'
+import { Plus, Repeat, Trash2, CheckCircle2, Circle, Pencil, ChevronRight, Archive, RotateCcw, Check, MapPin, CalendarDays } from 'lucide-react'
 
-const STATUS_COLORS  = { planned: INFO, in_progress: A, done: OK, cancelled: '#7B766D', archived: '#7B766D' }
+const STATUS_COLORS  = { planned: INFO, in_progress: A, done: OK, cancelled: MUTED, archived: MUTED }
 const STATUS_LABELS  = { planned: 'Geplant', in_progress: 'Läuft', done: 'Erledigt', cancelled: 'Abgesagt', archived: 'Archiv' }
 const DURATION_LABEL = { full: 'Ganztags', half_am: 'Vormittag', half_pm: 'Nachmittag' }
 
 export default function JobsPage() {
-  const { jobs, archivedJobs, recurring, projects, clients, tasks, createJob, updateJob, deleteJob, setJobStatus, archiveJob, restoreJob, createRecurring, deleteRecurring } = useOps()
+  const { jobs, archivedJobs, recurring, projects, vehicles, tasks, loading, createJob, updateJob, deleteJob, setJobStatus, archiveJob, restoreJob, createRecurring, deleteRecurring } = useOps()
   const [searchParams, setSearchParams] = useSearchParams()
   const [modal, setModal]   = useState(null)
   const [editJob, setEditJob] = useState(null)
@@ -36,7 +36,6 @@ export default function JobsPage() {
   const today = isoToday()
   const bp = useBreakpoint()
   const isMobile = bp === 'xs' || bp === 'sm'
-  const isTablet = bp === 'md'
 
   function handleSave(result) {
     if (result.type === 'job') {
@@ -54,18 +53,21 @@ export default function JobsPage() {
     .filter(j => filter === 'all' || filter === 'archived' || j.status === filter)
     .sort((a, b) => a.date.localeCompare(b.date))
 
+  // Ein Hauptknopf je Bildschirm: ist die gezeigte Liste leer, trägt ihn der Leerzustand.
+  const ohneAlles = !loading && (tab === 'jobs' ? jobs.length === 0 && filter === 'all' : recurring.length === 0)
+
   return (
-    <div style={{ padding: isMobile ? '16px 12px' : 24, maxWidth: 1000, margin: '0 auto' }}>
+    <Seite isMobile={isMobile}>
 
       {/* ── Header ── */}
       <PageHeader
-        title="Einsatzübersicht"
+        title="Einsätze"
         isMobile={isMobile}
-        actions={
+        actions={ohneAlles ? null : (
           <Button icon={Plus} onClick={() => { setEditJob(null); setModal({ date: today }) }}>
             {isMobile ? 'Neu' : 'Neuer Einsatz'}
           </Button>
-        }
+        )}
       />
 
       {/* ── Tabs ── */}
@@ -97,14 +99,22 @@ export default function JobsPage() {
 
           {/* Job rows */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            {filteredJobs.length === 0 && (
-              <EmptyState title="Keine Einsätze" hint={filter !== 'all' ? 'Für diesen Filter gibt es keine Einträge.' : 'Lege mit „Neuer Einsatz“ den ersten an.'} />
-            )}
+            {loading && filteredJobs.length === 0 && <ListeLaedt />}
+            {!loading && filteredJobs.length === 0 && (filter !== 'all' ? (
+              <EmptyState icon={CalendarDays} title="Nichts in dieser Auswahl"
+                hint="Mit diesem Filter gibt es gerade keinen Einsatz."
+                action={<Button variant="ghost" onClick={() => setFilter('all')}>Alle Einsätze zeigen</Button>} />
+            ) : (
+              <EmptyState icon={CalendarDays} title="Noch keine Einsätze"
+                hint="Hier stehen alle geplanten und erledigten Einsätze der Reihe nach. Der erste entsteht, sobald du einen Termin für ein Projekt anlegst."
+                action={<Button icon={Plus} onClick={() => { setEditJob(null); setModal({ date: today }) }}>Ersten Einsatz anlegen</Button>} />
+            ))}
             {filteredJobs.map(job => (
               <JobRow
                 key={job.id}
                 job={job}
                 projects={projects}
+                vehicles={vehicles}
                 gangId={tasks.find(t => t.job_id === job.id && t.gang_id)?.gang_id || null}
                 today={today}
                 isMobile={isMobile}
@@ -116,7 +126,7 @@ export default function JobsPage() {
                   else setAbschluss(job)
                 }}
                 onEdit={() => { setEditJob(job); setModal({ job }) }}
-                onDelete={() => deleteJob(job.id)}
+                onDelete={() => { if (window.confirm(`Einsatz „${job.title}“ löschen?`)) deleteJob(job.id) }}
                 onArchive={() => archiveJob(job.id)}
                 onRestore={() => restoreJob(job.id)}
               />
@@ -129,7 +139,9 @@ export default function JobsPage() {
       {tab === 'recurring' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {recurring.length === 0 && (
-            <EmptyState title="Keine Vorlagen" hint="Wiederkehrende Einsätze erstellst du über „Neuer Einsatz“." />
+            <EmptyState icon={Repeat} title="Noch keine wiederkehrenden Einsätze"
+              hint="Hier stehen Einsätze, die sich von selbst wiederholen, zum Beispiel die Pflege alle vier Wochen. Du legst einen an, indem du bei einem neuen Einsatz „wiederkehrend“ wählst."
+              action={<Button icon={Plus} onClick={() => { setEditJob(null); setModal({ date: today }) }}>Einsatz anlegen</Button>} />
           )}
           {recurring.map(r => {
             const type      = JOB_TYPES.find(t => t.id === r.job_type)
@@ -152,7 +164,7 @@ export default function JobsPage() {
                       {daysUntil < 0 ? `(${Math.abs(daysUntil)}d überfällig)` : daysUntil === 0 ? '(heute)' : `(in ${daysUntil}d)`}
                     </div>
                   </div>
-                  <button onClick={() => { if (window.confirm('Diesen Serientermin löschen?')) deleteRecurring(r.id) }} className="lu-btn-danger" style={{ width: 32, height: 32, borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <button onClick={() => { if (window.confirm('Diesen Serientermin löschen?')) deleteRecurring(r.id) }} aria-label="Serientermin löschen" title="Serientermin löschen" className="lu-btn-danger lu-tap-icon" style={{ width: 32, height: 32, borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <Trash2 size={13} />
                   </button>
                 </div>
@@ -179,16 +191,16 @@ export default function JobsPage() {
           onClose={() => { setModal(null); setEditJob(null) }}
         />
       )}
-    </div>
+    </Seite>
   )
 }
 
 /* ─── JOB ROW ───────────────────────────────────────────────────────────── */
-function JobRow({ job, projects, gangId, today, isMobile, onToggleStatus, onEdit, onDelete, onArchive, onRestore }) {
+function JobRow({ job, projects, vehicles = [], gangId, today, isMobile, onToggleStatus, onEdit, onDelete, onArchive, onRestore }) {
   const type      = JOB_TYPES.find(t => t.id === job.job_type)
   const project   = projects.find(p => p.id === job.project_id)
   const assignees = peopleForIds(job.assigned_users)
-  const vehicle   = VEHICLES.find(v => v.id === job.vehicle_id)
+  const vehicle   = vehicles.find(v => v.id === job.vehicle_id)
   const isToday   = job.date === today
   const isArchived = job.status === 'archived'
   const isDone    = job.status === 'done' || isArchived
@@ -199,19 +211,19 @@ function JobRow({ job, projects, gangId, today, isMobile, onToggleStatus, onEdit
   const navigate = useNavigate()
   const abschlussBtn = gangId && !isDone ? (
     <button onClick={e => { e.stopPropagation(); navigate(`/pflege?abschluss=${gangId}`) }}
-      title="Einsatz abschließen — Aufgaben, Stunden und Material erfassen" className="lu-btn-ghost"
+      title="Einsatz abschließen: Aufgaben, Stunden und Material erfassen" className="lu-btn-ghost lu-tap"
       style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 6, background: `color-mix(in srgb, ${OK} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${OK} 30%, transparent)`, color: OK, cursor: 'pointer', fontSize: 11, flexShrink: 0, whiteSpace: 'nowrap' }}>
       <Check size={12} /> Abschließen
     </button>
   ) : null
 
   const confirmBtn = job.status === 'done' ? (
-    <button onClick={e => { e.stopPropagation(); onArchive() }} title="Einsatz bestätigen → Archiv" className="lu-btn-ghost"
+    <button onClick={e => { e.stopPropagation(); onArchive() }} title="Einsatz bestätigen und ins Archiv legen" className="lu-btn-ghost lu-tap"
       style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 6, background: `color-mix(in srgb, ${OK} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${OK} 30%, transparent)`, color: OK, cursor: 'pointer', fontSize: 11, flexShrink: 0, whiteSpace: 'nowrap' }}>
       <Archive size={12} /> Bestätigen
     </button>
   ) : isArchived ? (
-    <button onClick={e => { e.stopPropagation(); onRestore() }} title="Aus dem Archiv zurückholen" className="lu-btn-ghost"
+    <button onClick={e => { e.stopPropagation(); onRestore() }} title="Aus dem Archiv zurückholen" className="lu-btn-ghost lu-tap"
       style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 11, flexShrink: 0, whiteSpace: 'nowrap' }}>
       <RotateCcw size={12} /> Zurückholen
     </button>
@@ -230,6 +242,7 @@ function JobRow({ job, projects, gangId, today, isMobile, onToggleStatus, onEdit
           {/* Status toggle */}
           <button
             onClick={e => { e.stopPropagation(); onToggleStatus() }}
+            aria-label="Status weiterschalten" className="lu-tap-icon"
             style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: STATUS_COLORS[job.status], flexShrink: 0, padding: 0, display: 'flex', alignItems: 'center' }}>
             {isDone ? <CheckCircle2 size={20} /> : <Circle size={20} />}
           </button>
@@ -246,7 +259,7 @@ function JobRow({ job, projects, gangId, today, isMobile, onToggleStatus, onEdit
           </div>
 
           {/* Edit tap target */}
-          <button onClick={onEdit} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: MUTED, padding: '4px', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+          <button onClick={onEdit} aria-label="Einsatz öffnen" className="lu-tap-icon" style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: MUTED, padding: '4px', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
             <ChevronRight size={18} />
           </button>
         </div>
@@ -317,7 +330,7 @@ function JobRow({ job, projects, gangId, today, isMobile, onToggleStatus, onEdit
           {project && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: type?.color }}>{project.name}</span>}
           {vehicle  && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>· {vehicle.name}</span>}
           {job.duration && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>· {DURATION_LABEL[job.duration]}</span>}
-          {job.location && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>· 📍 {job.location.split(',')[0]}</span>}
+          {job.location && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>· <MapPin size={10} style={{ verticalAlign: '-1px' }} /> {job.location.split(',')[0]}</span>}
         </div>
       </div>
 

@@ -53,7 +53,7 @@ export default function EinsaetzePage() {
   const switcher = (
     <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
       {VIEWS.map(({ id, label, icon: Icon }) => (
-        <button key={id} onClick={() => switchView(id)} className={view === id ? undefined : 'lu-tab'}
+        <button key={id} onClick={() => switchView(id)} className={view === id ? 'lu-tap' : 'lu-tab lu-tap'}
           style={{
             display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 8,
             border: 'none', background: view === id ? A14 : 'transparent',

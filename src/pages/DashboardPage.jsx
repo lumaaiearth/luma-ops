@@ -4,7 +4,7 @@ import { useOps } from '../context/OpsContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useWeather } from '../context/WeatherContext.jsx'
 import { A, SURFACE_2, BORDER, FG, MUTED, OK, WARN, DANGER, INFO, TEXT, SPACE } from '../lib/theme.js'
-import { StatCard, EmptyState, Avatar, Panel, DataTable, ListRow, Badge, Tabs, SANS } from '../components/ui.jsx'
+import { StatCard, EmptyState, Avatar, Panel, DataTable, ListRow, Badge, Tabs, Button, Skeleton, ListeLaedt, SANS } from '../components/ui.jsx'
 import DashboardAnalytics from '../components/DashboardAnalytics.jsx'
 import { JOB_TYPES, TASK_STATUSES, TASK_PRIORITIES } from '../data/seed.js'
 import { findPerson, peopleForIds, avatarFor } from '../lib/people.js'
@@ -141,7 +141,9 @@ function WeatherStrip({ isMobile }) {
 /* ─── Seite ──────────────────────────────────────────────────────────────── */
 
 export default function DashboardPage() {
-  const { jobs, recurring, sensors, projects, tasks } = useOps()
+  const { jobs, recurring, sensors, projects, tasks, loading } = useOps()
+  // Solange geladen wird, keine Nullen zeigen: sie sähen aus wie ein echter Stand.
+  const laedt = loading && jobs.length === 0 && (tasks || []).length === 0
   const { user, displayName, istIch } = useAuth()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
@@ -289,7 +291,15 @@ export default function DashboardPage() {
       <Tabs tabs={[['heute', 'Überblick'], ['auswertung', 'Auswertung']]}
         active={view} onChange={setView} isMobile={isMobile} />
 
-      {view === 'auswertung' ? <DashboardAnalytics isMobile={isMobile} /> : (
+      {view === 'auswertung' ? <DashboardAnalytics isMobile={isMobile} /> : laedt ? (
+        <div data-test="dashboard-laedt">
+          <Skeleton width="min(520px, 80%)" height={22} style={{ margin: '18px 0' }} />
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(3, minmax(170px, 240px))', gap: SPACE[3], marginBottom: SPACE[5] }}>
+            {[0, 1, 2].map(i => <Skeleton key={i} height={84} />)}
+          </div>
+          <ListeLaedt zeilen={4} />
+        </div>
+      ) : (
       <>
       {/* Erst ein Satz zum Stand, dann nur die Kennzahlen, die etwas sagen (Vergleichsstudie, Maßnahme 6).
           Sensoren, MANA™ und Pflege erscheinen als Kachel nur, wenn dort etwas ansteht. */}
@@ -298,6 +308,8 @@ export default function DashboardPage() {
         {myOpenTasks.length === 0 ? 'Für dich ist keine Aufgabe offen.' : <>Für dich {myOpenTasks.length === 1 ? 'ist' : 'sind'} <b>{myOpenTasks.length}</b> {myOpenTasks.length === 1 ? 'Aufgabe' : 'Aufgaben'} offen{overdueTasks.length > 0 ? <>, <b style={{ color: DANGER }}>{overdueTasks.length} überfällig</b></> : null}.</>}{' '}
         {sensors.length > 0 && (criticalSensors.length + warningSensors.length === 0 ? 'Alle Sensoren sind im Rahmen.' : <><b style={{ color: criticalSensors.length ? DANGER : WARN }}>{criticalSensors.length + warningSensors.length}</b> {criticalSensors.length + warningSensors.length === 1 ? 'Sensor meldet' : 'Sensoren melden'} Auffälligkeiten.</>)}
       </p>
+      {/* Kacheln nur, wenn es etwas zu zählen gibt: drei Nullen sagen nichts, was der Satz nicht schon sagt. */}
+      {(todayJobs.length + weekJobs.length + openTasks.length + criticalSensors.length + warningSensors.length + (manaCount || 0) + (pflegeDue?.due || 0)) > 0 && (
       <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(auto-fit, minmax(170px, 240px))', gap: SPACE[3], marginBottom: SPACE[5] }}>
         <StatCard icon={CalendarDays} label="Heute" value={todayJobs.length}
           sub={`${todayJobs.filter(j => j.status === 'done').length} erledigt`}
@@ -323,6 +335,7 @@ export default function DashboardPage() {
             color={pflegeDue.overdue > 0 ? DANGER : undefined}
             onClick={() => navigate('/pflege')} />)}
       </div>
+      )}
 
       {/* Alarme zuerst — was heute kaputt ist, gehört nach oben */}
       {alerts.length > 0 && (
@@ -409,8 +422,9 @@ export default function DashboardPage() {
             </button>
           }>
           {upcoming.length === 0 ? (
-            <EmptyState icon={CalendarDays} title="Keine Einsätze geplant"
-              hint="Neue Einsätze legst du in der Einsatzübersicht an."
+            <EmptyState icon={CalendarDays} title="Kein Einsatz geplant"
+              hint="Hier stehen die nächsten acht Einsätze mit Termin, Projekt und Team. Sie erscheinen, sobald ein Einsatz geplant ist."
+              action={<Button variant="ghost" onClick={() => navigate('/jobs')}>Einsatz planen</Button>}
               style={{ border: 'none' }} />
           ) : isMobile ? (
             upcoming.map(job => {
@@ -462,8 +476,9 @@ export default function DashboardPage() {
               </button>
             }>
             {myOpenTasks.length === 0 ? (
-              <EmptyState icon={CheckCircle2} title="Keine offenen Aufgaben"
-                hint="Alles abgearbeitet." style={{ border: 'none', padding: '24px 16px' }} />
+              <EmptyState icon={CheckCircle2} title="Nichts offen für dich"
+                hint="Hier steht, was dir zugewiesen ist. Neues erscheint von selbst."
+                style={{ border: 'none', padding: '24px 16px' }} />
             ) : myOpenTasks.slice(0, 6).map(t => {
               const st = TASK_S[t.status]
               const prio = TASK_P[t.priority]
@@ -489,10 +504,9 @@ export default function DashboardPage() {
             })}
           </Panel>
 
+          {recurring.filter(r => r.active).length > 0 && (
           <Panel title="Wiederkehrende Einsätze">
-            {recurring.filter(r => r.active).length === 0 ? (
-              <EmptyState icon={Repeat} title="Nichts hinterlegt" style={{ border: 'none', padding: '24px 16px' }} />
-            ) : recurring.filter(r => r.active).map(r => {
+            {recurring.filter(r => r.active).map(r => {
               const type = JOB_TYPES.find(t => t.id === r.job_type)
               const project = projects.find(p => p.id === r.project_id)
               const daysUntil = Math.ceil((new Date(r.next_date + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000)
@@ -515,6 +529,7 @@ export default function DashboardPage() {
               )
             })}
           </Panel>
+          )}
         </div>
       </div>
       </>
