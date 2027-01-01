@@ -1,15 +1,15 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { useOps } from '../context/OpsContext.jsx'
-import { A, SURFACE, BORDER, FG, MUTED, OK, DANGER, INFO } from '../lib/theme.js'
-import { Seite, PageHeader, Button, Tabs, Chips, EmptyState, ListeLaedt, Badge, Avatar } from '../components/ui.jsx'
+import { A, SURFACE, BORDER, FG, MUTED, OK, DANGER, INFO, CARD, ELEV, RADIUS, TEXT } from '../lib/theme.js'
+import { Seite, PageHeader, Button, Tabs, Chips, EmptyState, ListeLaedt, Badge, Avatar, MONO } from '../components/ui.jsx'
 import { JOB_TYPES } from '../data/seed.js'
 import { peopleForIds, avatarFor } from '../lib/people.js'
 import { formatDate, isoToday } from '../lib/storage.js'
 import JobModal from '../components/JobModal.jsx'
 import EinsatzAbschliessen from '../components/EinsatzAbschliessen.jsx'
 import { useBreakpoint } from '../lib/useBreakpoint.js'
-import { Plus, Repeat, Trash2, CheckCircle2, Circle, Pencil, ChevronRight, Archive, RotateCcw, Check, MapPin, CalendarDays } from 'lucide-react'
+import { Plus, Repeat, Trash2, CheckCircle2, Archive, RotateCcw, Check, MapPin, CalendarDays, MoreHorizontal, Play, Undo2 } from 'lucide-react'
 
 const STATUS_COLORS  = { planned: INFO, in_progress: A, done: OK, cancelled: MUTED, archived: MUTED }
 const STATUS_LABELS  = { planned: 'Geplant', in_progress: 'Läuft', done: 'Erledigt', cancelled: 'Abgesagt', archived: 'Archiv' }
@@ -120,13 +120,8 @@ export default function JobsPage() {
                 gangId={tasks.find(t => t.job_id === job.id && t.gang_id)?.gang_id || null}
                 today={today}
                 isMobile={isMobile}
-                onToggleStatus={() => {
-                  // Der Schritt nach „erledigt" führt über den Abschluss-Dialog,
-                  // damit die Zeit am Einsatz gebucht wird.
-                  if (job.status === 'done') setJobStatus(job.id, 'planned')
-                  else if (job.status === 'planned') setJobStatus(job.id, 'in_progress')
-                  else setAbschluss(job)
-                }}
+                onAbschliessen={() => setAbschluss(job)}
+                onStatus={status => setJobStatus(job.id, status)}
                 onEdit={() => { setEditJob(job); setModal({ job }) }}
                 onDelete={() => { if (window.confirm(`Einsatz „${job.title}“ löschen?`)) deleteJob(job.id) }}
                 onArchive={() => archiveJob(job.id)}
@@ -142,8 +137,8 @@ export default function JobsPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {recurring.length === 0 && (
             <EmptyState icon={Repeat} title="Noch keine wiederkehrenden Einsätze"
-              hint="Hier stehen Einsätze, die sich von selbst wiederholen, zum Beispiel die Pflege alle vier Wochen. Du legst einen an, indem du bei einem neuen Einsatz „wiederkehrend“ wählst."
-              action={<Button icon={Plus} onClick={() => { setEditJob(null); setModal({ date: today }) }}>Einsatz anlegen</Button>} />
+              hint="Hier stehen Einsätze, die sich von selbst wiederholen, zum Beispiel die Pflege alle vier Wochen. Du legst einen an, indem du bei einem neuen Einsatz unter „Mehr Angaben“ die Wiederholung wählst."
+              action={<Button icon={Plus} onClick={() => { setEditJob(null); setModal({ date: today, mehr: true }) }}>Einsatz anlegen</Button>} />
           )}
           {recurring.map(r => {
             const type      = JOB_TYPES.find(t => t.id === r.job_type)
@@ -189,6 +184,7 @@ export default function JobsPage() {
         <JobModal
           initialDate={modal.date}
           initialJob={editJob}
+          mehrAngabenOffen={!!modal.mehr}
           onSave={handleSave}
           onClose={() => { setModal(null); setEditJob(null) }}
         />
@@ -197,8 +193,45 @@ export default function JobsPage() {
   )
 }
 
-/* ─── JOB ROW ───────────────────────────────────────────────────────────── */
-function JobRow({ job, projects, vehicles = [], gangId, today, isMobile, onToggleStatus, onEdit, onDelete, onArchive, onRestore }) {
+/* ─── Zeilenmenü: selten Gebrauchtes hinter „Mehr“ ─────────────────────── */
+function ZeilenMenue({ eintraege }) {
+  const [offen, setOffen] = useState(false)
+  const ref = useRef(null)
+  useEffect(() => {
+    if (!offen) return
+    const klick = e => { if (!ref.current?.contains(e.target)) setOffen(false) }
+    const taste = e => { if (e.key === 'Escape') setOffen(false) }
+    document.addEventListener('mousedown', klick)
+    document.addEventListener('keydown', taste)
+    return () => { document.removeEventListener('mousedown', klick); document.removeEventListener('keydown', taste) }
+  }, [offen])
+  return (
+    <div ref={ref} style={{ position: 'relative', flexShrink: 0 }} onClick={e => e.stopPropagation()}>
+      <button type="button" onClick={() => setOffen(o => !o)} aria-label="Weitere Aktionen" title="Weitere Aktionen" aria-haspopup="menu" aria-expanded={offen}
+        className="lu-btn-ghost lu-tap-icon"
+        style={{ width: 32, height: 32, borderRadius: RADIUS.md, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <MoreHorizontal size={15} />
+      </button>
+      {offen && (
+        <div role="menu" style={{ position: 'absolute', right: 0, top: 'calc(100% + 4px)', zIndex: 50, minWidth: 200, padding: 4, background: CARD, border: `1px solid ${BORDER}`, borderRadius: RADIUS.md, boxShadow: ELEV[2] }}>
+          {eintraege.filter(Boolean).map(({ label, icon: Icon, onClick, gefahr }) => (
+            <button key={label} type="button" role="menuitem" className="lu-option lu-tap"
+              onClick={() => { setOffen(false); onClick() }}
+              style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '8px 10px', background: 'transparent', border: 'none', borderRadius: RADIUS.sm, cursor: 'pointer', color: gefahr ? DANGER : FG, fontSize: TEXT.base, textAlign: 'left', whiteSpace: 'nowrap' }}>
+              <Icon size={14} /> {label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ─── JOB ROW ─────────────────────────────────────────────────────────────
+   Ein Klick auf die Zeile öffnet den Einsatz. Rechts steht ein beschrifteter
+   Knopf, der sagt, was als Nächstes geht („Abschließen“) oder was gilt
+   („Erledigt“). Löschen, Archiv und „Läuft gerade“ liegen im Menü „Mehr“. */
+function JobRow({ job, projects, vehicles = [], gangId, today, isMobile, onAbschliessen, onStatus, onEdit, onDelete, onArchive, onRestore }) {
   const type      = JOB_TYPES.find(t => t.id === job.job_type)
   const project   = projects.find(p => p.id === job.project_id)
   const assignees = peopleForIds(job.assigned_users)
@@ -206,162 +239,119 @@ function JobRow({ job, projects, vehicles = [], gangId, today, isMobile, onToggl
   const isToday   = job.date === today
   const isArchived = job.status === 'archived'
   const isDone    = job.status === 'done' || isArchived
+  const offen     = job.status === 'planned' || job.status === 'in_progress'
+  const navigate  = useNavigate()
+  const farbe     = job.color || type?.color || A
 
-  // Fertiggestellt → per Bestätigung ins Archiv; archiviert → wiederherstellen
-  // Pflege-Einsatz aus dem LV → Abschluss-Dialog im Pflege-Tab (Checkliste,
-  // Stunden je Teilnehmer, Material) statt bloßem Status-Umschalten.
-  const navigate = useNavigate()
-  const abschlussBtn = gangId && !isDone ? (
-    <button onClick={e => { e.stopPropagation(); navigate(`/pflege?abschluss=${gangId}`) }}
-      title="Einsatz abschließen: Aufgaben, Stunden und Material erfassen" className="lu-btn-ghost lu-tap"
-      style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 6, background: `color-mix(in srgb, ${OK} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${OK} 30%, transparent)`, color: OK, cursor: 'pointer', fontSize: 11, flexShrink: 0, whiteSpace: 'nowrap' }}>
-      <Check size={12} /> Abschließen
-    </button>
-  ) : null
+  const halt = fn => e => { e.stopPropagation(); fn() }
 
-  const confirmBtn = job.status === 'done' ? (
-    <button onClick={e => { e.stopPropagation(); onArchive() }} title="Einsatz bestätigen und ins Archiv legen" className="lu-btn-ghost lu-tap"
-      style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 6, background: `color-mix(in srgb, ${OK} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${OK} 30%, transparent)`, color: OK, cursor: 'pointer', fontSize: 11, flexShrink: 0, whiteSpace: 'nowrap' }}>
-      <Archive size={12} /> Bestätigen
-    </button>
+  // Pflege-Einsatz aus dem Leistungsverzeichnis → Abschluss in der Pflege
+  // (Aufgaben, Stunden, Material), sonst der Abschluss mit Stunden je Person.
+  const zustand = offen ? (
+    <Button variant="subtle" size="sm" icon={Check} data-test="einsatz-abschliessen"
+      title={gangId ? 'Aufgaben, Stunden und Material erfassen' : 'Stunden buchen und als erledigt markieren'}
+      onClick={halt(() => gangId ? navigate(`/pflege?abschluss=${gangId}`) : onAbschliessen())}>
+      Abschließen
+    </Button>
+  ) : job.status === 'done' ? (
+    <Button variant="ghost" size="sm" icon={CheckCircle2} aria-pressed="true" data-test="einsatz-erledigt"
+      title="Erledigt. Klicken, um den Einsatz wieder zu öffnen." style={{ color: OK }}
+      onClick={halt(() => { if (window.confirm(`Einsatz „${job.title}“ wieder öffnen? Gebuchte Stunden bleiben bestehen.`)) onStatus('planned') })}>
+      Erledigt
+    </Button>
   ) : isArchived ? (
-    <button onClick={e => { e.stopPropagation(); onRestore() }} title="Aus dem Archiv zurückholen" className="lu-btn-ghost lu-tap"
-      style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 11, flexShrink: 0, whiteSpace: 'nowrap' }}>
-      <RotateCcw size={12} /> Zurückholen
-    </button>
+    <Button variant="ghost" size="sm" icon={RotateCcw} title="Aus dem Archiv zurückholen" onClick={halt(onRestore)}>
+      Zurückholen
+    </Button>
   ) : null
+
+  // „Geplant“ ist der Normalfall und braucht kein Schild.
+  const schild = job.status === 'in_progress' || job.status === 'cancelled'
+    ? <Badge color={STATUS_COLORS[job.status]}>{STATUS_LABELS[job.status]}</Badge> : null
+
+  const menue = (
+    <ZeilenMenue eintraege={[
+      job.status === 'planned' && { label: 'Läuft gerade', icon: Play, onClick: () => onStatus('in_progress') },
+      job.status === 'in_progress' && { label: 'Doch noch nicht begonnen', icon: Undo2, onClick: () => onStatus('planned') },
+      job.status === 'done' && { label: 'Ins Archiv legen', icon: Archive, onClick: onArchive },
+      { label: 'Löschen', icon: Trash2, onClick: onDelete, gefahr: true },
+    ]} />
+  )
+
+  // Der Titel ist ein echter Knopf, damit die Zeile auch mit der Tastatur aufgeht.
+  const titel = (
+    <button type="button" onClick={halt(onEdit)} title="Einsatz öffnen"
+      style={{
+        display: 'block', width: '100%', padding: 0, background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left',
+        fontSize: isMobile ? 14 : 13, fontWeight: isMobile ? 600 : 500, color: isDone ? MUTED : FG,
+        overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+      }}>
+      {job.title}
+    </button>
+  )
+
+  const zeile = {
+    className: 'lu-card lu-row-click', onClick: onEdit, 'data-test': 'einsatz-zeile',
+  }
 
   if (isMobile) {
-    // ── MOBILE LAYOUT: 2-row card ──────────────────────────────────────────
+    // ── Handy: Karte mit zwei Zeilen ──────────────────────────────────────
     return (
-      <div className="lu-card" style={{
-        background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14,
-        borderLeft: `3px solid ${type?.color || A}`,
-        overflow: 'hidden',
-      }}>
-        {/* Top row */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 12px 6px' }}>
-          {/* Status toggle */}
-          <button
-            onClick={e => { e.stopPropagation(); onToggleStatus() }}
-            aria-label="Status weiterschalten" className="lu-tap-icon"
-            style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: STATUS_COLORS[job.status], flexShrink: 0, padding: 0, display: 'flex', alignItems: 'center' }}>
-            {isDone ? <CheckCircle2 size={20} /> : <Circle size={20} />}
-          </button>
-
-          {/* Title */}
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{
-              fontSize: 14, fontWeight: 600, color: isDone ? MUTED : FG,
-              textDecoration: isDone ? 'line-through' : 'none',
-              overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-            }}>
-              {job.title}
-            </div>
-          </div>
-
-          {/* Edit tap target */}
-          <button onClick={onEdit} aria-label="Einsatz öffnen" className="lu-tap-icon" style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: MUTED, padding: '4px', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-            <ChevronRight size={18} />
-          </button>
-        </div>
-
-        {/* Bottom meta row */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 12px 11px 42px', flexWrap: 'wrap' }}>
-          {/* Date */}
-          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: isToday ? A : MUTED, fontWeight: isToday ? 700 : 400, flexShrink: 0 }}>
-            {isToday ? '● Heute' : formatDate(job.date)}
+      <div {...zeile} style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderLeft: `3px solid ${farbe}`, padding: '10px 12px' }}>
+        {titel}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 3 }}>
+          <span style={{ fontFamily: MONO, fontSize: 11, color: isToday ? A : MUTED, fontWeight: isToday ? 700 : 400, flexShrink: 0 }}>
+            {isToday ? 'Heute' : formatDate(job.date)}{job.start_time ? ` ${job.start_time.slice(0, 5)}` : ''}
           </span>
-
-          {project && (
-            <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: type?.color, flexShrink: 0 }}>
-              {project.name}
-            </span>
-          )}
-
-          {/* Status badge */}
-          <Badge color={STATUS_COLORS[job.status]}>{STATUS_LABELS[job.status]}</Badge>
-
-          {abschlussBtn}
-          {confirmBtn}
-
-          {/* Assignee avatars */}
+          {project && <span style={{ fontSize: 12, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{project.name}</span>}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
           <div style={{ display: 'flex', gap: 3, flexShrink: 0 }}>
             {assignees.slice(0, 4).map(u => (
-              <Avatar key={u.id} title={u.name} initials={u.initials} color={u.color} size={20} src={avatarFor(u.id)} style={{ border: `1.5px solid ${SURFACE}` }} />
+              <Avatar key={u.id} title={u.name} initials={u.initials} color={u.color} size={22} src={avatarFor(u.id)} />
             ))}
-            {assignees.length > 4 && (
-              <div style={{ width: 20, height: 20, borderRadius: '50%', background: BORDER, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <span style={{ fontSize: 8, color: MUTED }}>+{assignees.length - 4}</span>
-              </div>
-            )}
+            {assignees.length > 4 && <span style={{ fontSize: 11, color: MUTED, alignSelf: 'center' }}>+{assignees.length - 4}</span>}
           </div>
+          {schild}
+          <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>{zustand}{menue}</div>
         </div>
       </div>
     )
   }
 
-  // ── DESKTOP LAYOUT: horizontal row ───────────────────────────────────────
+  // ── Rechner: eine Zeile ──────────────────────────────────────────────────
   return (
-    <div className="lu-card" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 16px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 6, borderLeft: `3px solid ${type?.color || A}` }}>
+    <div {...zeile} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px 10px 16px', background: SURFACE, border: `1px solid ${BORDER}`, borderLeft: `3px solid ${farbe}` }}>
 
-      {/* Status toggle */}
-      <button onClick={onToggleStatus}
-        style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: STATUS_COLORS[job.status], flexShrink: 0, display: 'flex', alignItems: 'center' }}>
-        {isDone ? <CheckCircle2 size={18} /> : <Circle size={18} />}
-      </button>
-
-      {/* Date */}
-      <div style={{ minWidth: 72, fontFamily: "'Geist Mono', monospace", fontSize: 11, color: isToday ? A : MUTED, fontWeight: isToday ? 700 : 400 }}>
+      <div style={{ minWidth: 72, fontFamily: MONO, fontSize: 11, color: isToday ? A : MUTED, fontWeight: isToday ? 700 : 400 }}>
         {isToday ? 'Heute' : formatDate(job.date)}
-      </div>
-
-      {/* Time */}
-      {job.start_time && (
-        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, minWidth: 80, flexShrink: 0 }}>
-          {job.start_time}{job.end_time ? `–${job.end_time}` : ''}
-        </div>
-      )}
-
-      {/* Main info */}
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: isDone ? MUTED : FG, textDecoration: isDone ? 'line-through' : 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {job.title}
-        </div>
-        <div style={{ display: 'flex', gap: 8, marginTop: 2, flexWrap: 'wrap', alignItems: 'center' }}>
-          {project && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: type?.color }}>{project.name}</span>}
-          {vehicle  && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>· {vehicle.name}</span>}
-          {job.duration && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>· {DURATION_LABEL[job.duration]}</span>}
-          {job.location && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>· <MapPin size={10} style={{ verticalAlign: '-1px' }} /> {job.location.split(',')[0]}</span>}
-        </div>
-      </div>
-
-      {/* Assignees */}
-      <div style={{ display: 'flex', gap: 3, flexShrink: 0 }}>
-        {assignees.slice(0, 5).map(u => (
-          <Avatar key={u.id} title={u.name} initials={u.initials} color={u.color} size={24} src={avatarFor(u.id)} />
-        ))}
-        {assignees.length > 5 && (
-          <div style={{ width: 24, height: 24, borderRadius: '50%', background: BORDER, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ fontSize: 9, color: MUTED }}>+{assignees.length - 5}</span>
+        {job.start_time && (
+          <div style={{ fontSize: 10, color: MUTED, fontWeight: 400, marginTop: 2 }}>
+            {job.start_time.slice(0, 5)}{job.end_time ? `–${job.end_time.slice(0, 5)}` : ''}
           </div>
         )}
       </div>
 
-      {/* Status badge */}
-      <Badge color={STATUS_COLORS[job.status]}>{STATUS_LABELS[job.status]}</Badge>
-
-      {confirmBtn}
-
-      {/* Actions */}
-      <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
-        <button onClick={onEdit} title="Bearbeiten" className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 5, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Pencil size={12} />
-        </button>
-        <button onClick={onDelete} title="Löschen" className="lu-btn-danger" style={{ width: 28, height: 28, borderRadius: 5, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Trash2 size={12} />
-        </button>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        {titel}
+        <div style={{ display: 'flex', gap: 8, marginTop: 2, flexWrap: 'wrap', alignItems: 'center', fontSize: 11, color: MUTED }}>
+          {project && <span>{project.name}</span>}
+          {vehicle  && <span>· {vehicle.name}</span>}
+          {job.duration && DURATION_LABEL[job.duration] && <span>· {DURATION_LABEL[job.duration]}</span>}
+          {job.location && <span>· <MapPin size={10} style={{ verticalAlign: '-1px' }} /> {job.location.split(',')[0]}</span>}
+        </div>
       </div>
+
+      <div style={{ display: 'flex', gap: 3, flexShrink: 0 }}>
+        {assignees.slice(0, 5).map(u => (
+          <Avatar key={u.id} title={u.name} initials={u.initials} color={u.color} size={24} src={avatarFor(u.id)} />
+        ))}
+        {assignees.length > 5 && <span style={{ fontSize: 11, color: MUTED, alignSelf: 'center' }}>+{assignees.length - 5}</span>}
+      </div>
+
+      {schild}
+      <div style={{ minWidth: 124, display: 'flex', justifyContent: 'flex-end', flexShrink: 0 }}>{zustand}</div>
+      {menue}
     </div>
   )
 }

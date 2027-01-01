@@ -2,6 +2,7 @@
 //
 //   node scripts/test-einsatz-abschluss.mjs
 import { dauerStunden, vorschlagStunden } from '../src/lib/einsatzAbschluss.js'
+import { einsatzTitel } from '../src/lib/einsatzTitel.js'
 
 let ok = 0, fehler = 0
 function pruefe(bedingung, text) {
@@ -28,6 +29,11 @@ const gebucht = [{ user_id: 'jona', hours: 4 }, { user_id: 'anselm', hours: 6 }]
 pruefe(gleich(vorschlagStunden(job, gebucht), { jona: 2, anselm: '' }), 'bereits Gebuchtes wird abgezogen, nichts doppelt')
 
 pruefe(gleich(vorschlagStunden({ assigned_users: [] }), {}), 'niemand eingeteilt → kein Vorschlag')
+
+// Titel ohne eigene Angabe: Einsatzart und Projekt
+pruefe(einsatzTitel('pflege', { name: 'Hof Birkenweg' }) === 'Pflege Hof Birkenweg', 'Titel aus Einsatzart und Projekt')
+pruefe(einsatzTitel('giessen', null) === 'Gießen', 'ohne Projekt nur die Einsatzart')
+pruefe(einsatzTitel('gibtsnicht', { name: 'X' }) === 'Einsatz X', 'unbekannte Einsatzart → „Einsatz“')
 pruefe(gleich(vorschlagStunden(null), {}), 'kein Einsatz → kein Vorschlag')
 
 console.log(`\n═══ Einsatz-Abschluss: ${ok} bestanden, ${fehler} fehlgeschlagen ═══`)

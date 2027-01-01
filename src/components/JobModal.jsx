@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
-import { X, Repeat, MapPin } from 'lucide-react'
+import { useState, useRef, useEffect } from 'react'
+import { X, Repeat, MapPin, ChevronDown, ChevronUp } from 'lucide-react'
 import { JOB_TYPES } from '../data/seed.js'
 import { useOps } from '../context/OpsContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -7,9 +7,10 @@ import JobPhotos from './JobPhotos.jsx'
 import PeoplePicker from './PeoplePicker.jsx'
 import EinsatzAbschliessen from './EinsatzAbschliessen.jsx'
 
-import { A, SURFACE, BORDER, FG, MUTED, CARD, A06, A08, A14 } from '../lib/theme.js'
-import { Modal, ModalActions, INPUT_STYLE, LABEL_STYLE, DateInput } from './ui.jsx'
+import { A, SURFACE, BORDER, FG, MUTED, CARD, A08, A14, ELEV, RADIUS, TEXT, tint } from '../lib/theme.js'
+import { Modal, ModalActions, Button, INPUT_STYLE, LABEL_STYLE, DateInput, MONO } from './ui.jsx'
 import { isoToday } from '../lib/storage.js'
+import { einsatzTitel } from '../lib/einsatzTitel.js'
 
 const TIME_SLOTS = Array.from({ length: 96 }, (_, i) => {
   const h = Math.floor(i / 4), m = (i % 4) * 15
@@ -47,9 +48,9 @@ function TimePicker({ value, onChange }) {
       {open && (
         <div ref={listRef} style={{
           position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0, zIndex: 400,
-          background: CARD, border: `1px solid ${BORDER}`, borderRadius: 6,
+          background: CARD, border: `1px solid ${BORDER}`, borderRadius: RADIUS.md,
           maxHeight: 220, overflowY: 'auto',
-          boxShadow: '0 12px 32px rgba(0,0,0,0.55)',
+          boxShadow: ELEV[2],
         }}>
           {TIME_SLOTS.map(slot => {
             const sel = slot === value
@@ -103,14 +104,23 @@ function QuickProjectModal({ clients, onSave, onClose }) {
           <option value="">Kein Auftraggeber</option>
           {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
-        <input style={INPUT_STYLE} value={location} onChange={e => setLocation(e.target.value)} placeholder="Standort / Adresse" />
+        <input style={INPUT_STYLE} value={location} onChange={e => setLocation(e.target.value)} placeholder="Adresse" />
         <ModalActions onCancel={onClose} submitLabel="Anlegen" />
       </form>
     </Modal>
   )
 }
 
-export default function JobModal({ initialDate, initialJob, initialStartTime, initialEndTime, initialAssignedUsers, onSave, onClose, isRecurring = false }) {
+const CHECK_STYLE = { width: 16, height: 16, accentColor: A, cursor: 'pointer' }
+const HINWEIS = { fontSize: TEXT.xs, color: MUTED, marginTop: 4 }
+
+/**
+ * Einsatz anlegen und bearbeiten.
+ * Im Ruhezustand drei Angaben: Projekt, Tag, Team. Titel und Adresse kommen
+ * aus dem Projekt, die Farbe aus der Einsatzart. Alles Übrige steht hinter
+ * „Mehr Angaben“ und ist beim Bearbeiten offen, wenn dort etwas eingetragen ist.
+ */
+export default function JobModal({ initialDate, initialJob, initialStartTime, initialEndTime, initialAssignedUsers, onSave, onClose, mehrAngabenOffen = false }) {
   const { projects, clients, vehicles: VEHICLES } = useOps()
   const { user } = useAuth()
   const editing = !!initialJob
@@ -127,23 +137,48 @@ export default function JobModal({ initialDate, initialJob, initialStartTime, in
     try { return JSON.parse(localStorage.getItem('luma_tools_history') || '[]') } catch { return [] }
   })
 
-  const [form, setForm] = useState({
-    project_id: initialJob?.project_id || '',
-    title: initialJob?.title || '',
-    job_type: initialJob?.job_type || 'pflege',
-    date: initialJob?.date || initialDate || isoToday(),
-    date_end: initialJob?.date_end || '',
-    start_time: initialJob?.start_time || initialStartTime || '',
-    end_time: initialJob?.end_time || initialEndTime || '',
-    assigned_users: initialJob?.assigned_users || initialAssignedUsers || [],
-    vehicle_ids: initialJob?.vehicle_ids || (initialJob?.vehicle_id ? [initialJob.vehicle_id] : []),
-    location: initialJob?.location || '',
-    color: initialJob?.color || '',
-    tools: initialJob?.tools || [],
-    notes: initialJob?.notes || '',
-    interval_days: 14,
-    make_recurring: false,
+  const [form, setForm] = useState(() => {
+    const art = initialJob?.job_type || 'pflege'
+    const p = projects.find(x => x.id === initialJob?.project_id)
+    // Was dem Projekt entspricht, gilt als „aus dem Projekt“: das Feld bleibt
+    // leer und folgt dem Projekt weiter.
+    const titel = initialJob?.title || ''
+    const ort = initialJob?.location || ''
+    return {
+      project_id: initialJob?.project_id || '',
+      title: titel === einsatzTitel(art, p) ? '' : titel,
+      job_type: art,
+      date: initialJob?.date || initialDate || isoToday(),
+      date_end: initialJob?.date_end || '',
+      start_time: initialJob?.start_time || initialStartTime || '',
+      end_time: initialJob?.end_time || initialEndTime || '',
+      assigned_users: initialJob?.assigned_users || initialAssignedUsers || [],
+      vehicle_ids: initialJob?.vehicle_ids || (initialJob?.vehicle_id ? [initialJob.vehicle_id] : []),
+      location: ort && ort === (p?.location || '') ? '' : ort,
+      color: initialJob?.color || '',
+      tools: initialJob?.tools || [],
+      notes: initialJob?.notes || '',
+      interval_days: 14,
+      make_recurring: false,
+    }
   })
+
+  // Was hinter „Mehr Angaben“ eingetragen ist, in Alltagsworten.
+  const gesetzt = [
+    form.title && 'eigener Titel',
+    form.job_type !== 'pflege' && JOB_TYPES.find(t => t.id === form.job_type)?.label,
+    form.location && 'eigene Adresse',
+    form.date_end && 'mehrtägig',
+    (form.start_time || form.end_time) && [form.start_time, form.end_time].filter(Boolean).map(t => t.slice(0, 5)).join('–'),
+    form.vehicle_ids.length > 0 && (form.vehicle_ids.length === 1 ? '1 Fahrzeug' : `${form.vehicle_ids.length} Fahrzeuge`),
+    form.tools.length > 0 && 'Werkzeug',
+    form.notes && 'Notiz',
+    form.color && 'eigene Farbe',
+    form.make_recurring && 'wiederkehrend',
+  ].filter(Boolean)
+  // Beim Bearbeiten offen, wenn dort Werte stehen (die Einsatzart allein zählt
+  // nicht, sie steht schon im Kopf). Beim Anlegen zu.
+  const [mehr, setMehr] = useState(() => mehrAngabenOffen || (editing && gesetzt.some(g => g !== JOB_TYPES.find(t => t.id === form.job_type)?.label)))
 
   useEffect(() => {
     if (!locationOpen) return
@@ -172,7 +207,8 @@ export default function JobModal({ initialDate, initialJob, initialStartTime, in
     setLocationOpen(false)
   }
 
-  const typeColor = JOB_TYPES.find(t => t.id === form.job_type)?.color || A
+  const art = JOB_TYPES.find(t => t.id === form.job_type)
+  const typeColor = art?.color || A
 
   function toggleVehicle(id) {
     setForm(f => ({
@@ -215,13 +251,22 @@ export default function JobModal({ initialDate, initialJob, initialStartTime, in
     setForm(f => ({ ...f, tools: f.tools.filter((_, j) => j !== i) }))
   }
 
+  const proj = projects.find(p => p.id === form.project_id)
+  const clientOfProj = proj?.client_id ? clients.find(c => c.id === proj.client_id) : null
+  const clientName = clientOfProj?.name || proj?.client
+  const autoTitel = einsatzTitel(form.job_type, proj)
+  const titel = form.title.trim() || autoTitel
+  const projektAdresse = (proj?.location || '').trim()
+
   function handleSubmit(e) {
     e.preventDefault()
-    if (!form.project_id || !form.title || !form.date) return
-    if (toolInput.trim()) addTool(toolInput)
+    if (!form.project_id || !form.date) return
+    const offen = toolInput.trim()
+    const tools = offen && !form.tools.includes(offen) ? [...form.tools, offen] : form.tools
+    if (offen) addTool(offen)
     const jobData = {
       project_id: form.project_id,
-      title: form.title,
+      title: titel,
       job_type: form.job_type,
       date: form.date,
       date_end: form.date_end && form.date_end > form.date ? form.date_end : null,
@@ -230,9 +275,9 @@ export default function JobModal({ initialDate, initialJob, initialStartTime, in
       assigned_users: form.assigned_users,
       vehicle_ids: form.vehicle_ids,
       vehicle_id: form.vehicle_ids[0] || null,
-      location: form.location || null,
+      location: form.location.trim() || projektAdresse || null,
       color: form.color || null,
-      tools: form.tools,
+      tools,
       notes: form.notes,
       // Beim Bearbeiten den Status behalten. Früher stand hier fest 'planned':
       // wer an einem erledigten Einsatz nur eine Notiz änderte, setzte ihn
@@ -246,258 +291,266 @@ export default function JobModal({ initialDate, initialJob, initialStartTime, in
     }
   }
 
-  const proj = projects.find(p => p.id === form.project_id)
-  const clientOfProj = proj?.client_id ? clients.find(c => c.id === proj.client_id) : null
-  const clientName = clientOfProj?.name || proj?.client
+  const unterProjekt = [clientName, form.location.trim() || projektAdresse].filter(Boolean).join(' · ')
 
   return (
     <>
     <Modal
       eyebrow={editing ? 'Einsatz bearbeiten' : 'Neuer Einsatz'}
-      eyebrowColor={typeColor}
-      title={form.title || 'Titel eingeben…'}
+      title={proj ? titel : undefined}
       onClose={onClose}
-      maxWidth={580}
+      maxWidth={520}
     >
-        <form onSubmit={handleSubmit} style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <form onSubmit={handleSubmit} data-test="einsatz-formular" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 18 }}>
 
-          {/* Title */}
+          {/* 1 · Projekt */}
           <div>
-            <label style={LABEL_STYLE}>Titel *</label>
-            <input style={INPUT_STYLE} value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="z.B. Wochenpflege Microforest" required autoFocus={!editing} />
-          </div>
-
-          {/* Project + Type */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <div>
-              <label style={LABEL_STYLE}>Projekt *</label>
-              <select style={INPUT_STYLE} value={form.project_id}
-                onChange={e => {
-                  if (e.target.value === '__new__') { setShowQuickProject(true); return }
-                  setForm(f => ({ ...f, project_id: e.target.value }))
-                }} required>
-                <option value="">Projekt wählen</option>
-                {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                <option value="__new__">+ Neues Projekt anlegen</option>
-              </select>
-              {clientName && (
-                <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: `color-mix(in srgb, ${typeColor} 60%, transparent)`, marginTop: 4, paddingLeft: 2 }}>
-                  {clientName}
-                </div>
-              )}
-            </div>
-            <div>
-              <label style={LABEL_STYLE}>Typ &amp; Farbe</label>
-              <div style={{ display: 'flex', gap: 6, alignItems: 'stretch' }}>
-                <select style={{ ...INPUT_STYLE, flex: 1, borderColor: `color-mix(in srgb, ${typeColor} 38%, transparent)`, color: typeColor }} value={form.job_type} onChange={e => setForm(f => ({ ...f, job_type: e.target.value }))}>
-                  {JOB_TYPES.map(t => <option key={t.id} value={t.id} style={{ color: FG }}>{t.label}</option>)}
-                </select>
-                <div style={{ position: 'relative', flexShrink: 0 }}>
-                  <input
-                    type="color"
-                    value={form.color || '#67A469'}
-                    title={form.color ? 'Benutzerdefinierte Farbe — Doppelklick zum Zurücksetzen' : 'Klick für eigene Eventfarbe (überschreibt Projektfarbe)'}
-                    onChange={e => setForm(f => ({ ...f, color: e.target.value }))}
-                    onDoubleClick={() => setForm(f => ({ ...f, color: '' }))}
-                    style={{ width: 42, height: '100%', minHeight: 42, padding: 3, borderRadius: 6, border: `1px solid ${form.color ? form.color + '80' : BORDER}`, background: SURFACE, cursor: 'pointer', display: 'block' }}
-                  />
-                  {form.color && (
-                    <div style={{ position: 'absolute', top: -6, right: -6, width: 14, height: 14, borderRadius: '50%', background: '#7B766D', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: 9, color: '#fff', lineHeight: 1 }}
-                      onClick={() => setForm(f => ({ ...f, color: '' }))}>×</div>
-                  )}
-                </div>
-              </div>
-              {form.color && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, marginTop: 4 }}>Doppelklick auf Swatch → Projektfarbe</div>}
-            </div>
-          </div>
-
-          {/* Dates */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <div>
-              <label style={LABEL_STYLE}>Datum *</label>
-              <DateInput value={form.date}
-                onChange={v => setForm(f => ({ ...f, date: v, date_end: f.date_end && f.date_end < v ? '' : f.date_end }))}
-                required />
-            </div>
-            <div>
-              <label style={LABEL_STYLE}>Ende <span style={{ color: MUTED, fontWeight: 400, fontSize: 9 }}>(mehrtägig)</span></label>
-              <DateInput style={{ opacity: form.date_end ? 1 : 0.5 }} value={form.date_end} min={form.date}
-                onChange={v => setForm(f => ({ ...f, date_end: v }))} />
-            </div>
-          </div>
-
-          {/* All-day toggle + Times */}
-          <div>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', marginBottom: 10, width: 'fit-content' }}>
-              <input
-                type="checkbox"
-                checked={!form.start_time && !form.end_time}
-                onChange={e => {
-                  if (e.target.checked) setForm(f => ({ ...f, start_time: '', end_time: '' }))
-                  else setForm(f => ({ ...f, start_time: '09:00', end_time: '10:00' }))
-                }}
-                style={{ width: 16, height: 16, accentColor: A, cursor: 'pointer' }}
-              />
-              <span style={{ ...LABEL_STYLE, margin: 0 }}>Ganztägig</span>
-            </label>
-            {(form.start_time || form.end_time) && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                <div>
-                  <label style={LABEL_STYLE}>Von</label>
-                  <TimePicker value={form.start_time} onChange={v => setForm(f => ({ ...f, start_time: v }))} />
-                </div>
-                <div>
-                  <label style={LABEL_STYLE}>Bis</label>
-                  <TimePicker value={form.end_time} onChange={v => setForm(f => ({ ...f, end_time: v }))} />
-                </div>
+            <label htmlFor="einsatz-projekt" style={LABEL_STYLE}>Projekt</label>
+            <select id="einsatz-projekt" style={INPUT_STYLE} value={form.project_id} autoFocus={!editing}
+              onChange={e => {
+                if (e.target.value === '__new__') { setShowQuickProject(true); return }
+                setForm(f => ({ ...f, project_id: e.target.value }))
+              }} required>
+              <option value="">Projekt wählen</option>
+              {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+              <option value="__new__">+ Neues Projekt anlegen</option>
+            </select>
+            {unterProjekt && (
+              <div data-test="einsatz-aus-projekt" style={{ ...HINWEIS, display: 'flex', alignItems: 'center', gap: 5 }}>
+                {(form.location.trim() || projektAdresse) && <MapPin size={12} style={{ flexShrink: 0 }} />}
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{unterProjekt}</span>
               </div>
             )}
           </div>
 
-          {/* Location with Nominatim autocomplete */}
-          <div ref={locationRef}>
-            <label style={LABEL_STYLE}>Standort / Adresse</label>
-            <div style={{ position: 'relative' }}>
-              <MapPin size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: MUTED, pointerEvents: 'none', zIndex: 1 }} />
-              <input
-                style={{ ...INPUT_STYLE, paddingLeft: 34 }}
-                value={form.location}
-                onChange={e => handleLocationChange(e.target.value)}
-                onFocus={() => locationSuggestions.length > 0 && setLocationOpen(true)}
-                placeholder="Adresse eingeben…"
-                autoComplete="off"
-              />
-              {locationOpen && locationSuggestions.length > 0 && (
-                <div style={{
-                  position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0, zIndex: 500,
-                  background: CARD, border: `1px solid ${BORDER}`, borderRadius: 6,
-                  maxHeight: 220, overflowY: 'auto', boxShadow: '0 12px 32px rgba(0,0,0,0.55)',
-                }}>
-                  {locationSuggestions.map((item, i) => (
-                    <div key={i}
-                      onMouseDown={e => { e.preventDefault(); selectLocation(item) }}
-                      className="lu-option"
-                      style={{ padding: '9px 14px', borderBottom: i < locationSuggestions.length - 1 ? `1px solid ${BORDER}` : 'none' }}
-                    >
-                      <div style={{ fontSize: 13, color: FG, fontFamily: "'Geist', sans-serif", lineHeight: 1.3 }}>
-                        {item.address?.road ? `${item.address.road}${item.address.house_number ? ' ' + item.address.house_number : ''}` : item.display_name.split(',')[0]}
-                      </div>
-                      <div style={{ fontSize: 10, color: MUTED, fontFamily: "'Geist Mono', monospace", marginTop: 2 }}>
-                        {[item.address?.suburb, item.address?.city || item.address?.town, item.address?.postcode].filter(Boolean).join(', ')}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+          {/* 2 · Tag */}
+          <div>
+            <label style={LABEL_STYLE}>Tag</label>
+            <DateInput value={form.date}
+              onChange={v => setForm(f => ({ ...f, date: v, date_end: f.date_end && f.date_end < v ? '' : f.date_end }))}
+              required />
           </div>
 
-          {/* Team + Freelancer */}
+          {/* 3 · Team */}
           <div>
-            <label style={LABEL_STYLE}>Team &amp; Freelancer</label>
+            <label style={LABEL_STYLE}>Team</label>
             <PeoplePicker multi value={form.assigned_users}
               onChange={ids => setForm(f => ({ ...f, assigned_users: ids }))} />
           </div>
 
-          {/* Vehicles — multi-select pills */}
-          {VEHICLES.length > 0 && (
-            <div>
-              <label style={LABEL_STYLE}>Fahrzeuge</label>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {VEHICLES.map(v => {
-                  const active = form.vehicle_ids.includes(v.id)
-                  return (
-                    <button key={v.id} type="button" onClick={() => toggleVehicle(v.id)}
-                      style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 20, background: active ? `color-mix(in srgb, ${A} 9%, transparent)` : 'rgba(255,255,255,0.05)', border: `1px solid ${active ? `color-mix(in srgb, ${A} 44%, transparent)` : BORDER}`, cursor: 'pointer', transition: 'all 0.15s' }}>
-                      <span style={{ fontSize: 13, color: active ? A : MUTED }}>{v.name}</span>
-                      {v.plate && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: active ? `color-mix(in srgb, ${A} 60%, transparent)` : MUTED + '80' }}>{v.plate}</span>}
-                    </button>
-                  )
-                })}
+          {/* Mehr Angaben */}
+          <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 10 }}>
+            <button type="button" onClick={() => setMehr(m => !m)} aria-expanded={mehr} className="lu-tap" data-test="einsatz-mehr"
+              style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '6px 0', background: 'transparent', border: 'none', cursor: 'pointer', color: FG, fontSize: TEXT.base, fontWeight: 500, textAlign: 'left' }}>
+              {mehr ? <ChevronUp size={15} color={MUTED} /> : <ChevronDown size={15} color={MUTED} />}
+              <span style={{ flexShrink: 0 }}>Mehr Angaben</span>
+              {!mehr && (
+                <span style={{ color: MUTED, fontWeight: 400, fontSize: TEXT.sm, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>
+                  {gesetzt.length ? gesetzt.join(', ') : 'Uhrzeit, Fahrzeug, Notiz, Wiederholung'}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {mehr && (
+            <div data-test="einsatz-mehr-bereich" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+
+              {/* Titel */}
+              <div>
+                <label htmlFor="einsatz-titel" style={LABEL_STYLE}>Titel</label>
+                <input id="einsatz-titel" style={INPUT_STYLE} value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder={autoTitel} />
+                <div style={HINWEIS}>Leer lassen, dann heißt der Einsatz „{autoTitel}“.</div>
               </div>
-            </div>
-          )}
 
-          {/* Tools — tag input with autocomplete */}
-          <div>
-            <label style={LABEL_STYLE}>Werkzeug / Material</label>
-            <div
-              style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, padding: '7px 10px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 6, cursor: 'text', minHeight: 42 }}
-              onClick={() => document.getElementById('luma-tool-input').focus()}
-            >
-              {form.tools.map((t, i) => (
-                <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 8px', borderRadius: 12, background: A08, border: `1px solid color-mix(in srgb, ${A} 19%, transparent)`, fontSize: 12, color: FG, flexShrink: 0 }}>
-                  {t}
-                  <button type="button" onClick={e => { e.stopPropagation(); removeTool(i) }}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: MUTED, padding: 0, display: 'flex', alignItems: 'center', lineHeight: 1 }}>
-                    <X size={10} />
-                  </button>
-                </span>
-              ))}
-              <input
-                id="luma-tool-input"
-                list="luma-tools-history"
-                value={toolInput}
-                onChange={handleToolChange}
-                onKeyDown={handleToolKey}
-                onBlur={() => { if (toolInput.trim()) addTool(toolInput) }}
-                placeholder={form.tools.length === 0 ? 'Sense, Schubkarre, Mulch…' : ''}
-                style={{ border: 'none', background: 'transparent', outline: 'none', color: FG, fontFamily: "'Geist', sans-serif", fontSize: 13, flexGrow: 1, minWidth: 100, padding: '2px 2px' }}
-              />
-              <datalist id="luma-tools-history">
-                {toolsHistory.filter(t => !form.tools.includes(t)).map(t => <option key={t} value={t} />)}
-              </datalist>
-            </div>
-            <div style={{ fontSize: 10, color: MUTED, marginTop: 4, fontFamily: "'Geist Mono', monospace", letterSpacing: '0.05em' }}>Enter oder Komma → Tag hinzufügen · Backspace → letztes entfernen</div>
-          </div>
-
-          {/* Notes */}
-          <div>
-            <label style={LABEL_STYLE}>Notizen</label>
-            <textarea style={{ ...INPUT_STYLE, resize: 'vertical', minHeight: 72 }} value={form.notes}
-              onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="…" />
-          </div>
-
-          {/* Recurring toggle */}
-          {!initialJob?.recurring_template_id && (
-            <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 16 }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
-                <div onClick={() => setForm(f => ({ ...f, make_recurring: !f.make_recurring }))}
-                  style={{ width: 36, height: 20, borderRadius: 10, background: form.make_recurring ? A : 'rgba(255,255,255,0.1)', position: 'relative', transition: 'background 0.2s', flexShrink: 0, cursor: 'pointer' }}>
-                  <div style={{ position: 'absolute', top: 2, left: form.make_recurring ? 18 : 2, width: 16, height: 16, borderRadius: '50%', background: '#fff', transition: 'left 0.2s' }} />
+              {/* Einsatzart: bestimmt die Farbe */}
+              <div>
+                <label htmlFor="einsatz-art" style={LABEL_STYLE}>Einsatzart</label>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: RADIUS.pill, background: form.color || typeColor, flexShrink: 0 }} />
+                  <select id="einsatz-art" style={{ ...INPUT_STYLE, flex: 1 }} value={form.job_type} onChange={e => setForm(f => ({ ...f, job_type: e.target.value }))}>
+                    {JOB_TYPES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
+                  </select>
                 </div>
-                <span style={{ fontSize: 13, color: form.make_recurring ? FG : MUTED, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Repeat size={13} /> Wiederkehrender Einsatz
-                </span>
-              </label>
-              {form.make_recurring && (
-                <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <span style={{ fontSize: 13, color: MUTED }}>Alle</span>
-                  <input type="number" min="1" max="365"
-                    style={{ ...INPUT_STYLE, width: 72 }}
-                    value={form.interval_days}
-                    onChange={e => setForm(f => ({ ...f, interval_days: e.target.value }))} />
-                  <span style={{ fontSize: 13, color: MUTED }}>Tage</span>
+                {form.color && (
+                  <div style={{ ...HINWEIS, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                    <span>Dieser Einsatz hat eine eigene Farbe.</span>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setForm(f => ({ ...f, color: '' }))}>Farbe der Einsatzart nehmen</Button>
+                  </div>
+                )}
+              </div>
+
+              {/* Adresse */}
+              <div ref={locationRef}>
+                <label htmlFor="einsatz-adresse" style={LABEL_STYLE}>Adresse</label>
+                <div style={{ position: 'relative' }}>
+                  <MapPin size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: MUTED, pointerEvents: 'none', zIndex: 1 }} />
+                  <input
+                    id="einsatz-adresse"
+                    style={{ ...INPUT_STYLE, paddingLeft: 34 }}
+                    value={form.location}
+                    onChange={e => handleLocationChange(e.target.value)}
+                    onFocus={() => locationSuggestions.length > 0 && setLocationOpen(true)}
+                    placeholder={projektAdresse || 'Adresse eingeben'}
+                    autoComplete="off"
+                  />
+                  {locationOpen && locationSuggestions.length > 0 && (
+                    <div style={{
+                      position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0, zIndex: 500,
+                      background: CARD, border: `1px solid ${BORDER}`, borderRadius: RADIUS.md,
+                      maxHeight: 220, overflowY: 'auto', boxShadow: ELEV[2],
+                    }}>
+                      {locationSuggestions.map((item, i) => (
+                        <div key={i}
+                          onMouseDown={e => { e.preventDefault(); selectLocation(item) }}
+                          className="lu-option"
+                          style={{ padding: '9px 14px', borderBottom: i < locationSuggestions.length - 1 ? `1px solid ${BORDER}` : 'none' }}
+                        >
+                          <div style={{ fontSize: 13, color: FG, lineHeight: 1.3 }}>
+                            {item.address?.road ? `${item.address.road}${item.address.house_number ? ' ' + item.address.house_number : ''}` : item.display_name.split(',')[0]}
+                          </div>
+                          <div style={{ fontSize: 10, color: MUTED, fontFamily: MONO, marginTop: 2 }}>
+                            {[item.address?.suburb, item.address?.city || item.address?.town, item.address?.postcode].filter(Boolean).join(', ')}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {projektAdresse && <div style={HINWEIS}>Leer lassen, dann gilt die Adresse des Projekts.</div>}
+              </div>
+
+              {/* Mehrtägig */}
+              <div>
+                <label style={LABEL_STYLE}>Letzter Tag, wenn der Einsatz mehrere Tage dauert</label>
+                <DateInput value={form.date_end} min={form.date}
+                  onChange={v => setForm(f => ({ ...f, date_end: v }))} />
+              </div>
+
+              {/* Uhrzeit */}
+              <div>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', width: 'fit-content' }}>
+                  <input
+                    type="checkbox" data-test="einsatz-uhrzeit"
+                    checked={!!(form.start_time || form.end_time)}
+                    onChange={e => {
+                      if (e.target.checked) setForm(f => ({ ...f, start_time: '09:00', end_time: '10:00' }))
+                      else setForm(f => ({ ...f, start_time: '', end_time: '' }))
+                    }}
+                    style={CHECK_STYLE}
+                  />
+                  <span style={{ fontSize: TEXT.base, color: FG }}>Feste Uhrzeit</span>
+                </label>
+                {(form.start_time || form.end_time) && (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 10 }}>
+                    <div>
+                      <label style={LABEL_STYLE}>Von</label>
+                      <TimePicker value={form.start_time} onChange={v => setForm(f => ({ ...f, start_time: v }))} />
+                    </div>
+                    <div>
+                      <label style={LABEL_STYLE}>Bis</label>
+                      <TimePicker value={form.end_time} onChange={v => setForm(f => ({ ...f, end_time: v }))} />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Fahrzeuge */}
+              {VEHICLES.length > 0 && (
+                <div>
+                  <label style={LABEL_STYLE}>Fahrzeuge</label>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    {VEHICLES.map(v => {
+                      const active = form.vehicle_ids.includes(v.id)
+                      return (
+                        <button key={v.id} type="button" onClick={() => toggleVehicle(v.id)} aria-pressed={active} className="lu-tap"
+                          style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: RADIUS.pill, background: active ? tint(A, 9) : SURFACE, border: `1px solid ${active ? tint(A, 44) : BORDER}`, cursor: 'pointer' }}>
+                          <span style={{ fontSize: 13, color: active ? A : MUTED }}>{v.name}</span>
+                          {v.plate && <span style={{ fontFamily: MONO, fontSize: 10, color: active ? tint(A, 60) : MUTED }}>{v.plate}</span>}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Werkzeug */}
+              <div>
+                <label htmlFor="luma-tool-input" style={LABEL_STYLE}>Werkzeug und Material</label>
+                <div
+                  style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, padding: '7px 10px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: RADIUS.md, cursor: 'text', minHeight: 42 }}
+                  onClick={() => document.getElementById('luma-tool-input').focus()}
+                >
+                  {form.tools.map((t, i) => (
+                    <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 8px', borderRadius: RADIUS.pill, background: A08, border: `1px solid ${tint(A, 19)}`, fontSize: 12, color: FG, flexShrink: 0 }}>
+                      {t}
+                      <button type="button" aria-label={`${t} entfernen`} onClick={e => { e.stopPropagation(); removeTool(i) }}
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: MUTED, padding: 0, display: 'flex', alignItems: 'center', lineHeight: 1 }}>
+                        <X size={10} />
+                      </button>
+                    </span>
+                  ))}
+                  <input
+                    id="luma-tool-input"
+                    list="luma-tools-history"
+                    value={toolInput}
+                    onChange={handleToolChange}
+                    onKeyDown={handleToolKey}
+                    onBlur={() => { if (toolInput.trim()) addTool(toolInput) }}
+                    placeholder={form.tools.length === 0 ? 'Sense, Schubkarre, Mulch' : ''}
+                    style={{ border: 'none', background: 'transparent', outline: 'none', color: FG, fontSize: 13, flexGrow: 1, minWidth: 100, padding: '2px 2px' }}
+                  />
+                  <datalist id="luma-tools-history">
+                    {toolsHistory.filter(t => !form.tools.includes(t)).map(t => <option key={t} value={t} />)}
+                  </datalist>
+                </div>
+                <div style={HINWEIS}>Mehrere mit Komma oder Eingabetaste trennen.</div>
+              </div>
+
+              {/* Notiz */}
+              <div>
+                <label htmlFor="einsatz-notiz" style={LABEL_STYLE}>Notiz</label>
+                <textarea id="einsatz-notiz" style={{ ...INPUT_STYLE, resize: 'vertical', minHeight: 72 }} value={form.notes}
+                  onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} />
+              </div>
+
+              {/* Wiederholung */}
+              {!initialJob?.recurring_template_id && (
+                <div>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', width: 'fit-content' }}>
+                    <input type="checkbox" checked={form.make_recurring} data-test="einsatz-wiederkehrend"
+                      onChange={e => setForm(f => ({ ...f, make_recurring: e.target.checked }))} style={CHECK_STYLE} />
+                    <span style={{ fontSize: TEXT.base, color: FG, display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <Repeat size={13} color={MUTED} /> Wiederholt sich
+                    </span>
+                  </label>
+                  {form.make_recurring && (
+                    <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
+                      <span style={{ fontSize: 13, color: MUTED }}>alle</span>
+                      <input type="number" min="1" max="365" aria-label="Abstand in Tagen"
+                        style={{ ...INPUT_STYLE, width: 80 }}
+                        value={form.interval_days}
+                        onChange={e => setForm(f => ({ ...f, interval_days: e.target.value }))} />
+                      <span style={{ fontSize: 13, color: MUTED }}>Tage</span>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
           )}
 
-          {/* Photos (edit only) */}
+          {/* Fotos (nur am gespeicherten Einsatz) */}
           {editing && initialJob?.id && (
             <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 16 }}>
               <JobPhotos jobId={initialJob.id} uploadedBy={user?.id || 'unknown'} />
             </div>
           )}
 
-          {/* Actions */}
-          <ModalActions onCancel={onClose} submitLabel={editing ? 'Speichern' : form.make_recurring ? 'Vorlage erstellen' : 'Einsatz anlegen'}
+          <ModalActions onCancel={onClose} submitLabel={editing ? 'Speichern' : form.make_recurring ? 'Wiederholung anlegen' : 'Einsatz anlegen'}
             left={abschliessbar ? (
-              <button type="button" onClick={() => setAbschluss(true)} className="lu-btn-ghost"
-                title="Stunden je Person auf diesen Einsatz buchen und ihn als erledigt markieren"
-                style={{ padding: '7px 14px', borderRadius: 8, border: `1px solid ${BORDER}`, background: 'transparent', color: A, cursor: 'pointer', fontSize: 13, fontWeight: 500 }}>
-                Einsatz abschließen
-              </button>
+              <Button type="button" variant="subtle" onClick={() => setAbschluss(true)}
+                title="Stunden je Person auf diesen Einsatz buchen und ihn als erledigt markieren">
+                Abschließen
+              </Button>
             ) : null} />
         </form>
     </Modal>
