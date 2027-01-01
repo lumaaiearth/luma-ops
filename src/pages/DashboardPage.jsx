@@ -4,13 +4,13 @@ import { useOps } from '../context/OpsContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useWeather } from '../context/WeatherContext.jsx'
 import { A, SURFACE_2, BORDER, FG, MUTED, OK, WARN, DANGER, INFO, TEXT, SPACE } from '../lib/theme.js'
-import { StatCard, EmptyState, Avatar, Panel, DataTable, ListRow, Badge, Tabs, Button, Skeleton, ListeLaedt, SANS } from '../components/ui.jsx'
+import { EmptyState, Avatar, Panel, PanelLink, DataTable, ListRow, Badge, Tabs, Button, Skeleton, ListeLaedt } from '../components/ui.jsx'
 import DashboardAnalytics from '../components/DashboardAnalytics.jsx'
 import { JOB_TYPES, TASK_STATUSES, TASK_PRIORITIES } from '../data/seed.js'
 import { findPerson, peopleForIds, avatarFor } from '../lib/people.js'
 import { sb } from '../lib/supabase.js'
 import { isoToday, addDays, formatDate } from '../lib/storage.js'
-import { AlertTriangle, CheckCircle2, Repeat, Droplets, Umbrella, Sun as SunIcon, ListTodo, ChevronRight, CalendarDays, Users, Radio, Radar, Briefcase, Sprout } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Repeat, Droplets, Umbrella, Sun as SunIcon, ListTodo, ChevronRight, CalendarDays } from 'lucide-react'
 
 const TASK_S = Object.fromEntries(TASK_STATUSES.map(s => [s.id, s]))
 const TASK_P = Object.fromEntries(TASK_PRIORITIES.map(p => [p.id, p]))
@@ -27,6 +27,9 @@ const WEATHER_STATUS_LABELS = { good: 'Gut', mixed: 'Gemischt', warn: 'Warnung',
 /* Lucide setzt `color` als SVG-Attribut — dort greift var() nicht.
    Über style.color erbt das Icon die Farbe via currentColor korrekt. */
 const iconColor = c => ({ color: c })
+
+/** Zahl mit dem passenden Wort: „1 Einsatz“, „2 Einsätze“. */
+const anzahl = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`
 
 /* ─── Wetter ─────────────────────────────────────────────────────────────── */
 
@@ -72,11 +75,10 @@ function WeatherStrip({ isMobile }) {
     <Panel
       title={`Wetter · ${WEATHER_CITY}`}
       action={
-        <button onClick={() => setExpanded(v => !v)}
-          style={{ display: 'flex', alignItems: 'center', gap: 2, background: 'none', border: 'none', color: A, cursor: 'pointer', fontSize: TEXT.xs, fontFamily: SANS, fontWeight: 500 }}>
-          {expanded ? 'Details ausblenden' : '7-Tage-Details'}
+        <PanelLink onClick={() => setExpanded(v => !v)} aria-expanded={expanded}>
+          {expanded ? 'Weniger' : 'Mehr zum Wetter heute'}
           <ChevronRight size={13} style={{ transform: expanded ? 'rotate(-90deg)' : 'rotate(90deg)', transition: 'transform 0.15s' }} />
-        </button>
+        </PanelLink>
       }
       style={{ marginBottom: SPACE[5] }}>
 
@@ -101,10 +103,10 @@ function WeatherStrip({ isMobile }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: SPACE[2], padding: `${SPACE[3]} ${SPACE[4]}`, marginLeft: 'auto', borderLeft: `1px solid ${BORDER}`, flexShrink: 0 }}>
           {warnDays.length > 0 ? (
             <Badge color={STATUS_COLOR[warnDays[0].status]} icon={AlertTriangle}>
-              {warnDays.length} {warnDays.length === 1 ? 'Warntag' : 'Warntage'}
+              {anzahl(warnDays.length, 'Warntag', 'Warntage')}
             </Badge>
           ) : (
-            <Badge color={OK} icon={CheckCircle2}>7 Tage ohne Warnung</Badge>
+            <Badge color={OK} icon={CheckCircle2}>{rest.length === 1 ? 'Morgen ohne Warnung' : `${rest.length} Tage ohne Warnung`}</Badge>
           )}
         </div>
       </div>
@@ -182,11 +184,6 @@ export default function DashboardPage() {
 
   const todayJobs = jobs.filter(j => j.date === today)
   const tomorrowJobs = jobs.filter(j => j.date === tomorrow)
-  const weekJobs = jobs.filter(j => j.date >= today && j.date <= addDays(today, 7))
-  // Trend: kommende 7 Tage vs. vergangene 7 Tage
-  const prevWeekJobs = jobs.filter(j => j.date >= addDays(today, -7) && j.date < today)
-  const weekTrend = weekJobs.length - prevWeekJobs.length
-  const myJobs = weekJobs.filter(j => (j.assigned_users || []).some(istIch))
   const criticalSensors = sensors.filter(s => s.status === 'critical')
   const warningSensors = sensors.filter(s => s.status === 'warning')
 
@@ -204,8 +201,15 @@ export default function DashboardPage() {
     .filter(t => t.due_date && t.due_date <= today)
     .sort((a, b) => a.due_date.localeCompare(b.due_date))
 
+  // Jede Information steht einmal (S16): der Satz zählt, „Heute“ zeigt, was
+  // heute ansteht, die beiden Listen darunter zeigen nur, was danach kommt.
+  const heuteIds = new Set(dueTasks.map(t => t.id))
+  const meineSpaeter = myOpenTasks.filter(t => !heuteIds.has(t.id))
+  const meineHeute = myOpenTasks.length - meineSpaeter.length
+  const sensorAuffaellig = criticalSensors.length + warningSensors.length
+
   const upcoming = jobs
-    .filter(j => j.date >= today && j.status !== 'done' && j.status !== 'cancelled')
+    .filter(j => j.date > today && j.status !== 'done' && j.status !== 'cancelled')
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 8)
 
@@ -217,15 +221,12 @@ export default function DashboardPage() {
   // Spalten der Einsatzliste — eine Definition statt handgebauter Zeilen
   const jobColumns = [
     {
-      key: 'date', label: 'Termin', width: 96, mono: true,
-      render: j => {
-        const isToday = j.date === today
-        return (
-          <span style={{ color: isToday ? A : MUTED, fontWeight: isToday ? 700 : 400 }}>
-            {isToday ? 'Heute' : j.date === tomorrow ? 'Morgen' : formatDate(j.date)}
-          </span>
-        )
-      },
+      key: 'date', label: 'Termin', width: 120, mono: true,
+      render: j => (
+        <span style={{ color: j.date === tomorrow ? FG : MUTED, fontWeight: j.date === tomorrow ? 600 : 400 }}>
+          {j.date === tomorrow ? 'Morgen' : formatDate(j.date)}
+        </span>
+      ),
     },
     {
       key: 'title', label: 'Einsatz',
@@ -294,53 +295,31 @@ export default function DashboardPage() {
       {view === 'auswertung' ? <DashboardAnalytics isMobile={isMobile} /> : laedt ? (
         <div data-test="dashboard-laedt">
           <Skeleton width="min(520px, 80%)" height={22} style={{ margin: '18px 0' }} />
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(3, minmax(170px, 240px))', gap: SPACE[3], marginBottom: SPACE[5] }}>
-            {[0, 1, 2].map(i => <Skeleton key={i} height={84} />)}
-          </div>
           <ListeLaedt zeilen={4} />
         </div>
       ) : (
       <>
-      {/* Erst ein Satz zum Stand, dann nur die Kennzahlen, die etwas sagen (Vergleichsstudie, Maßnahme 6).
-          Sensoren, MANA™ und Pflege erscheinen als Kachel nur, wenn dort etwas ansteht. */}
-      <p data-test="stand-satz" style={{ margin: '18px 0 18px', fontSize: isMobile ? 17 : 20, lineHeight: 1.4, color: 'var(--luma-fg)', maxWidth: 760, letterSpacing: '-0.01em' }}>
-        Heute {todayJobs.length === 1 ? <><b>1</b> Einsatz</> : <><b>{todayJobs.length}</b> Einsätze</>}, morgen <b>{tomorrowJobs.length}</b>.{' '}
+      {/* Ein Satz zum Stand, ohne Kacheln: sie wiederholten, was der Satz sagt und die Listen zeigen (S16).
+          MANA™ und Pflege melden sich nur, wenn dort etwas ansteht, und führen dorthin. */}
+      <p data-test="stand-satz" style={{ margin: `18px 0 ${SPACE[2]}`, fontSize: isMobile ? 17 : 20, lineHeight: 1.4, color: FG, maxWidth: 760, letterSpacing: '-0.01em' }}>
+        {todayJobs.length === 0 ? 'Heute kein Einsatz' : <>Heute <b>{todayJobs.length}</b> {todayJobs.length === 1 ? 'Einsatz' : 'Einsätze'}</>}, morgen {tomorrowJobs.length === 0 ? 'keiner' : <b>{tomorrowJobs.length}</b>}.{' '}
         {myOpenTasks.length === 0 ? 'Für dich ist keine Aufgabe offen.' : <>Für dich {myOpenTasks.length === 1 ? 'ist' : 'sind'} <b>{myOpenTasks.length}</b> {myOpenTasks.length === 1 ? 'Aufgabe' : 'Aufgaben'} offen{overdueTasks.length > 0 ? <>, <b style={{ color: DANGER }}>{overdueTasks.length} überfällig</b></> : null}.</>}{' '}
-        {sensors.length > 0 && (criticalSensors.length + warningSensors.length === 0 ? 'Alle Sensoren sind im Rahmen.' : <><b style={{ color: criticalSensors.length ? DANGER : WARN }}>{criticalSensors.length + warningSensors.length}</b> {criticalSensors.length + warningSensors.length === 1 ? 'Sensor meldet' : 'Sensoren melden'} Auffälligkeiten.</>)}
+        {sensors.length > 0 && (sensorAuffaellig === 0 ? 'Alle Sensoren sind im Rahmen.' : <><b style={{ color: criticalSensors.length ? DANGER : WARN }}>{sensorAuffaellig}</b> {sensorAuffaellig === 1 ? 'Sensor meldet eine Auffälligkeit.' : 'Sensoren melden Auffälligkeiten.'}</>)}
       </p>
-      {/* Kacheln nur, wenn es etwas zu zählen gibt: drei Nullen sagen nichts, was der Satz nicht schon sagt. */}
-      {(todayJobs.length + weekJobs.length + openTasks.length + criticalSensors.length + warningSensors.length + (manaCount || 0) + (pflegeDue?.due || 0)) > 0 && (
-      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(auto-fit, minmax(170px, 240px))', gap: SPACE[3], marginBottom: SPACE[5] }}>
-        <StatCard icon={CalendarDays} label="Heute" value={todayJobs.length}
-          sub={`${todayJobs.filter(j => j.status === 'done').length} erledigt`}
-          onClick={() => navigate(`/calendar?date=${today}`)} />
-        <StatCard icon={Briefcase} label="Nächste 7 Tage" value={weekJobs.length} sub={`${myJobs.length} für mich`}
-          delta={{ value: Math.abs(weekTrend), dir: weekTrend > 0 ? 'up' : weekTrend < 0 ? 'down' : 'flat' }}
-          onClick={() => navigate('/jobs')} />
-        <StatCard icon={ListTodo} label="Offene Aufgaben" value={openTasks.length}
-          sub={overdueTasks.length > 0 ? `${overdueTasks.length} überfällig` : `${myOpenTasks.length} für mich`}
-          color={overdueTasks.length > 0 ? DANGER : undefined}
-          onClick={() => navigate('/tasks')} />
-        {criticalSensors.length + warningSensors.length > 0 && (
-          <StatCard icon={Radio} label="Sensoren" value={criticalSensors.length + warningSensors.length}
-            sub={criticalSensors.length > 0 ? `${criticalSensors.length} kritisch` : 'Warnung'}
-            color={criticalSensors.length > 0 ? DANGER : WARN}
-            onClick={() => navigate('/sensors')} />)}
+      <div data-test="stand-hinweise" style={{ display: 'flex', flexWrap: 'wrap', columnGap: SPACE[5], rowGap: 0, marginBottom: SPACE[5], minHeight: SPACE[2] }}>
         {manaCount > 0 && (
-          <StatCard icon={Radar} label="MANA™" value={manaCount} sub="relevante Ausschreibungen"
-            onClick={() => navigate('/mana')} />)}
+          <PanelLink icon={ChevronRight} onClick={() => navigate('/mana')} style={{ fontSize: TEXT.sm }}>
+            {manaCount === 1 ? '1 passende Ausschreibung in MANA™' : `${manaCount} passende Ausschreibungen in MANA™`}
+          </PanelLink>)}
         {pflegeDue?.due > 0 && (
-          <StatCard icon={Sprout} label="Pflegegänge" value={pflegeDue.due}
-            sub={pflegeDue.overdue > 0 ? `${pflegeDue.overdue} überfällig` : 'fällig (2 Wochen)'}
-            color={pflegeDue.overdue > 0 ? DANGER : undefined}
-            onClick={() => navigate('/pflege')} />)}
+          <PanelLink icon={ChevronRight} onClick={() => navigate('/pflege')} style={{ fontSize: TEXT.sm, color: pflegeDue.overdue > 0 ? DANGER : undefined }}>
+            {pflegeDue.due === 1 ? '1 Pflegegang steht an' : `${pflegeDue.due} Pflegegänge stehen an`}{pflegeDue.overdue > 0 ? `, ${pflegeDue.overdue} überfällig` : ''}
+          </PanelLink>)}
       </div>
-      )}
 
       {/* Alarme zuerst — was heute kaputt ist, gehört nach oben */}
       {alerts.length > 0 && (
-        <Panel title="Sensoralarme" style={{ marginBottom: SPACE[5] }}
-          action={<Badge color={criticalSensors.length > 0 ? DANGER : WARN}>{alerts.length} offen</Badge>}>
+        <Panel title="Sensoralarme" style={{ marginBottom: SPACE[5] }}>
           {alerts.map(({ s, level }) => {
             const c = level === 'crit' ? DANGER : WARN
             const project = projects.find(p => p.id === s.project_id)
@@ -362,8 +341,7 @@ export default function DashboardPage() {
 
       {/* Heute — Einsätze und fällige Aufgaben in einer Liste */}
       {(todayJobs.length > 0 || dueTasks.length > 0) && (
-        <Panel title="Heute fällig" style={{ marginBottom: SPACE[5] }}
-          action={<span style={{ fontSize: TEXT.xs, color: MUTED }}>{todayJobs.length + dueTasks.length} Einträge</span>}>
+        <Panel title="Heute" data-test="heute-liste" style={{ marginBottom: SPACE[5] }}>
           {todayJobs.map(job => {
             const type = JOB_TYPES.find(t => t.id === job.job_type)
             const project = projects.find(p => p.id === job.project_id)
@@ -413,16 +391,11 @@ export default function DashboardPage() {
 
       <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'minmax(0, 1fr) 340px', gap: SPACE[5], alignItems: 'start' }}>
 
-        {/* Anstehende Einsätze — auf dem Desktop als echte Tabelle */}
-        <Panel title="Anstehende Einsätze"
-          action={
-            <button onClick={() => navigate('/jobs')}
-              style={{ display: 'flex', alignItems: 'center', gap: 2, background: 'none', border: 'none', color: A, cursor: 'pointer', fontSize: TEXT.xs, fontFamily: SANS, fontWeight: 500 }}>
-              Alle Einsätze <ChevronRight size={13} />
-            </button>
-          }>
+        {/* Die nächsten Einsätze ab morgen — auf dem Desktop als echte Tabelle */}
+        <Panel title="Die nächsten Einsätze" data-test="naechste-einsaetze"
+          action={<PanelLink icon={ChevronRight} onClick={() => navigate('/jobs')}>Alle Einsätze</PanelLink>}>
           {upcoming.length === 0 ? (
-            <EmptyState icon={CalendarDays} title="Kein Einsatz geplant"
+            <EmptyState icon={CalendarDays} title={todayJobs.length > 0 ? 'Nach heute ist kein Einsatz geplant' : 'Kein Einsatz geplant'}
               hint="Hier stehen die nächsten acht Einsätze mit Termin, Projekt und Team. Sie erscheinen, sobald ein Einsatz geplant ist."
               action={<Button variant="ghost" onClick={() => navigate('/jobs')}>Einsatz planen</Button>}
               style={{ border: 'none' }} />
@@ -431,15 +404,14 @@ export default function DashboardPage() {
               const type = JOB_TYPES.find(t => t.id === job.job_type)
               const project = projects.find(p => p.id === job.project_id)
               const assignees = peopleForIds(job.assigned_users)
-              const isToday = job.date === today
               return (
                 <ListRow key={job.id} accent={type?.color || A} onClick={() => navigate(`/jobs?open=${job.id}`)}
                   style={{ alignItems: 'flex-start' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: TEXT.base, fontWeight: 500, color: FG, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{job.title}</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: SPACE[2], marginTop: SPACE[1] }}>
-                      <span className="lu-num" style={{ fontSize: TEXT.xs, color: isToday ? A : MUTED, fontWeight: isToday ? 700 : 400 }}>
-                        {isToday ? 'Heute' : job.date === tomorrow ? 'Morgen' : formatDate(job.date)}
+                      <span className="lu-num" style={{ fontSize: TEXT.xs, color: job.date === tomorrow ? FG : MUTED, fontWeight: job.date === tomorrow ? 600 : 400 }}>
+                        {job.date === tomorrow ? 'Morgen' : formatDate(job.date)}
                       </span>
                       {project && <span style={{ fontSize: TEXT.xs, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{project.name}</span>}
                     </div>
@@ -468,18 +440,13 @@ export default function DashboardPage() {
         {/* Rechte Spalte: meine Aufgaben + wiederkehrende Einsätze */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: SPACE[5] }}>
 
-          <Panel title="Meine Aufgaben"
-            action={
-              <button onClick={() => navigate('/tasks')}
-                style={{ display: 'flex', alignItems: 'center', gap: 2, background: 'none', border: 'none', color: A, cursor: 'pointer', fontSize: TEXT.xs, fontFamily: SANS, fontWeight: 500 }}>
-                Alle <ChevronRight size={13} />
-              </button>
-            }>
-            {myOpenTasks.length === 0 ? (
-              <EmptyState icon={CheckCircle2} title="Nichts offen für dich"
-                hint="Hier steht, was dir zugewiesen ist. Neues erscheint von selbst."
+          <Panel title={meineHeute > 0 ? 'Meine Aufgaben danach' : 'Meine Aufgaben'} data-test="meine-aufgaben"
+            action={<PanelLink icon={ChevronRight} onClick={() => navigate('/tasks')}>Alle Aufgaben</PanelLink>}>
+            {meineSpaeter.length === 0 ? (
+              <EmptyState icon={CheckCircle2} title={meineHeute > 0 ? 'Sonst nichts offen für dich' : 'Nichts offen für dich'}
+                hint={meineHeute > 0 ? 'Was heute fällig ist, steht oben unter „Heute“.' : 'Hier steht, was dir zugewiesen ist. Neues erscheint von selbst.'}
                 style={{ border: 'none', padding: '24px 16px' }} />
-            ) : myOpenTasks.slice(0, 6).map(t => {
+            ) : meineSpaeter.slice(0, 6).map(t => {
               const st = TASK_S[t.status]
               const prio = TASK_P[t.priority]
               const project = projects.find(p => p.id === t.project_id)
@@ -519,12 +486,12 @@ export default function DashboardPage() {
                     <div style={{ fontSize: TEXT.base, fontWeight: 500, color: FG, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</div>
                     <div style={{ fontSize: TEXT.xs, color: overdue ? DANGER : MUTED, marginTop: SPACE[1] }}>
                       {overdue
-                        ? `${Math.abs(daysUntil)} Tage überfällig`
-                        : daysUntil === 0 ? 'Heute fällig' : `in ${daysUntil} Tagen`}
+                        ? `${anzahl(Math.abs(daysUntil), 'Tag', 'Tage')} überfällig`
+                        : daysUntil === 0 ? 'Heute fällig' : daysUntil === 1 ? 'morgen' : `in ${daysUntil} Tagen`}
                       {project ? ` · ${project.name}` : ''}
                     </div>
                   </div>
-                  <span className="lu-num" style={{ fontSize: TEXT.xs, color: MUTED, flexShrink: 0 }}>alle {r.interval_days}d</span>
+                  <span className="lu-num" style={{ fontSize: TEXT.xs, color: MUTED, flexShrink: 0 }}>{r.interval_days === 1 ? 'täglich' : `alle ${r.interval_days} Tage`}</span>
                 </ListRow>
               )
             })}
