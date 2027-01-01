@@ -2,6 +2,7 @@
 // Monatskalender. Grundlage für Pflegeverträge und Angebotskalkulation.
 // Datengrundlage: lib/carePlan.js.
 import { useMemo, useState } from 'react'
+import { Check } from 'lucide-react'
 import { A, A14, A20, BORDER, FG, MUTED } from '../lib/theme.js'
 import { buildCarePlan, fmtDauer } from '../lib/carePlan.js'
 
@@ -19,7 +20,7 @@ export default function CarePlanView({ plan = [], area_m2 = null, site = null, s
 
   return (
     <div style={card}>
-      <div style={hd}>🧰 Pflegeplan & Zeitansätze — {care.flaeche} m²</div>
+      <div style={hd}>Pflegeplan und Zeitansätze · {care.flaeche} m²</div>
 
       {/* Phasen-Überblick */}
       <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: 8, marginBottom: 14 }}>
@@ -113,7 +114,7 @@ export default function CarePlanView({ plan = [], area_m2 = null, site = null, s
       <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 10 }}>
         {care.hinweise.map((h, i) => (
           <div key={i} style={{ display: 'flex', gap: 7, alignItems: 'flex-start', fontSize: 11.5, color: FG, lineHeight: 1.5 }}>
-            <span style={{ color: A, fontWeight: 800 }}>✓</span><span>{h}</span>
+            <Check size={13} color={A} style={{ flexShrink: 0, marginTop: 2 }} /><span>{h}</span>
           </div>
         ))}
       </div>

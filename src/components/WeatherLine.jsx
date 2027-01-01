@@ -3,7 +3,8 @@
 // Sonnen-Badge bei UV ≥6). Genutzt in Kalender- und Wochenplan-Ansichten.
 import WeatherIcon from './WeatherIcon.jsx'
 import { STATUS_COLOR } from '../lib/weather.js'
-import { FG, MUTED } from '../lib/theme.js'
+import { FG, MUTED, INFO } from '../lib/theme.js'
+import { Umbrella } from 'lucide-react'
 import { MONO } from './ui.jsx'
 
 export default function WeatherLine({ wfc, size = 'sm' }) {
@@ -21,7 +22,7 @@ export default function WeatherLine({ wfc, size = 'sm' }) {
         {wfc.tempMax}°<span style={{ color: MUTED, fontWeight: 400 }}>/{wfc.tempMin}°</span>
       </span>
       {wfc.precipProb != null && wfc.precipProb >= (big ? 20 : 40) && (
-        <span style={{ fontFamily: MONO, fontSize: big ? 11 : 8.5, color: rainWarn ? '#537FD2' : MUTED, fontWeight: rainWarn ? 700 : 400 }}>☂{wfc.precipProb}%</span>
+        <span style={{ fontFamily: MONO, fontSize: big ? 11 : 8.5, color: rainWarn ? INFO : MUTED, fontWeight: rainWarn ? 700 : 400, display: 'inline-flex', alignItems: 'center', gap: 2 }}><Umbrella size={big ? 11 : 9} />{wfc.precipProb}%</span>
       )}
       {uvHigh && (
         <span style={{ fontFamily: MONO, fontSize: big ? 10 : 8, fontWeight: 700, color: '#111111', background: '#F6CB2F', borderRadius: 4, padding: big ? '1px 5px' : '0px 3px' }}>UV{Math.round(wfc.uvMax)}</span>
