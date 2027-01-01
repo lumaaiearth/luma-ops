@@ -152,7 +152,7 @@ export default function JobsPage() {
                       {daysUntil < 0 ? `(${Math.abs(daysUntil)}d überfällig)` : daysUntil === 0 ? '(heute)' : `(in ${daysUntil}d)`}
                     </div>
                   </div>
-                  <button onClick={() => deleteRecurring(r.id)} className="lu-btn-danger" style={{ width: 32, height: 32, borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <button onClick={() => { if (window.confirm('Diesen Serientermin löschen?')) deleteRecurring(r.id) }} className="lu-btn-danger" style={{ width: 32, height: 32, borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <Trash2 size={13} />
                   </button>
                 </div>

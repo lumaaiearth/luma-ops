@@ -353,7 +353,7 @@ function TabEintraege() {
                     </td>
                     <td style={{ padding: '8px 8px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)` }}>
                       {!e.invoice_id && (
-                        <button onClick={() => deleteEntry(e.id)} className="lu-btn-ghost" title="Löschen"
+                        <button onClick={() => { if (window.confirm('Diesen Zeiteintrag löschen?')) deleteEntry(e.id) }} className="lu-btn-ghost" title="Löschen"
                           style={{ width: 24, height: 24, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           <Trash2 size={10} />
                         </button>
@@ -1178,7 +1178,7 @@ function TabAbrechnung() {
                 {c.invoice_id
                   ? <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: OK }}>abgerechnet</span>
                   : (
-                    <button onClick={() => deleteCost(c.id)} className="lu-btn-ghost" style={{ width: 24, height: 24, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <button onClick={() => { if (window.confirm('Diese Materialkosten löschen?')) deleteCost(c.id) }} className="lu-btn-ghost" style={{ width: 24, height: 24, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                       <Trash2 size={10} />
                     </button>
                   )}
@@ -1270,7 +1270,7 @@ function TabAbrechnung() {
                       <Check size={11} /> Als bezahlt
                     </button>
                   )}
-                  <button onClick={() => deleteInvoice(inv.id)}
+                  <button onClick={() => { if (window.confirm('Diese Rechnung löschen? Die Einträge gelten danach wieder als nicht abgerechnet.')) deleteInvoice(inv.id) }}
                     className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Trash2 size={11} />
                   </button>

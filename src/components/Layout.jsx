@@ -47,7 +47,8 @@ const NAV_GROUPS = [
 const NAV_FLAT = NAV_GROUPS.flatMap(g => g.items)
 
 // Mobile Bottom-Bar: Dashboard · Einsätze · Aufgaben; Rest im „Mehr"-Drawer
-const BOTTOM_NAV = [NAV_FLAT[0], NAV_FLAT[1], NAV_FLAT[2]]
+// „Zeiten“ gehört fest dazu: Stunden trägt das Team täglich ein.
+const BOTTOM_NAV = [NAV_FLAT[0], NAV_FLAT[1], NAV_FLAT[2], NAV_FLAT.find(i => i.to === '/time')].filter(Boolean)
 
 function SidebarLink({ to, icon: Icon, label, onNavigate }) {
   return (

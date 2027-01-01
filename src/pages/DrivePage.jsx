@@ -103,6 +103,7 @@ export default function DrivePage() {
   }
 
   function handleDelete(id) {
+    if (!window.confirm('Diesen Ordner aus der Liste entfernen?')) return
     setFolders(prev => prev.filter(f => f.id !== id))
     sbDelete('drive_folders', id).then(res => { if (res?.error) dbErr('delete')(res.error) })
   }

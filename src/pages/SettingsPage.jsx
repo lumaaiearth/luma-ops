@@ -265,12 +265,12 @@ export default function SettingsPage() {
 
         <div style={{ marginBottom: 6, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Eigene Fahrzeuge</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
-          {owned.map(v => <VehicleCard key={v.id} v={v} onDelete={() => deleteVehicle(v.id)} />)}
+          {owned.map(v => <VehicleCard key={v.id} v={v} onDelete={() => { if (window.confirm('Dieses Fahrzeug löschen?')) deleteVehicle(v.id) }} />)}
         </div>
 
         <div style={{ marginBottom: 6, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Leihgeräte & externe Fahrzeuge</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          {rental.map(v => <VehicleCard key={v.id} v={v} onDelete={() => deleteVehicle(v.id)} />)}
+          {rental.map(v => <VehicleCard key={v.id} v={v} onDelete={() => { if (window.confirm('Dieses Fahrzeug löschen?')) deleteVehicle(v.id) }} />)}
           {rental.length === 0 && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED, padding: '8px 0' }}>Keine Leihgeräte hinterlegt</div>}
         </div>
       </section>
@@ -520,7 +520,7 @@ export default function SettingsPage() {
                       className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <Pencil size={11} />
                     </button>
-                    <button onClick={() => deleteProject(p.id)}
+                    <button onClick={() => { if (window.confirm(`Projekt „${p.name}“ löschen?`)) deleteProject(p.id) }}
                       className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <Trash2 size={12} />
                     </button>
