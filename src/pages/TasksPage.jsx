@@ -255,13 +255,13 @@ export default function TasksPage() {
           <div role="group" aria-label="Darstellung" style={{ display: 'flex', gap: 2, background: SURFACE, borderRadius: RADIUS.lg, padding: 4, border: `1px solid ${BORDER}` }}>
             {[['liste', 'Liste', ListChecks], ['board', 'Board', LayoutGrid]].map(([id, label, Icon]) => (
               <button key={id} data-test={`ansicht-${id}`} aria-pressed={view === id} onClick={() => waehleAnsicht(id)} className={view === id ? 'lu-tap' : 'lu-tab lu-tap'}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 36, padding: '6px 12px', borderRadius: RADIUS.md, border: 'none', background: view === id ? 'var(--luma-surface-2)' : 'transparent', color: view === id ? FG : MUTED, cursor: 'pointer', fontSize: TEXT.base, fontWeight: view === id ? 600 : 400, fontFamily: "'Geist', sans-serif" }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: RADIUS.md, border: 'none', background: view === id ? 'var(--luma-surface-2)' : 'transparent', color: view === id ? FG : MUTED, cursor: 'pointer', fontSize: TEXT.base, fontWeight: view === id ? 600 : 400, fontFamily: "'Geist', sans-serif" }}>
                 <Icon size={14} /> {label}
               </button>
             ))}
           </div>
           <Button variant="ghost" icon={SlidersHorizontal} data-test="aufgaben-filter" aria-expanded={filterOffen} onClick={() => setFilterOffen(o => !o)}
-            style={{ minHeight: 36, marginLeft: 'auto', color: filterZahl > 0 ? FG : MUTED }}>
+            style={{ marginLeft: 'auto', color: filterZahl > 0 ? FG : MUTED }}>
             Filter{filterZahl > 0 ? ` · ${filterZahl}` : ''}
           </Button>
         </div>

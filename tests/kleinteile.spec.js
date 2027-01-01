@@ -17,6 +17,8 @@ test.describe('Datumsfeld (K8)', () => {
   test('Prüfmuster ist gültig, prüft wirklich und erzeugt keinen Konsolenfehler', async ({ page }) => {
     const fehler = konsolenfehler(page)
     await page.goto('/time')
+    // Das Datumsfeld liegt seit „Stunden bestätigen“ im freien Formular.
+    await page.getByRole('button', { name: 'Anderen Eintrag erfassen' }).first().click()
     const feld = page.locator('input[placeholder="TT.MM.JJJJ"]').first()
     await expect(feld).toBeVisible()
     // Browser lesen das Muster im strengen Modus: dort muss es sich bauen lassen.
