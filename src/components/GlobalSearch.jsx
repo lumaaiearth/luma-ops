@@ -1,14 +1,20 @@
 // Globale Suche (Cmd/Ctrl+K): durchsucht Projekte, Kunden, Aufgaben,
-// Einsätze, Bäume/Features, Sensoren, Team & Navigation — springt per
-// Deep-Link direkt zum Ziel. Auf jeder Seite verfügbar (in Layout gerendert).
+// Einsätze, Bäume (Baumkataster und Kartenobjekte), Standorte, Sensoren,
+// Team & Navigation — springt direkt zum Ziel. Auf jeder Seite verfügbar
+// (in Layout gerendert).
+//
+// Farben: Treffer tragen die Akzentfarbe, nur Sensoren ihre Statusfarbe.
+// Vorher kam die Farbe aus dem Datensatz, und „Kunde“ war einmal violett,
+// einmal grün.
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, X, CornerDownLeft, ArrowUp, ArrowDown, Folder, Building2, Check, Wrench, TreeDeciduous, MapPin } from 'lucide-react'
+import { Search, X, CornerDownLeft, ArrowUp, ArrowDown, Folder, Building2, Check, Wrench, TreeDeciduous, MapPin, Trees } from 'lucide-react'
 import { useOps } from '../context/OpsContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
-import { A, BG, SURFACE, BORDER, FG, MUTED, OK, WARN, DANGER, INFO } from '../lib/theme.js'
-import { Avatar, MONO, SANS } from './ui.jsx'
-import { JOB_TYPES, TASK_STATUSES, TASK_PRIORITIES } from '../data/seed.js'
+import { A, SURFACE, BORDER, FG, MUTED, OK, WARN, DANGER, RADIUS, TEXT, SPACE, ELEV, tint } from '../lib/theme.js'
+import { Avatar, SANS } from './ui.jsx'
+import { TASK_STATUSES } from '../data/seed.js'
+import { ladeDatenstand } from '../biome/daten.js'
 import { allPeople } from '../lib/people.js'
 import { formatDate } from '../lib/storage.js'
 import {
@@ -17,7 +23,6 @@ import {
 } from 'lucide-react'
 
 const TASK_S = Object.fromEntries(TASK_STATUSES.map(s => [s.id, s]))
-const TASK_P = Object.fromEntries(TASK_PRIORITIES.map(p => [p.id, p]))
 
 const NAV_ITEMS = [
   { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
@@ -65,6 +70,20 @@ export default function GlobalSearch() {
   const inputRef = useRef(null)
   const listRef = useRef(null)
 
+  // Baumkataster (Bestandsbäume und Standorte): erst laden, wenn die Suche zum
+  // ersten Mal aufgeht. Der Datenstand ist derselbe, den der Bestand zeigt, und
+  // wird dort zwischengespeichert. Ist er nicht erreichbar, sucht die Suche
+  // ohne ihn weiter; der Bestand selbst meldet den Fehler.
+  const [kataster, setKataster] = useState(null)
+  useEffect(() => {
+    if (!open || kataster) return
+    let abgebrochen = false
+    ladeDatenstand()
+      .then(d => { if (!abgebrochen) setKataster({ baeume: d.baeume || [], standorte: d.standorte || [] }) })
+      .catch(() => { if (!abgebrochen) setKataster({ baeume: [], standorte: [] }) })
+    return () => { abgebrochen = true }
+  }, [open, kataster])
+
   // Cmd/Ctrl+K global; „/" öffnet ebenfalls (außerhalb von Eingabefeldern)
   useEffect(() => {
     function onKey(e) {
@@ -108,26 +127,25 @@ export default function GlobalSearch() {
 
     projects.forEach(p => {
       const s = Math.max(score(p.name, q), score(p.client, q) * 0.7, score(p.location, q) * 0.6)
-      push({ type: 'Projekt', id: p.id, label: p.name, sub: p.client || p.location || 'Projekt', emoji: <Folder size={14} />, color: p.color || A, to: `/projects/${p.id}` }, s)
+      push({ type: 'Projekt', id: p.id, label: p.name, sub: p.client || p.location || 'Projekt', emoji: <Folder size={14} />, color: A, to: `/projects/${p.id}` }, s)
     })
 
     clients.forEach(c => {
       const s = Math.max(score(c.name, q), score(c.contact_name, q) * 0.6)
-      push({ type: 'Kunde', id: c.id, label: c.name, sub: c.contact_name || 'Kunde', emoji: <Building2 size={14} />, color: c.color || INFO, to: `/clients/${c.id}` }, s)
+      push({ type: 'Kunde', id: c.id, label: c.name, sub: c.contact_name || 'Kunde', emoji: <Building2 size={14} />, color: A, to: `/clients/${c.id}` }, s)
     })
 
     ;(tasks || []).forEach(t => {
       const proj = projects.find(p => p.id === t.project_id)
       const s = Math.max(score(t.title, q), score(t.description, q) * 0.4, score(proj?.name, q) * 0.5)
       const st = TASK_S[t.status]
-      push({ type: 'Aufgabe', id: t.id, label: t.title, sub: [st?.label, proj?.name, t.due_date ? `fällig ${formatDate(t.due_date)}` : null].filter(Boolean).join(' · '), emoji: <Check size={14} />, color: TASK_P[t.priority]?.color || MUTED, to: `/tasks?open=${t.id}` }, s)
+      push({ type: 'Aufgabe', id: t.id, label: t.title, sub: [st?.label, proj?.name, t.due_date ? `fällig ${formatDate(t.due_date)}` : null].filter(Boolean).join(' · '), emoji: <Check size={14} />, color: A, to: `/tasks?open=${t.id}` }, s)
     })
 
     jobs.forEach(j => {
       const proj = projects.find(p => p.id === j.project_id)
       const s = Math.max(score(j.title, q), score(proj?.name, q) * 0.5, score(j.location, q) * 0.5)
-      const type = JOB_TYPES.find(x => x.id === j.job_type)
-      push({ type: 'Einsatz', id: j.id, label: j.title, sub: [formatDate(j.date), proj?.name].filter(Boolean).join(' · '), emoji: <Wrench size={14} />, color: type?.color || A, to: `/jobs?open=${j.id}` }, s)
+      push({ type: 'Einsatz', id: j.id, label: j.title, sub: [formatDate(j.date), proj?.name].filter(Boolean).join(' · '), emoji: <Wrench size={14} />, color: A, to: `/jobs?open=${j.id}` }, s)
     })
 
     mapFeatures.forEach(f => {
@@ -135,7 +153,21 @@ export default function GlobalSearch() {
       const props = f.properties || {}
       const s = Math.max(score(f.label, q), score(props.baumnummer, q), score(props.baumart_deutsch, q) * 0.9, score(props.baumart_latein, q) * 0.8)
       const isTree = f.feature_type === 'tree'
-      push({ type: isTree ? 'Baum' : 'Feature', id: f.id, label: f.label || props.baumart_deutsch || 'Baum', sub: [props.baumnummer && `#${props.baumnummer}`, props.baumart_latein].filter(Boolean).join(' · ') || 'Karte', emoji: isTree ? <TreeDeciduous size={14} /> : <MapPin size={14} />, color: '#80B164', to: `/map?feature=${f.id}` }, s)
+      push({ type: isTree ? 'Baum' : 'Kartenobjekt', id: f.id, label: f.label || props.baumart_deutsch || 'Baum', sub: [props.baumnummer, props.baumart_latein, isTree ? 'neu erfasst, auf der Karte' : 'auf der Karte'].filter(Boolean).join(' · '), emoji: isTree ? <TreeDeciduous size={14} /> : <MapPin size={14} />, color: A, to: `/map?feature=${f.id}` }, s)
+    })
+
+    // Baumkataster: Bestandsbäume nach Nummer und Art, Standorte nach Name,
+    // Kürzel und Adresse. Ein Treffer am Standort zieht dessen Bäume nicht mit,
+    // sonst stünden bei „Marzahner“ zwölf Bäume vor dem Standort.
+    const standortName = Object.fromEntries((kataster?.standorte || []).map(o => [o.id, o.name]))
+    ;(kataster?.standorte || []).forEach(o => {
+      const s = Math.max(score(o.name, q), score(o.kuerzel, q) * 0.9, score(o.adresse, q) * 0.6)
+      const anzahl = kataster.baeume.filter(b => b.standort_id === o.id).length
+      push({ type: 'Standort', id: o.id, label: o.name, sub: [o.adresse, anzahl === 1 ? '1 Baum im Kataster' : `${anzahl} Bäume im Kataster`].filter(Boolean).join(' · '), emoji: <Trees size={14} />, color: A, to: `/biome/baeume?standort=${encodeURIComponent(o.id)}` }, s)
+    })
+    ;(kataster?.baeume || []).forEach(b => {
+      const s = Math.max(score(b.baumnummer, q), score(b.art_deutsch, q) * 0.9, score(b.art_wissenschaftlich, q) * 0.8)
+      push({ type: 'Baum', id: `kataster-${b.id}`, label: [b.baumnummer, b.art_deutsch || b.art_wissenschaftlich].filter(Boolean).join(' · ') || 'Baum', sub: [b.art_deutsch ? b.art_wissenschaftlich : null, standortName[b.standort_id], 'Baumkataster'].filter(Boolean).join(' · '), emoji: <TreeDeciduous size={14} />, color: A, to: `/biome/baeume?baum=${encodeURIComponent(b.id)}` }, s)
     })
 
     sensors.forEach(se => {
@@ -155,7 +187,7 @@ export default function GlobalSearch() {
     })
 
     return out.sort((a, b) => b.s - a.s).slice(0, 20)
-  }, [query, projects, clients, tasks, jobs, sensors, mapFeatures, profileForTeamId])
+  }, [query, projects, clients, tasks, jobs, sensors, mapFeatures, kataster, profileForTeamId])
 
   useEffect(() => { setActive(0) }, [query])
 
@@ -184,16 +216,16 @@ export default function GlobalSearch() {
       onClick={() => setOpen(false)}>
       <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(3px)' }} />
       <div onClick={e => e.stopPropagation()} className="lu-fade-in"
-        style={{ position: 'relative', width: '100%', maxWidth: 560, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 16, boxShadow: '0 24px 70px rgba(0,0,0,0.5)', overflow: 'hidden' }}>
+        style={{ position: 'relative', width: '100%', maxWidth: 560, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: RADIUS.xl, boxShadow: ELEV[3], overflow: 'hidden' }}>
 
         {/* Eingabe */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 18px', borderBottom: `1px solid ${BORDER}` }}>
           <Search size={17} color={MUTED} />
           <input ref={inputRef} value={query} onChange={e => setQuery(e.target.value)} onKeyDown={onKeyDown}
-            placeholder="Suchen: Projekte, Aufgaben, Einsätze, Bäume, Sensoren, Team…"
+            placeholder="Projekt, Baum, Standort, Aufgabe, Einsatz …" aria-label="Suchen"
             style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: FG, fontSize: 15, fontFamily: SANS }} />
-          <button onClick={() => setOpen(false)} aria-label="Schließen"
-            style={{ width: 26, height: 26, borderRadius: 7, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <button onClick={() => setOpen(false)} aria-label="Schließen" className="lu-btn-ghost lu-tap-icon"
+            style={{ width: 30, height: 30, borderRadius: RADIUS.md, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
             <X size={13} />
           </button>
         </div>
@@ -201,38 +233,38 @@ export default function GlobalSearch() {
         {/* Ergebnisse */}
         <div ref={listRef} style={{ maxHeight: '52vh', overflowY: 'auto', padding: 6 }}>
           {results.length === 0 ? (
-            <div style={{ padding: '28px 18px', textAlign: 'center', color: MUTED, fontFamily: MONO, fontSize: 12 }}>
-              Keine Treffer für „{query}"
+            <div style={{ padding: '28px 18px', textAlign: 'center', color: MUTED, fontSize: TEXT.sm }}>
+              Kein Treffer für „{query}“
             </div>
           ) : results.map((r, i) => (
-            <button key={`${r.type}-${r.id}`} data-idx={i} onClick={() => go(r)} onMouseEnter={() => setActive(i)}
+            <button key={`${r.type}-${r.id}`} data-idx={i} data-test="suchtreffer" data-art={r.type} onClick={() => go(r)} onMouseEnter={() => setActive(i)} className="lu-tap"
               style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '9px 12px', borderRadius: 10, border: 'none', background: i === active ? `color-mix(in srgb, ${A} 10%, transparent)` : 'transparent', cursor: 'pointer', textAlign: 'left' }}>
               {/* Icon / Avatar / Emoji */}
               {r.avatar ? (
                 <Avatar initials={r.avatar.initials} color={r.avatar.color} size={26} src={r.avatar.src} />
               ) : r.icon ? (
-                <span style={{ width: 26, height: 26, borderRadius: 7, background: `color-mix(in srgb, ${r.color} 12%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <span style={{ width: 26, height: 26, borderRadius: 7, background: tint(r.color, 12), display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <r.icon size={14} color={r.color} />
                 </span>
               ) : (
-                <span style={{ width: 26, height: 26, borderRadius: 7, background: `color-mix(in srgb, ${r.color} 12%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, flexShrink: 0 }}>{r.emoji}</span>
+                <span style={{ width: 26, height: 26, borderRadius: 7, background: tint(r.color, 12), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, flexShrink: 0 }}>{r.emoji}</span>
               )}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 14, color: FG, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.label}</div>
-                {r.sub && <div style={{ fontFamily: MONO, fontSize: 10, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.sub}</div>}
+                {r.sub && <div style={{ fontSize: TEXT.xs, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.sub}</div>}
               </div>
               {r.type !== 'nav' && (
-                <span style={{ fontFamily: MONO, fontSize: 8, color: r.color, background: `color-mix(in srgb, ${r.color} 12%, transparent)`, border: `1px solid color-mix(in srgb, ${r.color} 25%, transparent)`, padding: '2px 7px', borderRadius: 8, textTransform: 'uppercase', letterSpacing: '0.06em', flexShrink: 0 }}>{r.type}</span>
+                <span style={{ fontSize: TEXT.xs, color: MUTED, flexShrink: 0 }}>{r.type}</span>
               )}
             </button>
           ))}
         </div>
 
         {/* Fußleiste mit Hinweisen */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '8px 16px', borderTop: `1px solid ${BORDER}`, fontFamily: MONO, fontSize: 9, color: MUTED }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: SPACE[4], padding: `${SPACE[2]} ${SPACE[4]}`, borderTop: `1px solid ${BORDER}`, fontSize: TEXT.xs, color: MUTED }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><ArrowUp size={10} /><ArrowDown size={10} /> Navigieren</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><CornerDownLeft size={10} /> Öffnen</span>
-          <span style={{ marginLeft: 'auto' }}>ESC schließen</span>
+          <span style={{ marginLeft: 'auto' }}>Esc schließt</span>
         </div>
       </div>
     </div>

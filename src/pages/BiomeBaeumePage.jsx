@@ -132,6 +132,17 @@ export default function BiomeBaeumePage() {
     return () => { abgebrochen = true }
   }, [])
 
+  // Sprung aus der Suche: /biome/baeume?baum=<id> klappt den Baum im Bestand
+  // auf und zeigt ihn im Detailfeld. ?standort=<id> braucht nichts weiter,
+  // der Bestand zeigt den Standort bereits.
+  useEffect(() => {
+    const id = new URLSearchParams(ort.search).get('baum')
+    const b = id && stand?.baeume.find(x => x.id === id)
+    if (!b) return
+    setAnsicht('liste'); setFilter('alle'); setOffenId(b.id); setAuswahl({ art: 'baum', baum: b })
+    requestAnimationFrame(() => document.querySelector(`[aria-label="Details zu ${b.baumnummer}"]`)?.scrollIntoView({ block: 'center' }))
+  }, [ort.search, stand])
+
   const stichjahr = stand ? Number(stand.stichdatum.slice(0, 4)) : new Date().getFullYear()
   // Bestandsbäume mit Koordinate als Punkte für die Karte
   const kartenBestand = useMemo(() => (stand?.baeume || []).filter(b => b.position?.coordinates).map(b => ({
