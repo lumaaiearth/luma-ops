@@ -70,7 +70,7 @@ export default function DrivePage() {
         setFolders(seed)
         if (!error) {
           // Seed into DB
-          sbUpsert('drive_folders', seed.map(f => ({ ...f, files: f.files || [], updated_at: new Date().toISOString() }))).catch(dbErr('seed'))
+          sbUpsert('drive_folders', seed.map(f => ({ ...f, files: f.files || [], updated_at: new Date().toISOString() }))).then(res => { if (res?.error) dbErr('seed')(res.error) })
         }
       }
       setLoaded(true)
@@ -93,18 +93,18 @@ export default function DrivePage() {
     if (modal.id) {
       const updated = { name: form.name.trim(), url: form.url.trim(), description: form.description.trim(), updated_at: new Date().toISOString() }
       setFolders(prev => prev.map(f => f.id === modal.id ? { ...f, ...updated } : f))
-      sb.from('drive_folders').update(updated).eq('id', modal.id).catch(dbErr('update'))
+      sb.from('drive_folders').update(updated).eq('id', modal.id).then(res => { if (res?.error) dbErr('update')(res.error) })
     } else {
       const folder = { id: Date.now().toString(), name: form.name.trim(), url: form.url.trim(), description: form.description.trim(), files: [], created_at: new Date().toISOString(), updated_at: new Date().toISOString() }
       setFolders(prev => [...prev, folder])
-      sbUpsert('drive_folders', [folder]).catch(dbErr('insert'))
+      sbUpsert('drive_folders', [folder]).then(res => { if (res?.error) dbErr('insert')(res.error) })
     }
     setModal(null)
   }
 
   function handleDelete(id) {
     setFolders(prev => prev.filter(f => f.id !== id))
-    sbDelete('drive_folders', id).catch(dbErr('delete'))
+    sbDelete('drive_folders', id).then(res => { if (res?.error) dbErr('delete')(res.error) })
   }
 
   const isEditing = modal?.id != null

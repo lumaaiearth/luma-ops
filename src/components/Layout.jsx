@@ -74,7 +74,8 @@ function RailLink({ to, icon: Icon, label }) {
     <NavLink to={to} data-tip={label} aria-label={label}
       className={({ isActive }) => `lu-tip lu-rail-link${isActive ? ' active' : ''}`}
       style={({ isActive }) => ({
-        width: 42, height: 42, borderRadius: 13, flexShrink: 0,
+        // Höhe folgt der Fensterhöhe, damit bei 800 px (MacBook Air) alle Punkte sichtbar bleiben
+        width: 42, height: 'clamp(28px, 3.7vh, 42px)', borderRadius: 13, flexShrink: 0,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         textDecoration: 'none',
         color: isActive ? A : MUTED,
@@ -86,7 +87,7 @@ function RailLink({ to, icon: Icon, label }) {
 }
 
 export default function Layout({ children, fullHeight = false }) {
-  const { user, profile, displayName, logout } = useAuth()
+  const { user, profile, displayName, logout, isAdmin } = useAuth()
   const initials = displayName ? displayName.slice(0, 2).toUpperCase() : '?'
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -140,7 +141,7 @@ export default function Layout({ children, fullHeight = false }) {
       </button>
 
       {/* Nav-Gruppen als Icon-Stapel mit Trennlinien */}
-      <nav style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, overflowY: 'auto', paddingBottom: 4 }}>
+      <nav style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'clamp(0px, 0.4vh, 4px)', overflowY: 'auto', paddingBottom: 4 }}>
         {NAV_GROUPS.map((group, gi) => (
           <div key={group.label} style={{ display: 'contents' }}>
             {gi > 0 && <div style={{ width: 26, height: 1, background: BORDER, margin: '5px 0', flexShrink: 0 }} />}
@@ -150,7 +151,7 @@ export default function Layout({ children, fullHeight = false }) {
       </nav>
 
       <div style={{ width: 26, height: 1, background: BORDER, margin: '4px 0', flexShrink: 0 }} />
-      <RailLink to="/settings" icon={Settings} label="Einstellungen" />
+      {isAdmin && <RailLink to="/settings" icon={Settings} label="Einstellungen" />}
 
       {/* Avatar → Konto-Menü (überall erreichbar) */}
       <div ref={userMenuRef} style={{ position: 'relative', marginTop: 6 }}>
@@ -222,7 +223,7 @@ export default function Layout({ children, fullHeight = false }) {
 
       {/* Einstellungen + User */}
       <div style={{ padding: '10px 8px', borderTop: `1px solid ${BORDER}` }}>
-        <SidebarLink to="/settings" icon={Settings} label="Einstellungen" onNavigate={closeMobile} />
+        {isAdmin && <SidebarLink to="/settings" icon={Settings} label="Einstellungen" onNavigate={closeMobile} />}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', marginTop: 4 }}>
           <div onClick={() => { closeMobile(); navigate('/profile') }} style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 0, cursor: 'pointer' }} title="Mein Profil">
             <Avatar initials={initials} size={28} src={profile?.avatar_url || null} />

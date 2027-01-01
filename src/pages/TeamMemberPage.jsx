@@ -23,7 +23,8 @@ export default function TeamMemberPage() {
   const navigate = useNavigate()
   const { jobs, projects } = useOps()
   const { entries, hourRules } = useTime()
-  const { profileForTeamId, isMitarbeiter } = useAuth()
+  const { profileForTeamId, isMitarbeiter, isAdmin, myTeamId } = useAuth()
+  const darfStunden = isAdmin || (!!myTeamId && myTeamId === id)   // fremde Stundenkonten sind nicht für alle
   const isMobile = useIsMobile(700)
   const today = isoToday()
 
@@ -152,7 +153,7 @@ export default function TeamMemberPage() {
           </div>
           {prof?.bio && <div style={{ fontSize: 12, color: MUTED, marginTop: 6, lineHeight: 1.5 }}>{prof.bio}</div>}
         </div>
-        {konto !== null && (
+        {darfStunden && konto !== null && (
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontFamily: MONO, fontSize: 26, fontWeight: 700, color: kColor, lineHeight: 1 }}>{konto > 0 ? '+' : ''}{konto}h</div>
             <div style={{ fontFamily: MONO, fontSize: 9, color: MUTED, marginTop: 3 }}>Stundenkonto {year}</div>
@@ -161,7 +162,7 @@ export default function TeamMemberPage() {
       </div>
 
       {/* KPI-Zeile */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginBottom: 20 }}>
+      <div hidden={!darfStunden} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginBottom: 20 }}>
         {[[weekH, 'Diese Woche'], [monthH, 'Dieser Monat'], [yearH, `Jahr ${year}`]].map(([v, label]) => (
           <Card key={label} padding="14px 16px">
             <div style={{ fontFamily: MONO, fontSize: 20, fontWeight: 700, color: u.color, lineHeight: 1 }}>{v}h</div>
@@ -251,7 +252,7 @@ export default function TeamMemberPage() {
       </div>
 
       {/* Stundenkonto-Monatstabelle (30,88h-Regel etc. aus hourAccounts) */}
-      {monthData && (
+      {darfStunden && monthData && (
         <Card padding="16px 18px" style={{ marginBottom: 20 }}>
           <SectionLabel style={{ marginBottom: 4 }}>Stundenkonto {year} — Soll / Ist / Saldo</SectionLabel>
           {rule?.type === 'monthly' && (

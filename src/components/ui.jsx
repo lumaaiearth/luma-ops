@@ -105,7 +105,7 @@ export function DateInput({ value, onChange, min, max, required, disabled, place
         type="text" inputMode="numeric" value={text} disabled={disabled}
         onChange={handleText} onBlur={handleBlur} onFocus={() => setFocused(true)}
         placeholder={placeholder} required={required} title={title}
-        pattern="\d{1,2}[./\- ]\d{1,2}[./\- ](\d{2}|\d{4})"
+        pattern="\d{1,2}[./ \-]\d{1,2}[./ \-](\d{2}|\d{4})"
         style={{ ...INPUT_STYLE, paddingRight: 38, ...style }}
       />
       {/* Verstecktes natives Datumsfeld nur für den Picker */}

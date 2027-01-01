@@ -127,16 +127,21 @@ function jobToEvent(job, projectName) {
   }
 }
 
+// Lokales Datum, nicht UTC: toISOString() verschiebt in Berlin um einen Tag zurück.
+function lokalIso(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 function shiftDayForward(iso) {
   const d = new Date(iso + 'T00:00:00')
   d.setDate(d.getDate() + 1)
-  return d.toISOString().slice(0, 10)
+  return lokalIso(d)
 }
 
 function shiftDayBack(iso) {
   const d = new Date(iso + 'T00:00:00')
   d.setDate(d.getDate() - 1)
-  return d.toISOString().slice(0, 10)
+  return lokalIso(d)
 }
 
 const JOB_TYPE_COLOR = {

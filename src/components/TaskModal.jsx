@@ -78,14 +78,14 @@ function TagInput({ id, tags, onChange, placeholder, historyKey }) {
 
 export default function TaskModal({ initialTask, defaults, onSave, onClose }) {
   const { projects, clients, jobs, boards, people, createJob, updateTask, setTaskStatus, deleteTask, purgeTask } = useOps()
-  const { user } = useAuth()
+  const { user, myTeamId } = useAuth()
   const { entries, logTime } = useTime()
   const navigate = useNavigate()
   const editing = !!initialTask
 
   const taskEntries = editing ? (entries || []).filter(e => e.task_id === initialTask.id) : []
   const loggedHours = taskEntries.reduce((s, e) => s + Number(e.hours || 0), 0)
-  const [timeForm, setTimeForm] = useState({ user_id: user?.id || 'malte', hours: '', date: isoToday(), description: '' })
+  const [timeForm, setTimeForm] = useState({ user_id: myTeamId || '', hours: '', date: isoToday(), description: '' })
   function addTime() {
     if (!timeForm.hours || Number(timeForm.hours) <= 0) return
     logTime({ user_id: timeForm.user_id, project_id: form.project_id || null, task_id: initialTask.id, date: timeForm.date, hours: Number(timeForm.hours), description: timeForm.description })

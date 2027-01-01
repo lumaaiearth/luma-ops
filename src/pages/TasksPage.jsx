@@ -54,7 +54,7 @@ function zeitraum(t) {
 
 export default function TasksPage() {
   const { tasks, deletedTasks, projects, clients, boards, people, createTask, updateTask, deleteTask, restoreTask, purgeTask, setTaskStatus, createBoard, updateBoard, deleteBoard } = useOps()
-  const { user } = useAuth()
+  const { user, istIch } = useAuth()
   const navigate = useNavigate()
   const weatherForecast = useWeather()
   const bp = useBreakpoint()
@@ -84,7 +84,7 @@ export default function TasksPage() {
 
   const today = isoToday()
   const sortedBoards = [...boards].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
-  const isMine = t => t.owner_id === user?.id || (t.assigned_users || []).includes(user?.id)
+  const isMine = t => istIch(t.owner_id) || (t.assigned_users || []).some(istIch)
   const isOpen = t => t.status !== 'done' && t.status !== 'archive'
 
   // Board-scope

@@ -25,8 +25,7 @@ function recordSensorReading(sensorId, value) {
 function dbErr(table, op) {
   return (err) => {
     console.error(`[DB] ${op} on ${table} failed:`, err?.message || err)
-    const art = op === 'read' ? 'Ladefehler' : 'Speicherfehler'
-    const msg = `⚠️ ${art} (${table}): ${err?.message || 'unbekannter Fehler'}`
+    const msg = `${op === 'read' ? 'Das Laden hat nicht geklappt.' : 'Das Speichern hat nicht geklappt. Bitte Verbindung prüfen und noch einmal versuchen – nach dem Neuladen ist die Änderung sonst weg.'}`
     if (window.__lumaToast) window.__lumaToast(msg)
   }
 }
@@ -726,7 +725,7 @@ export function OpsProvider({ children }) {
   function saveChips(newChips) {
     setChipsState(newChips)
     localStorage.setItem('luma_chips', JSON.stringify(newChips))
-    sb.from('app_settings').upsert({ key: 'activity_chips', value: newChips, updated_at: new Date().toISOString() }, { onConflict: 'key' }).catch(dbErr('ops','write'))
+    sb.from('app_settings').upsert({ key: 'activity_chips', value: newChips, updated_at: new Date().toISOString() }, { onConflict: 'key' }).then(res => { if (res?.error) dbErr('ops','write')(res.error) })
   }
 
   // Archivierte Einsätze überall herausfiltern (Liste, Kalender, Dashboard …);

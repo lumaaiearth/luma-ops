@@ -142,7 +142,7 @@ function WeatherStrip({ isMobile }) {
 
 export default function DashboardPage() {
   const { jobs, recurring, sensors, projects, tasks } = useOps()
-  const { user, displayName } = useAuth()
+  const { user, displayName, istIch } = useAuth()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
   const today = isoToday()
@@ -184,13 +184,13 @@ export default function DashboardPage() {
   // Trend: kommende 7 Tage vs. vergangene 7 Tage
   const prevWeekJobs = jobs.filter(j => j.date >= addDays(today, -7) && j.date < today)
   const weekTrend = weekJobs.length - prevWeekJobs.length
-  const myJobs = weekJobs.filter(j => (j.assigned_users || []).includes(user?.id))
+  const myJobs = weekJobs.filter(j => (j.assigned_users || []).some(istIch))
   const criticalSensors = sensors.filter(s => s.status === 'critical')
   const warningSensors = sensors.filter(s => s.status === 'warning')
 
   const openTasks = (tasks || []).filter(t => t.status !== 'done' && t.status !== 'archive')
   const myOpenTasks = openTasks
-    .filter(t => t.owner_id === user?.id || (t.assigned_users || []).includes(user?.id))
+    .filter(t => istIch(t.owner_id) || (t.assigned_users || []).some(istIch))
     .sort((a, b) => {
       const rank = { extreme: 0, high: 1, medium: 2, low: 3 }
       const pr = (rank[a.priority] ?? 9) - (rank[b.priority] ?? 9)

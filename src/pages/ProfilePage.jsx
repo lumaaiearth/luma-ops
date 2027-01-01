@@ -23,7 +23,7 @@ function Feedback({ state }) {
 }
 
 export default function ProfilePage() {
-  const { user, profile, displayName, updateProfile, changePassword, changeEmail } = useAuth()
+  const { user, profile, displayName, updateProfile, changePassword, changeEmail, isAdmin } = useAuth()
   const isMobile = useIsMobile()
   const fileRef = useRef()
 
@@ -134,11 +134,11 @@ export default function ProfilePage() {
             </div>
             <div>
               <label style={LABEL_STYLE}>Team-Mitglied</label>
-              <select style={INPUT_STYLE} value={form.team_id} onChange={e => setForm(f => ({ ...f, team_id: e.target.value }))}>
+              <select style={INPUT_STYLE} value={form.team_id} disabled={!isAdmin} onChange={e => setForm(f => ({ ...f, team_id: e.target.value }))}>
                 <option value="">— nicht verknüpft —</option>
                 {TEAM.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
-              <div style={{ fontFamily: MONO, fontSize: 9, color: MUTED, marginTop: 4 }}>Verknüpft dein Konto mit Zuweisungen & Avataren in der App</div>
+              <div style={{ fontFamily: MONO, fontSize: 9, color: MUTED, marginTop: 4 }}>{isAdmin ? 'Verknüpft dein Konto mit Zuweisungen und Stundenkonto' : 'Die Zuordnung legt ein Admin fest.'}</div>
             </div>
             <div>
               <label style={LABEL_STYLE}>Telefon</label>

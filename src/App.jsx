@@ -194,12 +194,17 @@ function DbToast() {
 
   if (!toasts.length) return null
   return (
-    <div style={{ position: 'fixed', bottom: 20, right: 20, zIndex: 9999, display: 'flex', flexDirection: 'column', gap: 8 }}>
-      {toasts.map(t => (
-        <div key={t.id} className="lu-fade-in" style={{ background: 'color-mix(in srgb, var(--luma-danger) 18%, var(--luma-card))', border: '1px solid color-mix(in srgb, var(--luma-danger) 50%, transparent)', color: 'var(--luma-danger)', padding: '10px 16px', borderRadius: 8, fontSize: 13, fontFamily: "'Geist', sans-serif", boxShadow: '0 4px 20px rgba(0,0,0,0.35)', maxWidth: 380 }}>
-          {t.msg}
-        </div>
-      ))}
+    <div role="status" aria-live="polite" style={{ position: 'fixed', bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))', left: '50%', transform: 'translateX(-50%)', zIndex: 9999, display: 'flex', flexDirection: 'column', gap: 8, width: 'min(420px, calc(100vw - 32px))' }}>
+      {toasts.map(t => {
+        // Erfolge beginnen mit ✓, alles andere gilt als Fehler. Das Zeichen selbst wird nicht gezeigt.
+        const gut = /^\s*✓/.test(t.msg)
+        const farbe = gut ? 'var(--luma-a)' : 'var(--luma-danger)'
+        return (
+          <div key={t.id} className="lu-fade-in" style={{ background: `color-mix(in srgb, ${farbe} 14%, var(--luma-card))`, border: `1px solid color-mix(in srgb, ${farbe} 50%, transparent)`, color: gut ? 'var(--luma-fg)' : farbe, padding: '12px 16px', borderRadius: 8, fontSize: 13, fontFamily: "'Geist', sans-serif", boxShadow: '0 4px 20px rgba(0,0,0,0.25)' }}>
+            {String(t.msg).replace(/^\s*(✓|⚠️|⚠)\s*/u, '')}
+          </div>
+        )
+      })}
     </div>
   )
 }

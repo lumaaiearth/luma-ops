@@ -6,8 +6,7 @@ import { useAuth } from './AuthContext.jsx'
 function dbErr(table, op) {
   return (err) => {
     console.error(`[DB] ${op} on ${table} failed:`, err?.message || err)
-    const art = op === 'read' ? 'Ladefehler' : 'Speicherfehler'
-    if (window.__lumaToast) window.__lumaToast(`⚠️ ${art} (${table}): ${err?.message || 'unbekannter Fehler'}`)
+    if (window.__lumaToast) window.__lumaToast(`${op === 'read' ? 'Das Laden hat nicht geklappt.' : 'Das Speichern hat nicht geklappt. Bitte Verbindung prüfen und noch einmal versuchen – nach dem Neuladen ist die Änderung sonst weg.'}`)
   }
 }
 

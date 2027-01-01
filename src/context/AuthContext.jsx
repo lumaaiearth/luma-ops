@@ -139,6 +139,9 @@ export function AuthProvider({ children }) {
   }
 
   // Derived role helpers
+  // Zuweisungen speichern Team-Kürzel ('malte'), ältere Einträge die Auth-UUID: beides gilt als „ich“.
+  const myTeamId = profile?.team_id || null
+  const istIch = id => !!id && (id === user?.id || id === myTeamId)
   const isAdmin      = profile?.rolle === 'admin'
   const isMitarbeiter = profile?.rolle === 'mitarbeiter' || isAdmin
   const isKunde      = profile?.rolle === 'kunde_viewer'
@@ -148,7 +151,7 @@ export function AuthProvider({ children }) {
   const displayName = profile?.name || user?.email?.split('@')[0] || '?'
 
   return (
-    <AuthContext.Provider value={{ user, profile, allProfiles, loading, login, loginWithGoogle, resetPassword, logout, isAdmin, isMitarbeiter, isKunde, isGast, displayName, updateProfile, changePassword, changeEmail, profileForTeamId }}>
+    <AuthContext.Provider value={{ user, profile, allProfiles, loading, login, loginWithGoogle, resetPassword, logout, isAdmin, isMitarbeiter, isKunde, isGast, displayName, updateProfile, changePassword, changeEmail, profileForTeamId, myTeamId, istIch }}>
       {children}
     </AuthContext.Provider>
   )

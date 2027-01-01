@@ -14,7 +14,7 @@ function getWeekRange() {
 }
 
 function isoDate(d) {
-  return d.toISOString().slice(0, 10)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
 function formatDate(iso) {
@@ -55,7 +55,7 @@ export function buildWeeklySummary(jobs, projects) {
     lines.push('')
   }
 
-  lines.push(`<i>${weekJobs.length} Einsatz${weekJobs.length !== 1 ? 'ätze' : ''} diese Woche</i>`)
+  lines.push(`<i>${weekJobs.length} ${weekJobs.length === 1 ? 'Einsatz' : 'Einsätze'} diese Woche</i>`)
   return lines.join('\n')
 }
 

@@ -84,9 +84,10 @@ function ruleFor(hourRules, uid) {
 // ── Log Form ──────────────────────────────────────────────────────────────────
 function LogForm({ onSave, prefill, onClose }) {
   const { jobs, projects, chips } = useOps()
+  const { myTeamId, isAdmin: darfAlle } = useAuth()
   const isMobile = useIsMobile(560)
   const [form, setForm] = useState({
-    user_id: prefill?.user_id || 'malte',
+    user_id: prefill?.user_id || myTeamId || (darfAlle ? 'malte' : ''),
     project_id: prefill?.project_id || '',
     job_id: prefill?.job_id || '',
     date: prefill?.date || isoToday(),
@@ -125,7 +126,7 @@ function LogForm({ onSave, prefill, onClose }) {
     <form onSubmit={submit} style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 12 }}>
       <div>
         <label style={LABEL}>Person *</label>
-        <select style={INPUT} value={form.user_id} onChange={e => setForm(f => ({ ...f, user_id: e.target.value }))}>
+        <select style={INPUT} value={form.user_id} disabled={!darfAlle && !!myTeamId} onChange={e => setForm(f => ({ ...f, user_id: e.target.value }))}>
           {allPeople().map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
         </select>
       </div>
