@@ -9,7 +9,7 @@ import {
   AreaChart, Area, LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, ReferenceArea, Legend,
 } from 'recharts'
-import { Layers, Thermometer, Droplets, Activity, MapPin, Radio, ChevronDown, Loader, Download, Printer } from 'lucide-react'
+import { Layers, Thermometer, Droplets, CloudSun, CloudRain, Building2, Leaf, Activity, MapPin, Radio, ChevronDown, Loader, Download, Printer } from 'lucide-react'
 import { useOps } from '../context/OpsContext.jsx'
 import { sb } from '../lib/supabase.js'
 import { A, BG, SURFACE, BORDER, FG, MUTED, CARD, OK, WARN, DANGER, A14, A20 } from '../lib/theme.js'
@@ -32,10 +32,10 @@ const RANGES = [
 
 // Messgrößen, die als Punktwolke/Verlauf dargestellt werden können
 const METRICS = [
-  { type: 'soil_moisture', label: 'Bodenfeuchte', unit: '%', icon: '💧', color: '#7FB2F2', low: 25, high: 60 },
-  { type: 'soil_temp', label: 'Bodentemperatur', unit: '°C', icon: '🌡', color: '#DC7D2A', low: 5, high: 28 },
-  { type: 'air_temp', label: 'Lufttemperatur', unit: '°C', icon: '🌤', color: '#B5402A', low: 0, high: 30 },
-  { type: 'rainfall', label: 'Niederschlag', unit: 'mm', icon: '🌧', color: '#7FB2F2', low: 0, high: 20 },
+  { type: 'soil_moisture', label: 'Bodenfeuchte', unit: '%', icon: <Droplets size={13} />, color: '#7FB2F2', low: 25, high: 60 },
+  { type: 'soil_temp', label: 'Bodentemperatur', unit: '°C', icon: <Thermometer size={13} />, color: '#DC7D2A', low: 5, high: 28 },
+  { type: 'air_temp', label: 'Lufttemperatur', unit: '°C', icon: <CloudSun size={13} />, color: '#B5402A', low: 0, high: 30 },
+  { type: 'rainfall', label: 'Niederschlag', unit: 'mm', icon: <CloudRain size={13} />, color: '#7FB2F2', low: 0, high: 20 },
 ]
 
 // Farbverlauf einer Messgröße (niedrig → hoch)
@@ -456,7 +456,7 @@ export default function ClimateDashboardPage() {
             <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${isMobile ? 150 : 200}px, 1fr))`, gap: 10 }}>
               {gebietsProfil.pet && (
                 <div>
-                  <div style={{ fontFamily: MONO, fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>🌡 Wärmebelastung (PET)</div>
+                  <div style={{ fontFamily: MONO, fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>Wärmebelastung (PET)</div>
                   <div style={{ fontSize: 20, fontWeight: 300, color: gebietsProfil.pet.stufe?.color }}>
                     Ø {gebietsProfil.pet.mitte}<span style={{ fontSize: 12, color: MUTED }}> °C</span>
                   </div>
@@ -470,7 +470,7 @@ export default function ClimateDashboardPage() {
               )}
               {gebietsProfil.versiegelung && (
                 <div>
-                  <div style={{ fontFamily: MONO, fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>🏢 Versiegelung</div>
+                  <div style={{ fontFamily: MONO, fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>Versiegelung</div>
                   <div style={{ fontSize: 20, fontWeight: 300, color: gebietsProfil.versiegelung.stufe?.color }}>
                     Ø {gebietsProfil.versiegelung.pct}<span style={{ fontSize: 12, color: MUTED }}> %</span>
                   </div>
@@ -485,7 +485,7 @@ export default function ClimateDashboardPage() {
               )}
               {gebietsProfil.gruen && (
                 <div>
-                  <div style={{ fontFamily: MONO, fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>🌿 Grünvolumen</div>
+                  <div style={{ fontFamily: MONO, fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>Grünvolumen</div>
                   <div style={{ fontSize: 20, fontWeight: 300, color: OK }}>
                     Ø {gebietsProfil.gruen.gvz}<span style={{ fontSize: 12, color: MUTED }}> m³/m²</span>
                   </div>

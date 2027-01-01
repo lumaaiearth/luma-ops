@@ -13,7 +13,7 @@ import InstallSection from '../components/InstallSection.jsx'
 import UserManagement from '../components/UserManagement.jsx'
 import { Avatar } from '../components/ui.jsx'
 import { avatarFor } from '../lib/people.js'
-import { Car, Truck, Plus, Trash2, Calendar, ExternalLink, Send, Check, RefreshCw, Unlink, FolderOpen, Pencil, X } from 'lucide-react'
+import { Car, Truck, Caravan, Construction, Plus, Trash2, Calendar, ExternalLink, Send, Check, RefreshCw, Unlink, FolderOpen, Pencil, X } from 'lucide-react'
 
 const DEFAULT_CHIPS = [
   'Wochenpflege', 'Rasenmähen', 'Baumpflege', 'Schröpfschnitt',
@@ -31,7 +31,7 @@ const LABEL = {
   letterSpacing: '0.12em', textTransform: 'uppercase', display: 'block', marginBottom: 5,
 }
 
-const TYPE_ICONS = { van: '🚐', car: '🚗', trailer: '🔧', lift: '🏗', truck: '🚛' }
+const TYPE_ICONS = { van: Truck, car: Car, trailer: Caravan, lift: Construction, truck: Truck }
 const TYPE_LABELS = { van: 'Transporter', car: 'PKW', trailer: 'Anhänger', lift: 'Hebebühne', truck: 'LKW / Pritsche' }
 
 function VehicleCard({ v, onDelete }) {
@@ -39,7 +39,7 @@ function VehicleCard({ v, onDelete }) {
   return (
     <div style={{ padding: '14px 16px', background: SURFACE, border: `1px solid ${isOwned ? v.color + '30' : BORDER}`, borderRadius: 14, display: 'flex', alignItems: 'center', gap: 14 }}>
       <div style={{ width: 40, height: 40, borderRadius: 8, background: `${v.color}18`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0 }}>
-        {TYPE_ICONS[v.type] || '🚐'}
+        {(() => { const Symbol = TYPE_ICONS[v.type] || Truck; return <Symbol size={20} color={v.color} /> })()}
       </div>
       <div style={{ flex: 1 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>

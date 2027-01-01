@@ -1,9 +1,10 @@
-// Pflanzplan: vom Lageplan zur Baustellenmappe.
+// Florales™: vom Lageplan zur Baustellenmappe.
 // Der Planer selbst ist eine eigenständige Seite (public/pflanzplaner/, gebaut
 // aus dem Pflanzplan-Werkzeug). Diese Seite führt die Projektliste, reicht ein
 // Projekt in den Planer und sichert jeden Stand, den er zurückmeldet.
 import { useEffect, useRef, useState } from 'react'
-import { Plus, ArrowLeft, Trash2, FileText } from 'lucide-react'
+import { Plus, ArrowLeft, Trash2, FileText, Map } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { Button, PageHeader, EmptyState } from '../components/ui.jsx'
 import { projekteLaden, projektLaden, projektSichern, projektLoeschen, neueId } from '../lib/pflanzprojekte.js'
@@ -12,6 +13,7 @@ const PLANER = `${import.meta.env.BASE_URL}pflanzplaner/index.html?eingebettet`
 const datum = s => s ? new Date(s).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''
 
 export default function PflanzplanPage() {
+  const navigate = useNavigate()
   const { user } = useAuth() || {}
   const [liste, setListe] = useState(null)
   const [lokal, setLokal] = useState(false)
@@ -66,8 +68,11 @@ export default function PflanzplanPage() {
 
   return (
     <div style={{ padding: '24px clamp(16px, 4vw, 40px)', maxWidth: 980, margin: '0 auto', width: '100%', overflow: 'auto' }}>
-      <PageHeader title="Pflanzplan" sub="Vom Lageplan zur Baustellenmappe in sechs Schritten: Beete einzeichnen, Arten wählen, Mengen verteilen, prüfen, Lieferung abhaken, Mappe drucken."
-        actions={<Button icon={Plus} onClick={() => oeffnen(null)}>Neuer Pflanzplan</Button>} />
+      <PageHeader title="Florales™" sub="Vom Lageplan zur Baustellenmappe in sechs Schritten: Beete einzeichnen, Arten wählen, Mengen verteilen, prüfen, Lieferung abhaken, Mappe drucken."
+        actions={<>
+          <Button variant="ghost" icon={Map} onClick={() => navigate('/planning/karte')}>Fläche aus BIOME™ planen</Button>
+          <Button icon={Plus} onClick={() => oeffnen(null)}>Neuer Pflanzplan</Button>
+        </>} />
       {lokal && <p style={{ padding: '10px 12px', border: '1px solid var(--luma-warn)', borderRadius: 4, fontSize: 14, margin: '0 0 16px' }}>
         Die Datenbanktabelle für Pflanzpläne ist noch nicht eingerichtet. Bis dahin liegen Projekte nur in diesem Browser – nach jeder Sitzung im Planer „Als Datei sichern“.
       </p>}

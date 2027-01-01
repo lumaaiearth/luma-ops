@@ -29,7 +29,6 @@ const NAV_GROUPS = [
       { to: '/biome/baeume', icon: TreeDeciduous, label: 'Baumkataster' },
       { to: '/analyse',  icon: BarChart2, label: 'Analysen' },
       { to: '/planning', icon: Flower2,  label: 'Florales™' },
-      { to: '/pflanzplan', icon: ClipboardList, label: 'Pflanzplan' },
       { to: '/sensors',  icon: Radio,    label: 'Sensoren' },
       { to: '/klima',    icon: Thermometer, label: 'Klima-Dashboard' },
     ],

@@ -3,7 +3,7 @@
 // Deep-Link direkt zum Ziel. Auf jeder Seite verfügbar (in Layout gerendert).
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, X, CornerDownLeft, ArrowUp, ArrowDown } from 'lucide-react'
+import { Search, X, CornerDownLeft, ArrowUp, ArrowDown, Folder, Building2, Check, Wrench, TreeDeciduous, MapPin } from 'lucide-react'
 import { useOps } from '../context/OpsContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { A, BG, SURFACE, BORDER, FG, MUTED, OK, WARN, DANGER, INFO } from '../lib/theme.js'
@@ -104,26 +104,26 @@ export default function GlobalSearch() {
 
     projects.forEach(p => {
       const s = Math.max(score(p.name, q), score(p.client, q) * 0.7, score(p.location, q) * 0.6)
-      push({ type: 'Projekt', id: p.id, label: p.name, sub: p.client || p.location || 'Projekt', emoji: '📁', color: p.color || A, to: `/projects/${p.id}` }, s)
+      push({ type: 'Projekt', id: p.id, label: p.name, sub: p.client || p.location || 'Projekt', emoji: <Folder size={14} />, color: p.color || A, to: `/projects/${p.id}` }, s)
     })
 
     clients.forEach(c => {
       const s = Math.max(score(c.name, q), score(c.contact_name, q) * 0.6)
-      push({ type: 'Kunde', id: c.id, label: c.name, sub: c.contact_name || 'Kunde', emoji: '🏢', color: c.color || INFO, to: `/clients/${c.id}` }, s)
+      push({ type: 'Kunde', id: c.id, label: c.name, sub: c.contact_name || 'Kunde', emoji: <Building2 size={14} />, color: c.color || INFO, to: `/clients/${c.id}` }, s)
     })
 
     ;(tasks || []).forEach(t => {
       const proj = projects.find(p => p.id === t.project_id)
       const s = Math.max(score(t.title, q), score(t.description, q) * 0.4, score(proj?.name, q) * 0.5)
       const st = TASK_S[t.status]
-      push({ type: 'Aufgabe', id: t.id, label: t.title, sub: [st?.label, proj?.name, t.due_date ? `fällig ${formatDate(t.due_date)}` : null].filter(Boolean).join(' · '), emoji: '✓', color: TASK_P[t.priority]?.color || MUTED, to: `/tasks?open=${t.id}` }, s)
+      push({ type: 'Aufgabe', id: t.id, label: t.title, sub: [st?.label, proj?.name, t.due_date ? `fällig ${formatDate(t.due_date)}` : null].filter(Boolean).join(' · '), emoji: <Check size={14} />, color: TASK_P[t.priority]?.color || MUTED, to: `/tasks?open=${t.id}` }, s)
     })
 
     jobs.forEach(j => {
       const proj = projects.find(p => p.id === j.project_id)
       const s = Math.max(score(j.title, q), score(proj?.name, q) * 0.5, score(j.location, q) * 0.5)
       const type = JOB_TYPES.find(x => x.id === j.job_type)
-      push({ type: 'Einsatz', id: j.id, label: j.title, sub: [formatDate(j.date), proj?.name].filter(Boolean).join(' · '), emoji: '🔧', color: type?.color || A, to: `/jobs?open=${j.id}` }, s)
+      push({ type: 'Einsatz', id: j.id, label: j.title, sub: [formatDate(j.date), proj?.name].filter(Boolean).join(' · '), emoji: <Wrench size={14} />, color: type?.color || A, to: `/jobs?open=${j.id}` }, s)
     })
 
     mapFeatures.forEach(f => {
@@ -131,13 +131,13 @@ export default function GlobalSearch() {
       const props = f.properties || {}
       const s = Math.max(score(f.label, q), score(props.baumnummer, q), score(props.baumart_deutsch, q) * 0.9, score(props.baumart_latein, q) * 0.8)
       const isTree = f.feature_type === 'tree'
-      push({ type: isTree ? 'Baum' : 'Feature', id: f.id, label: f.label || props.baumart_deutsch || 'Baum', sub: [props.baumnummer && `#${props.baumnummer}`, props.baumart_latein].filter(Boolean).join(' · ') || 'Karte', emoji: isTree ? '🌳' : '📍', color: '#80B164', to: `/map?feature=${f.id}` }, s)
+      push({ type: isTree ? 'Baum' : 'Feature', id: f.id, label: f.label || props.baumart_deutsch || 'Baum', sub: [props.baumnummer && `#${props.baumnummer}`, props.baumart_latein].filter(Boolean).join(' · ') || 'Karte', emoji: isTree ? <TreeDeciduous size={14} /> : <MapPin size={14} />, color: '#80B164', to: `/map?feature=${f.id}` }, s)
     })
 
     sensors.forEach(se => {
       const proj = projects.find(p => p.id === se.project_id)
       const s = Math.max(score(se.name, q), score(se.type, q) * 0.5, score(proj?.name, q) * 0.5)
-      push({ type: 'Sensor', id: se.id, label: se.name, sub: [proj?.name, `${se.value}${se.unit}`].filter(Boolean).join(' · '), emoji: '📡', color: SENSOR_STATUS_COLOR[se.status] || MUTED, to: `/sensors/${se.id}` }, s)
+      push({ type: 'Sensor', id: se.id, label: se.name, sub: [proj?.name, `${se.value}${se.unit}`].filter(Boolean).join(' · '), emoji: <Radio size={14} />, color: SENSOR_STATUS_COLOR[se.status] || MUTED, to: `/sensors/${se.id}` }, s)
     })
 
     allPeople().forEach(u => {

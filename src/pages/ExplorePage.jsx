@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import LumaLogo from '../components/LumaLogo.jsx'
 import SpeicherBild from '../components/SpeicherBild.jsx'
 import { MapContainer, TileLayer, Marker } from 'react-leaflet'
 import L from 'leaflet'
@@ -67,10 +68,8 @@ export default function ExplorePage() {
       {/* Kopfzeile */}
       <div style={{ borderBottom: `1px solid ${BORDER}`, background: SURFACE, position: 'sticky', top: 0, zIndex: 10 }}>
         <div style={{ maxWidth: 1100, margin: '0 auto', padding: '14px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-            <span style={{ fontFamily: MONO, fontSize: 11, color: A, letterSpacing: '0.24em', textTransform: 'uppercase' }}>LUMA</span>
-            <span style={{ fontFamily: SANS, fontSize: 15, fontWeight: 500, color: FG }}>BIOME</span>
-            <span style={{ fontFamily: MONO, fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginLeft: 6 }}>Öffentliche Vorschau</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <LumaLogo size={24} zusatz="Öffentliche Vorschau" />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <span style={{ fontSize: 13, color: MUTED, fontFamily: SANS }}>{displayName || user?.email}</span>

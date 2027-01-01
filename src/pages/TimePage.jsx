@@ -827,7 +827,7 @@ function exportKundenReport({ project, entries, costs, rate, from, to, showAmoun
       ${showAmounts ? `<div class="kpi"><b>${fmtEur(workValue + materialSale)}</b><span>Leistungswert</span></div>` : ''}
     </div>
 
-    ${photoLink ? `<div class="photo">📷 Foto-Dokumentation der Fläche: <a href="${esc(photoLink)}">${esc(photoLink)}</a></div>` : ''}
+    ${photoLink ? `<div class="photo">Foto-Dokumentation der Fläche: <a href="${esc(photoLink)}">${esc(photoLink)}</a></div>` : ''}
 
     <h2>Stunden nach Tätigkeit (ca.)</h2>
     ${acts.map(a => `
@@ -1079,7 +1079,7 @@ function TabAbrechnung() {
                     {pCosts.map(c => (
                       <div key={c.id} style={{ display: 'flex', gap: 10, fontSize: 12, color: MUTED }}>
                         <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, minWidth: 80 }}>{c.date}</span>
-                        <span style={{ color: FG }}>🧾 {fmtEur(saleValue(c))}</span>
+                        <span style={{ color: FG }}>{fmtEur(saleValue(c))}</span>
                         <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10 }}>({fmtEur(c.amount_net)} × {c.markup})</span>
                         <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.description}</span>
                       </div>
@@ -1124,7 +1124,7 @@ function TabAbrechnung() {
           {orphanCosts.map(c => (
             <div key={c.id} style={{ display: 'flex', gap: 10, fontSize: 12, color: MUTED, marginBottom: 3 }}>
               <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, minWidth: 80 }}>{c.date}</span>
-              <span style={{ color: FG, fontWeight: 500 }}>🧾 {fmtEur(saleValue(c))}</span>
+              <span style={{ color: FG, fontWeight: 500 }}>{fmtEur(saleValue(c))}</span>
               <span style={{ flex: 1 }}>{c.description}</span>
             </div>
           ))}

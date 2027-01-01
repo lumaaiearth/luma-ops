@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import LumaLogo from '../components/LumaLogo.jsx'
 import SpeicherBild, { SpeicherLink } from '../components/SpeicherBild.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { sb } from '../lib/supabase.js'
@@ -15,13 +16,13 @@ import {
 } from 'lucide-react'
 
 const STATUS_LABELS = {
-  planung:                '🗂 Planung',
-  pdf_erstellt:           '📄 PDF erstellt',
-  bestellung:             '🛒 Bestellt',
-  bestellung_bestaetigt:  '✅ Bestätigt',
-  pflanzung_laufend:      '🌱 Pflanzung läuft',
-  wachstum:               '🌿 Wachstum',
-  maintenance:            '🔧 Pflege',
+  planung:                'Planung',
+  pdf_erstellt:           'PDF erstellt',
+  bestellung:             'Bestellt',
+  bestellung_bestaetigt:  'Bestätigt',
+  pflanzung_laufend:      'Pflanzung läuft',
+  wachstum:               'Wachstum',
+  maintenance:            'Pflege',
 }
 
 const STATUS_COLORS = {
@@ -160,12 +161,10 @@ export default function KundenPortalPage() {
       {/* Header */}
       <div style={{ borderBottom: `1px solid ${BORDER}`, padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: SURFACE, flexWrap: 'wrap', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Leaf size={20} color={A} />
-          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: A, letterSpacing: '0.2em', textTransform: 'uppercase' }}>LUMA BIOME</span>
-          <span style={{ fontSize: 11, color: MUTED }}>/ Kundenportal</span>
+          <LumaLogo size={24} zusatz="Kundenportal" />
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <span style={{ fontSize: 13, color: MUTED }}>👋 {displayName}</span>
+          <span style={{ fontSize: 13, color: MUTED }}>{displayName}</span>
           <button onClick={logout} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: `1px solid ${BORDER}`, color: MUTED, borderRadius: 6, padding: '6px 12px', cursor: 'pointer', fontSize: 12 }}>
             <LogOut size={12} /> Abmelden
           </button>
@@ -631,7 +630,7 @@ function TabPflanzplaene({ plans, projekte, selected, setSelected }) {
                   <div style={{ display: 'flex', gap: 16, fontSize: 12, color: MUTED, flexWrap: 'wrap' }}>
                     {projekt && <span><MapPin size={11} style={{ verticalAlign: 'middle' }} /> {projekt.name}</span>}
                     <span><Leaf size={11} style={{ verticalAlign: 'middle' }} /> {plan.positionen?.length || 0} Arten</span>
-                    {plan.flaeche_m2 != null && <span>📐 {Number(plan.flaeche_m2).toFixed(0)} m²</span>}
+                    {plan.flaeche_m2 != null && <span>{Number(plan.flaeche_m2).toFixed(0)} m²</span>}
                   </div>
                 </div>
 

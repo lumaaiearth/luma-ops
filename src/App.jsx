@@ -30,6 +30,12 @@ const ClientPage       = lazy(() => import('./pages/ClientPage.jsx'))
 const AnalysePage      = lazy(() => import('./pages/AnalysePage.jsx'))
 const PlanningPage     = lazy(() => import('./pages/PlanningPage.jsx'))
 const PflanzplanPage   = lazy(() => import('./pages/PflanzplanPage.jsx'))
+
+function FloralesEinstieg() {
+  const ort = useLocation()
+  if (ort.state && (ort.state.fromMapFeature || ort.state.openPlanId)) return <Navigate to="/planning/karte" state={ort.state} replace />
+  return <PflanzplanPage />
+}
 const EpsAnalysePage   = lazy(() => import('./pages/EpsAnalysePage.jsx'))
 const ArticleViewPage  = lazy(() => import('./pages/ArticleViewPage.jsx'))
 const KundenPortalPage = lazy(() => import('./pages/KundenPortalPage.jsx'))
@@ -159,8 +165,12 @@ function AppRoutes() {
       <Route path="/projects/:id" element={<Protected><ProjectPage /></Protected>} />
       <Route path="/clients/:id" element={<Protected><ClientPage /></Protected>} />
       <Route path="/analyse" element={<Protected><AnalysePage /></Protected>} />
-      <Route path="/planning" element={<Protected fullHeight><PlanningPage /></Protected>} />
-      <Route path="/pflanzplan" element={<Protected fullHeight><PflanzplanPage /></Protected>} />
+      {/* Florales™: der neue Planer (Lageplan → Baustellenmappe) ist der Einstieg.
+          Die Flächenplanung aus der BIOME-Karte (bisheriges Florales) liegt unter
+          /planning/karte; Aufrufe aus der Karte mit Übergabe landen direkt dort. */}
+      <Route path="/planning" element={<Protected fullHeight><FloralesEinstieg /></Protected>} />
+      <Route path="/planning/karte" element={<Protected fullHeight><PlanningPage /></Protected>} />
+      <Route path="/pflanzplan" element={<Navigate to="/planning" replace />} />
       <Route path="/analyse/:id" element={<Protected><EpsAnalysePage /></Protected>} />
       <Route path="/analyse/artikel/:id" element={<Protected><ArticleViewPage /></Protected>} />
       <Route path="/portal" element={<RequireAuth kundeOk><ErrorBoundary><Suspense fallback={<PageLoader />}><KundenPortalPage /></Suspense></ErrorBoundary></RequireAuth>} />
