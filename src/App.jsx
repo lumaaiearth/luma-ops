@@ -29,6 +29,7 @@ const DrivePage        = lazy(() => import('./pages/DrivePage.jsx'))
 const ClientPage       = lazy(() => import('./pages/ClientPage.jsx'))
 const AnalysePage      = lazy(() => import('./pages/AnalysePage.jsx'))
 const PlanningPage     = lazy(() => import('./pages/PlanningPage.jsx'))
+const PflanzplanPage   = lazy(() => import('./pages/PflanzplanPage.jsx'))
 const EpsAnalysePage   = lazy(() => import('./pages/EpsAnalysePage.jsx'))
 const ArticleViewPage  = lazy(() => import('./pages/ArticleViewPage.jsx'))
 const KundenPortalPage = lazy(() => import('./pages/KundenPortalPage.jsx'))
@@ -159,6 +160,7 @@ function AppRoutes() {
       <Route path="/clients/:id" element={<Protected><ClientPage /></Protected>} />
       <Route path="/analyse" element={<Protected><AnalysePage /></Protected>} />
       <Route path="/planning" element={<Protected fullHeight><PlanningPage /></Protected>} />
+      <Route path="/pflanzplan" element={<Protected fullHeight><PflanzplanPage /></Protected>} />
       <Route path="/analyse/:id" element={<Protected><EpsAnalysePage /></Protected>} />
       <Route path="/analyse/artikel/:id" element={<Protected><ArticleViewPage /></Protected>} />
       <Route path="/portal" element={<RequireAuth kundeOk><ErrorBoundary><Suspense fallback={<PageLoader />}><KundenPortalPage /></Suspense></ErrorBoundary></RequireAuth>} />
