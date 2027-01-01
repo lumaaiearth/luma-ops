@@ -62,6 +62,11 @@ export function germanToIso(str) {
   return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 }
 
+/** Prüfmuster des Textfelds. Browser lesen `pattern` im strengen Modus (Schalter
+ *  „v“): dort müssen Schrägstrich und Bindestrich in einer Zeichenklasse mit
+ *  Rückstrich stehen, sonst ist das ganze Muster ungültig und prüft nichts. */
+export const DATUM_MUSTER = String.raw`\d{1,2}[.\/ \-]\d{1,2}[.\/ \-](\d{2}|\d{4})`
+
 export function DateInput({ value, onChange, min, max, required, disabled, placeholder = 'TT.MM.JJJJ', style, title }) {
   const [text, setText] = useState(() => isoToGerman(value))
   const [focused, setFocused] = useState(false)
@@ -105,7 +110,7 @@ export function DateInput({ value, onChange, min, max, required, disabled, place
         type="text" inputMode="numeric" value={text} disabled={disabled}
         onChange={handleText} onBlur={handleBlur} onFocus={() => setFocused(true)}
         placeholder={placeholder} required={required} title={title}
-        pattern="\d{1,2}[./ \-]\d{1,2}[./ \-](\d{2}|\d{4})"
+        pattern={DATUM_MUSTER}
         style={{ ...INPUT_STYLE, paddingRight: 42, ...style }}
       />
       {/* Verstecktes natives Datumsfeld nur für den Picker */}
@@ -392,9 +397,9 @@ export function Chips({ options, value, onChange, colors = {}, style }) {
 
 /** Umrahmter Block mit Kopfzeile; Inhalt läuft randlos bis an die Kante,
  *  damit Tabellen und Listen bündig sitzen. */
-export function Panel({ title, action, children, style, bodyStyle }) {
+export function Panel({ title, action, children, style, bodyStyle, ...props }) {
   return (
-    <section className="lu-panel" style={style}>
+    <section className="lu-panel" style={style} {...props}>
       {(title || action) && (
         <header className="lu-panel-head">
           <span className="lu-panel-title">{title}</span>
@@ -403,6 +408,17 @@ export function Panel({ title, action, children, style, bodyStyle }) {
       )}
       <div style={bodyStyle}>{children}</div>
     </section>
+  )
+}
+
+/** Leiser Textknopf für die Kopfzeile eines Panels („Alle Einsätze ›“).
+ *  Bei Fingerbedienung 44 px hoch, ohne dass die Kopfzeile wächst. */
+export function PanelLink({ children, icon: Icon, onClick, style, ...props }) {
+  return (
+    <button type="button" onClick={onClick} className="lu-panel-link lu-tap" style={style} {...props}>
+      {children}
+      {Icon && <Icon size={13} />}
+    </button>
   )
 }
 
@@ -501,7 +517,7 @@ export function Select({ label, value, onChange, options, style }) {
       display: 'inline-flex', alignItems: 'center', gap: SPACE[2],
       background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: RADIUS.md,
       padding: '4px 4px 4px 10px', cursor: 'pointer', maxWidth: '100%', ...style,
-    }}>
+    }} className="lu-tap">
       {label && <span style={{ fontSize: TEXT.xs, color: MUTED, whiteSpace: 'nowrap', flexShrink: 0 }}>{label}</span>}
       <select value={value} onChange={e => onChange(e.target.value)}
         style={{

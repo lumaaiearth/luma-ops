@@ -93,8 +93,11 @@ export function OpsProvider({ children }) {
       // samt Import fällt aus dist/ heraus.
       if (import.meta.env.VITE_BIOME_FIXTURE) {
         const fx = (await import('../../fixtures/karte.json')).default
+        // Einsätze und Aufgaben nur auf Wunsch (localStorage `luma_abnahme_dashboard`).
+        const zusatz = (await import('../../fixtures/dashboard.js')).dashboardFixture()
         if (!cancelled) {
           setClientsState(fx.clients); setProjectsState(fx.projects); setMapFeaturesState(fx.map_features)
+          if (zusatz) { setJobsState(zusatz.jobs); setTasksState(zusatz.tasks) }
           setLoading(false)
         }
         return
