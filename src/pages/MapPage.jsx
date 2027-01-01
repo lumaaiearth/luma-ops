@@ -120,11 +120,11 @@ function ModeIcon({ id, size = 12, color }) {
 }
 
 const FEATURE_MODES = [
-  { id: 'tree',  label: 'Baum',          icon: '🌳', color: '#80B164', desc: 'Einzelbaum mit Kataster- und Kontrolldaten' },
-  { id: 'area',  label: 'Projektfläche', icon: '📐', color: '#6D95D9', desc: 'Gesamte Projektfläche' },
-  { id: 'bed',   label: 'Beet / Fläche', icon: '🌿', color: '#C8D94A', desc: 'Beet, Stauden, Gehölze' },
-  { id: 'point', label: 'Punkt',         icon: '📍', color: '#EBA22C', desc: 'Freier Standortpunkt' },
-  { id: 'line',  label: 'Linie',         icon: '〰️', color: '#9E6ED2', desc: 'Weg, Grenze, Achse' },
+  { id: 'tree',  label: 'Baum',          color: '#80B164', desc: 'Einzelbaum mit Kataster- und Kontrolldaten' },
+  { id: 'area',  label: 'Projektfläche', color: '#6D95D9', desc: 'Gesamte Projektfläche' },
+  { id: 'bed',   label: 'Beet / Fläche', color: '#C8D94A', desc: 'Beet, Stauden, Gehölze' },
+  { id: 'point', label: 'Punkt',         color: '#EBA22C', desc: 'Freier Standortpunkt' },
+  { id: 'line',  label: 'Linie',         color: '#9E6ED2', desc: 'Weg, Grenze, Achse' },
 ]
 
 // Die Vitalitätsstufen kommen aus dem Standards-Register, nicht aus dieser
@@ -243,7 +243,7 @@ function makeTreeIcon(color, size = 20, gewaehlt = false) {
 // Pin für Adress-Suchtreffer (auffällig, kein Feature)
 function makeSearchPinIcon() {
   return L.divIcon({
-    html: `<div style="font-size:30px;line-height:1;filter:drop-shadow(0 3px 5px rgba(0,0,0,0.55))">📍</div>`,
+    html: `<svg viewBox="0 0 24 24" width="30" height="30" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.55))"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0Z" fill="#1F3D2E" stroke="#F2EDE1" stroke-width="1.6"/><circle cx="12" cy="10" r="3" fill="#F2EDE1"/></svg>`,
     className: '',
     iconSize: [30, 30],
     iconAnchor: [15, 28],
@@ -717,7 +717,7 @@ function FeatureForm({ mode, project, color, existingFeature, draft, onSave, onC
           {(mode === 'bed' || mode === 'area') && areaM2 > 0 && (
             <button onClick={() => { onSave({ label: label || modeInfo.label, properties: form }, true) }}
               style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '9px 12px', borderRadius: 8, background: '#80B16420', border: '1px solid #80B16440', color: '#80B164', cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
-              🌿 Florales™ →
+              <Sprout size={12} style={{ verticalAlign: '-2px' }} /> Florales™ →
             </button>
           )}
           <button onClick={onCancel}
@@ -815,7 +815,7 @@ function DroneImageModal({ project, color, onSave, onCancel, versteckt = false, 
     setEcken(null)
     if (f.name.match(/\.(tif|tiff)$/i)) {
       if (f.size > 250 * 1024 * 1024) {
-        setError('Dieses GeoTIFF ist sehr groß (über 250 MB). Große Orthomosaike bitte als Kachel-Ebene über „🗺️ Orthomosaik“ einbinden.')
+        setError('Dieses GeoTIFF ist sehr groß (über 250 MB). Große Orthomosaike bitte als Kachel-Ebene über „Orthomosaik“ einbinden.')
         return
       }
       try {
@@ -876,7 +876,7 @@ function DroneImageModal({ project, color, onSave, onCancel, versteckt = false, 
       <div data-test="drohnenbild-dialog" style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 20, width: 420, maxWidth: '95vw', maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.6)' }}>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 8, background: '#865ECF20', border: '1px solid #865ECF40', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>🚁</div>
+          <div style={{ width: 32, height: 32, borderRadius: 8, background: '#865ECF20', border: '1px solid #865ECF40', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, color: '#865ECF' }}><Image size={16} /></div>
           <div>
             <div style={{ fontSize: 14, fontWeight: 600, color: FG }}>Drohnenbild hinzufügen</div>
             <div style={{ fontSize: 11, color: MUTED }}>{project?.name}</div>
@@ -898,7 +898,7 @@ function DroneImageModal({ project, color, onSave, onCancel, versteckt = false, 
           ) : (
             <div style={{ color: MUTED, fontSize: 12 }}>
               <Upload size={20} style={{ marginBottom: 6, opacity: 0.5 }} />
-              <div>{file ? `📄 ${file.name}` : 'GeoTIFF, JPEG oder PNG hierher ziehen'}</div>
+              <div>{file ? file.name : 'GeoTIFF, JPEG oder PNG hierher ziehen'}</div>
               <div style={{ fontSize: 10, marginTop: 4, opacity: 0.6 }}>GeoTIFF: Koordinaten werden automatisch erkannt</div>
             </div>
           )}
@@ -1154,7 +1154,7 @@ function SensorFormModal({ project, position, onSave, onCancel }) {
       onClick={e => e.target === e.currentTarget && onCancel()}>
       <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 20, width: 380, maxWidth: '95vw', maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.6)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 8, background: '#7FB2F220', border: '1px solid #7FB2F240', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>📡</div>
+          <div style={{ width: 32, height: 32, borderRadius: 8, background: '#7FB2F220', border: '1px solid #7FB2F240', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, color: '#7FB2F2' }}><Radio size={16} /></div>
           <div>
             <div style={{ fontSize: 14, fontWeight: 600, color: FG }}>Sensor anlegen</div>
             <div style={{ fontSize: 11, color: MUTED }}>{project?.name}</div>
@@ -2072,7 +2072,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
               {on && layer.id === 'sonnen_heatmap' && (
                 <div style={{ padding: '2px 10px 8px 25px' }}>
                   <div style={{ display: 'flex', gap: 3, marginBottom: 7, flexWrap: 'wrap' }}>
-                    {[['fruehling', '🌱 21.3.'], ['sommer', '☀️ 21.6.'], ['herbst', '🍂 23.9.'], ['winter', '❄️ 21.12.']].map(([k, l]) => (
+                    {[['fruehling', 'Frühling 21.3.'], ['sommer', 'Sommer 21.6.'], ['herbst', 'Herbst 23.9.'], ['winter', 'Winter 21.12.']].map(([k, l]) => (
                       <button key={k} onClick={() => setHeatmapSeason(k)}
                         style={{ padding: '3px 7px', borderRadius: 8, border: `1px solid ${heatmapSeason === k ? '#F4C52F60' : BORDER}`, background: heatmapSeason === k ? '#F4C52F15' : 'transparent', color: heatmapSeason === k ? '#F4C52F' : MUTED, cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif" }}>
                         {l}
@@ -2191,7 +2191,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
                                     if (isMobile) setSidebarOpen(false)
                                   }}
                                   style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 5, padding: '7px 5px', borderRadius: 5, fontSize: 11, minWidth: 0, color: featHidden ? MUTED : FG, opacity: featHidden ? 0.45 : 1, cursor: 'pointer', background: isSelected ? `color-mix(in srgb, ${color} 16%, transparent)` : 'transparent', border: `1px solid ${isSelected ? `color-mix(in srgb, ${color} 45%, transparent)` : 'transparent'}` }}>
-                                  <span style={{ fontSize: 10, flexShrink: 0 }}>{isDrone ? '🚁' : isOrtho ? '🗺️' : <ModeIcon id={modeInfo.id} size={11} color={modeInfo.color} />}</span>
+                                  <span style={{ fontSize: 10, flexShrink: 0 }}>{isDrone ? <Image size={11} /> : isOrtho ? <MapIcon size={11} /> : <ModeIcon id={modeInfo.id} size={11} color={modeInfo.color} />}</span>
                                   <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                     {feat.label || modeInfo.label || feat.feature_type}
                                     {feat.properties?.baumnummer ? <span style={{ color: MUTED, marginLeft: 4, fontFamily: "'Geist Mono', monospace", fontSize: 9 }}>#{feat.properties.baumnummer}</span> : null}
@@ -2199,7 +2199,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
                                   {linkedPlanCount > 0 && (
                                     <span title={`${linkedPlanCount} Pflanzplan/-pläne in Florales™`}
                                       style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: '#80B164', background: '#80B16418', border: '1px solid #80B16440', padding: '0 4px', borderRadius: 6, flexShrink: 0 }}>
-                                      🌿{linkedPlanCount}
+                                      <Sprout size={8} style={{ verticalAlign: '-1px' }} />{linkedPlanCount}
                                     </span>
                                   )}
                                 </div>
@@ -2276,15 +2276,15 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
                               </button>
                               <button onClick={() => setDroneModal(p)}
                                 style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #865ECF40', background: '#865ECF12', color: '#865ECF', cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
-                                🚁 Drohnenbild
+                                <Image size={11} style={{ verticalAlign: '-2px' }} /> Drohnenbild
                               </button>
                               <button onClick={() => setOrthoModal(p)}
                                 style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #7FB2F240', background: '#7FB2F212', color: '#7FB2F2', cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
-                                🗺️ Orthomosaik
+                                <MapIcon size={11} style={{ verticalAlign: '-2px' }} /> Orthomosaik
                               </button>
                               <button onClick={() => setOfflineProjekt(p)} data-test="offline-knopf" title="Kartenkacheln dieses Gebiets für die Arbeit ohne Netz speichern"
                                 style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 7px', borderRadius: 5, border: '1px solid #276F7C40', background: '#276F7C12', color: '#A0C2E8', cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif", whiteSpace: 'nowrap' }}>
-                                📥 Offline
+                                Offline
                               </button>
                             </div>
                           </div>
@@ -2595,7 +2595,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
                 <Popup>
                   <div style={{ fontFamily: "'Geist', sans-serif", minWidth: 170 }}>
                     <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: sColor, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 3 }}>
-                      {SENSOR_TYPE_ICONS[s.type] || '📡'} {SENSOR_TYPE_LABELS[s.type] || s.type}
+                      {SENSOR_TYPE_LABELS[s.type] || s.type}
                     </div>
                     <div style={{ fontWeight: 600, fontSize: 13, color: FG, marginBottom: 3 }}>{s.name}</div>
                     <div style={{ fontSize: 22, fontWeight: 300, color: sColor, lineHeight: 1.1, marginBottom: 3 }}>
@@ -2705,7 +2705,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
                     <div style={{ fontWeight: 600, fontSize: 13, color: FG, marginBottom: 3 }}>{t.title}</div>
                     {proj && <div style={{ fontSize: 11, color: MUTED, marginBottom: 2 }}>{proj.name}</div>}
                     {t.due_date && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>fällig {t.due_date}</div>}
-                    {owner && <div style={{ fontSize: 11, color: MUTED, marginTop: 3 }}>👤 {owner.name}</div>}
+                    {owner && <div style={{ fontSize: 11, color: MUTED, marginTop: 3 }}>{owner.name}</div>}
                     <button onClick={() => navigate('/tasks')}
                       style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 8, padding: '5px 10px', borderRadius: 5, background: color + '20', border: `1px solid ${color}50`, color, cursor: 'pointer', fontSize: 11, fontFamily: "'Geist', sans-serif", width: '100%', justifyContent: 'center' }}>
                       <ExternalLink size={11} /> Zu den Aufgaben
@@ -3073,7 +3073,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
             {!geoLoading && (geoResults || []).map((r, i) => (
               <button key={`a-${i}`} onClick={() => pickSearchResult(r)} className="lu-option"
                 style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', textAlign: 'left', padding: '9px 12px', border: 'none', borderBottom: `1px solid ${BORDER}`, background: 'transparent', cursor: 'pointer' }}>
-                <span style={{ fontSize: 13, flexShrink: 0 }}>📍</span>
+                <MapPin size={13} style={{ flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 12, fontWeight: 600, color: FG, fontFamily: "'Geist', sans-serif", overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</div>
                   {r.subtitle && <div style={{ fontSize: 10, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.subtitle}</div>}

@@ -533,7 +533,8 @@ export function OpsProvider({ children }) {
     // damit eigene Objekte ohne Neuladen korrigiert werden können (K7).
     const feature = { ...data, id: data.id || genId(), ...(user?.id && { created_by: user.id }), created_at: new Date().toISOString(), updated_at: new Date().toISOString() }
     setMapFeaturesState(prev => [...prev, feature])
-    sbInsert('map_features', feature).catch(dbErr('map_features', 'write'))
+    // Lehnt die Datenbank ab, verschwindet das Objekt wieder: die Karte zeigt nichts, was nicht gespeichert ist
+    sbInsert('map_features', feature).catch(dbErr('map_features', 'write', () => setMapFeaturesState(prev => prev.filter(f => f.id !== feature.id))))
     return feature
   }
 
@@ -561,13 +562,15 @@ export function OpsProvider({ children }) {
 
   function updateMapFeature(id, changes) {
     const upd = { ...changes, updated_at: new Date().toISOString() }
+    const alt = mapFeatures.find(f => f.id === id)
     setMapFeaturesState(prev => prev.map(f => f.id === id ? { ...f, ...upd } : f))
-    sbUpdate('map_features', id, upd).catch(dbErr('map_features', 'write'))
+    sbUpdate('map_features', id, upd).catch(dbErr('map_features', 'write', stelleHer(setMapFeaturesState, alt)))
   }
 
   function deleteMapFeature(id) {
+    const alt = mapFeatures.find(f => f.id === id)
     setMapFeaturesState(prev => prev.filter(f => f.id !== id))
-    sbDelete('map_features', id).catch(dbErr('map_features', 'write'))
+    sbDelete('map_features', id).catch(dbErr('map_features', 'write', legeZurueck(setMapFeaturesState, alt)))
   }
 
   // ── Clients ──────────────────────────────────────────────────────────────────
