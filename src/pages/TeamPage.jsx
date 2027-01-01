@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react'
+import { speicherFehler } from '../lib/melden.js'
 import { useNavigate } from 'react-router-dom'
 import { useOps } from '../context/OpsContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { sb } from '../lib/supabase.js'
-import { A, SURFACE, BORDER, FG, MUTED, A08, A20 } from '../lib/theme.js'
-import { Avatar } from '../components/ui.jsx'
+import { A, SURFACE, BORDER, FG, MUTED, INFO, tint } from '../lib/theme.js'
+import { Avatar, Seite, PageHeader, SectionLabel, Button, EmptyState } from '../components/ui.jsx'
+import { useBreakpoint } from '../lib/useBreakpoint.js'
 import { avatarFor } from '../lib/people.js'
 import { TEAM, JOB_TYPES } from '../data/seed.js'
 import { isoToday, addDays, formatDate } from '../lib/storage.js'
-import { Phone, Mail } from 'lucide-react'
+import { Phone, Mail, Send, Users } from 'lucide-react'
 
 // Wochentags-Verfügbarkeit („kann immer mittwochs") — Tabelle user_availability
 const WEEKDAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
@@ -38,7 +40,7 @@ export function AvailabilityEditor({ teamId, color, availability, onChange }) {
         {WEEKDAY_KEYS.map((key, i) => {
           const on = !!row.weekdays?.[key]
           return (
-            <button key={key} onClick={() => toggleDay(key)} title={on ? 'verfügbar — klicken zum Entfernen' : 'klicken = verfügbar'}
+            <button key={key} onClick={() => toggleDay(key)} className="lu-tap" aria-pressed={on} title={on ? 'verfügbar, zum Entfernen tippen' : 'zum Eintragen tippen'}
               style={{
                 flex: 1, padding: '3px 0', borderRadius: 5, cursor: 'pointer', fontSize: 10,
                 fontFamily: "'Geist Mono', monospace", fontWeight: on ? 700 : 400,
@@ -69,14 +71,16 @@ export function AvailabilityEditor({ teamId, color, availability, onChange }) {
 }
 
 const TG_GROUPS = [
-  { name: 'LUMA Pflege', members: ['jona', 'anselm', 'malte'], color: '#67A469', desc: 'Laufende Pflegeeinsätze' },
-  { name: 'LUMA Projektmanagement', members: ['malte', 'lukas', 'robert'], color: '#537FD2', desc: 'Planung & Koordination' },
-  { name: 'LUMA Inter', members: ['lukas', 'malte'], color: '#865ECF', desc: 'Interne Abstimmung' },
+  { name: 'LUMA Pflege', members: ['jona', 'anselm', 'malte'], color: A, desc: 'Laufende Pflegeeinsätze' },
+  { name: 'LUMA Projektmanagement', members: ['malte', 'lukas', 'robert'], color: INFO, desc: 'Planung und Koordination' },
+  { name: 'LUMA Inter', members: ['lukas', 'malte'], color: MUTED, desc: 'Interne Abstimmung' },
 ]
 
 export default function TeamPage() {
   const { jobs, projects, freelancers } = useOps()
-  const { profileForTeamId, isMitarbeiter } = useAuth()
+  const { profileForTeamId, isMitarbeiter, isAdmin } = useAuth()
+  const bp = useBreakpoint()
+  const isMobile = bp === 'xs' || bp === 'sm'
   const navigate = useNavigate()
   const today = isoToday()
   const next7 = addDays(today, 7)
@@ -88,15 +92,22 @@ export default function TeamPage() {
   }, [])
 
   function saveAvailability(teamId, changes) {
+    const alt = availability[teamId]
     setAvailability(prev => ({ ...prev, [teamId]: { ...(prev[teamId] || { team_id: teamId }), ...changes } }))
     sb.from('user_availability')
       .upsert({ team_id: teamId, ...changes, updated_at: new Date().toISOString() }, { onConflict: 'team_id' })
-      .then(({ error }) => { if (error) console.error('[DB] user_availability', error.message) })
+      .then(({ error }) => {
+        if (error) speicherFehler(error, () => setAvailability(prev => {
+          const next = { ...prev }
+          if (alt) next[teamId] = alt; else delete next[teamId]
+          return next
+        }))
+      })
   }
 
   return (
-    <div style={{ padding: 24, maxWidth: 900, margin: '0 auto' }}>
-      <h1 style={{ fontSize: 22, fontWeight: 400, color: FG, letterSpacing: '-0.02em', marginBottom: 24 }}>Team</h1>
+    <Seite isMobile={isMobile}>
+      <PageHeader title="Team" isMobile={isMobile} />
 
       {/* Team grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 12, marginBottom: 32 }}>
@@ -161,20 +172,17 @@ export default function TeamPage() {
         })}
       </div>
 
-      {/* Freelancer / Selbstständige */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase' }}>
-          Freelancer &amp; Selbstständige ({freelancers.filter(f => f.active !== false).length})
-        </div>
-        <button onClick={() => navigate('/data?tab=people')} className="lu-btn-ghost"
-          style={{ padding: '5px 12px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 11, fontFamily: "'Geist', sans-serif" }}>
-          Verwalten →
-        </button>
-      </div>
+      {/* Freie Mitarbeitende */}
+      <SectionLabel style={{ marginBottom: 12 }}
+        action={isAdmin && freelancers.length > 0
+          ? <Button variant="ghost" size="sm" onClick={() => navigate('/data?tab=people')}>Verwalten</Button>
+          : undefined}>
+        Freie Mitarbeitende ({freelancers.filter(f => f.active !== false).length})
+      </SectionLabel>
       {freelancers.filter(f => f.active !== false).length === 0 ? (
-        <div style={{ padding: '14px 18px', background: SURFACE, border: `1px dashed ${BORDER}`, borderRadius: 14, marginBottom: 32, fontSize: 12, color: MUTED }}>
-          Noch keine Freelancer hinterlegt — unter Stammdaten → Personen anlegen. Sie stehen dann in allen Auswahlmenüs (Einsätze, Aufgaben, Zeiten) zur Verfügung.
-        </div>
+        <EmptyState icon={Users} title="Noch keine freien Mitarbeitenden" style={{ marginBottom: 32 }}
+          hint={`Hier stehen Selbstständige, die ihr zusätzlich zum festen Team einplanen könnt. ${isAdmin ? 'Angelegt werden sie in den Stammdaten.' : 'Anlegen können das nur Admins.'}`}
+          action={isAdmin ? <Button variant="ghost" onClick={() => navigate('/data?tab=people')}>Person anlegen</Button> : undefined} />
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 10, marginBottom: 32 }}>
           {freelancers.filter(f => f.active !== false).map(p => {
@@ -204,21 +212,22 @@ export default function TeamPage() {
         </div>
       )}
 
-      {/* Telegram groups */}
-      <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 12 }}>
-        Telegram-Gruppen
+      {/* Telegram-Gruppen */}
+      <SectionLabel style={{ marginBottom: 4 }}>Telegram-Gruppen</SectionLabel>
+      <div style={{ fontSize: 12, color: MUTED, marginBottom: 12, lineHeight: 1.5 }}>
+        Neue Einsätze und Aufgaben werden von selbst in die passende Gruppe gemeldet.
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 24 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {TG_GROUPS.map(g => (
-          <div key={g.name} style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '14px 18px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14 }}>
-            <div style={{ width: 36, height: 36, borderRadius: '50%', background: `${g.color}22`, border: `1px solid ${g.color}40`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <span style={{ fontSize: 16 }}>✈</span>
+          <div key={g.name} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 16px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14 }}>
+            <div style={{ width: 34, height: 34, borderRadius: '50%', background: tint(g.color, 12), border: `1px solid ${tint(g.color, 26)}`, color: g.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Send size={15} />
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 14, fontWeight: 500, color: FG, marginBottom: 2 }}>{g.name}</div>
-              <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>{g.desc}</div>
+              <div style={{ fontSize: 12, color: MUTED }}>{g.desc}</div>
             </div>
-            <div style={{ display: 'flex', gap: 4 }}>
+            <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
               {g.members.map(id => {
                 const u = TEAM.find(t => t.id === id)
                 return u ? (
@@ -226,20 +235,9 @@ export default function TeamPage() {
                 ) : null
               })}
             </div>
-            <div style={{ padding: '4px 10px', borderRadius: 4, background: `${g.color}18`, border: `1px solid ${g.color}30`, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: g.color }}>
-              Verbinden →
-            </div>
           </div>
         ))}
       </div>
-
-      {/* Telegram integration note */}
-      <div style={{ padding: '16px 20px', background: A08, border: `1px solid ${A20}`, borderRadius: 8 }}>
-        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 6 }}>Telegram-Integration</div>
-        <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.65 }}>
-          Geplant: Neue Einsätze werden automatisch in die passende Gruppe gepostet — Pflege-Jobs → LUMA Pflege, Projektthemen → LUMA PM. Einsatz-Bestätigung und Status-Updates direkt per Telegram möglich.
-        </div>
-      </div>
-    </div>
+    </Seite>
   )
 }

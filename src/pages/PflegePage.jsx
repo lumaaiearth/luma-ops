@@ -25,7 +25,7 @@ import { useIsMobile } from '../lib/useIsMobile.js'
 import { allPeople } from '../lib/people.js'
 import { A, BORDER, FG, MUTED, SURFACE, OK, WARN, DANGER, INFO } from '../lib/theme.js'
 import {
-  PageHeader, Tabs, Chips, Card, StatCard, Badge, Button, EmptyState, SectionLabel,
+  PageHeader, Tabs, Chips, Card, StatCard, Badge, Button, EmptyState, ListeLaedt, SectionLabel,
   Modal, ModalActions, DateInput, INPUT_STYLE, LABEL_STYLE, MONO, SANS,
 } from '../components/ui.jsx'
 import { PFLEGE_KATALOG } from '../data/pflegeKatalog.js'
@@ -124,7 +124,7 @@ const fmtDate = (iso) => (iso ? new Date(iso + 'T00:00:00').toLocaleDateString('
 function dbErr(table) {
   return (err) => {
     console.error(`[DB] ${table} failed:`, err?.message || err)
-    window.__lumaToast?.(`⚠️ Speicherfehler (${table}): ${err?.message || 'unbekannter Fehler'}`)
+    window.__lumaToast?.('Das Speichern hat nicht geklappt. Bitte Verbindung prüfen und noch einmal versuchen – nach dem Neuladen ist die Änderung sonst weg.')
   }
 }
 
@@ -634,8 +634,7 @@ export default function PflegePage() {
     }}>
       <PageHeader
         title="Pflege" isMobile={isMobile}
-        eyebrow="Pflegeplanung"
-        sub={`${yearPlans.length} Standorte · ${totalTage} Einsatztage · ${hrs(yearPlans.reduce((s, p) => s + planHours(p), 0))} in ${jahr} · Winter = Pflegepause`}
+        sub={loading || !yearPlans.length ? undefined : `${yearPlans.length} ${yearPlans.length === 1 ? 'Standort' : 'Standorte'} · ${totalTage} Einsatztage · ${hrs(yearPlans.reduce((s, p) => s + planHours(p), 0))} in ${jahr}`}
         actions={
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             {years.length > 1 && (
@@ -653,10 +652,13 @@ export default function PflegePage() {
       />
       <Tabs tabs={TABS} active={tab} onChange={setTab} isMobile={isMobile} />
       {loading ? (
-        <EmptyState icon={Sprout} title="lädt…" />
+        <ListeLaedt />
       ) : !yearPlans.length && tab === 'standorte' ? (
-        <EmptyState icon={Sprout} title={`Keine Pflegepläne für ${jahr}`}
-          hint={years.length ? `Vorhandene Jahre: ${years.join(', ')} — über „${jahr - 1}" auswählen und „${jahr} vorbereiten" übernehmen.` : 'Import: node scripts/gen-pflege-import.mjs'} />
+        <EmptyState icon={Sprout} title={`Noch keine Pflegepläne für ${jahr}`}
+          hint={years.length
+            ? `Hier stehen alle Standorte mit ihren Pflegegängen und Stunden. Für ${jahr} ist noch nichts angelegt: Wechsle in das Jahr ${years[years.length - 1]} und übernimm die Pläne von dort mit „${years[years.length - 1] + 1} vorbereiten“.`
+            : 'Hier stehen alle Standorte mit ihren Pflegegängen und Stunden. Die Pläne richtet das Büro aus dem Leistungsverzeichnis ein; danach erscheinen sie hier von selbst.'}
+          action={years.length ? <Button onClick={() => setJahr(years[years.length - 1])}>Zu {years[years.length - 1]} wechseln</Button> : undefined} />
       ) : (
         <>
           {tab === 'erfassung' && (
@@ -973,7 +975,7 @@ function TabErfassung({ jahr, entries, costs, projects, clients, projById, clien
         <div style={{ overflowX: 'auto' }}>
           <div style={{ minWidth: 820 }}>
             <div style={{ display: 'grid', gridTemplateColumns: '78px 110px 92px 56px 130px 1fr 64px', gap: 10, padding: '8px 0', borderBottom: `1px solid ${BORDER}` }}>
-              {['Datum', 'Name', 'Zeit', 'h / €', 'Fläche', 'Beschreibung', ''].map((h, i) => (
+              {['Datum', 'Name', 'Zeit', isAdmin ? 'h / €' : 'h', 'Fläche', 'Beschreibung', ''].map((h, i) => (
                 <div key={i} style={{ fontFamily: MONO, fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', textAlign: i === 3 ? 'right' : 'left' }}>{h}</div>
               ))}
             </div>
@@ -1017,7 +1019,7 @@ function TabErfassung({ jahr, entries, costs, projects, clients, projById, clien
                 </div>
               )
             })}
-            {!rows.length && <div style={{ padding: '18px 0', fontSize: 13, color: MUTED }}>Noch keine Einträge in {jahr}.</div>}
+            {!rows.length && <div style={{ padding: '18px 0', fontSize: 13, color: MUTED }}>Noch keine Einträge in {jahr}. Sie erscheinen hier, sobald du oben Stunden einträgst oder einen Einsatz abschließt.</div>}
           </div>
         </div>
       </Card>
@@ -1134,7 +1136,7 @@ function TabStandorte({ isMobile, plans, jahr, aufgabenByPlan, gaengeByPlan, job
       await navigator.clipboard.writeText(text)
       setCopied(key)
       setTimeout(() => setCopied(null), 2500)
-    } catch { window.__lumaToast?.('⚠️ Kopieren fehlgeschlagen') }
+    } catch { window.__lumaToast?.('Das Kopieren hat nicht geklappt.') }
   }
 
   return (
@@ -1592,7 +1594,7 @@ function TabAbschluss({ plans, jahr, entries, jobs, gaengeByPlan, planLabel, pla
       .filter((g) => (g.status === 'geplant' || g.status === 'terminiert') && g.kw > r.gang.kw)
       .sort((a, b) => a.kw - b.kw)[0]
       || (gaengeByPlan[r.plan.id] || []).find((g) => g.status === 'geplant')
-    if (!next) { window.__lumaToast?.('⚠️ Kein offener Einsatz an diesem Standort — erst „Neu generieren" oder Gang anlegen'); return }
+    if (!next) { window.__lumaToast?.('An diesem Standort ist kein Einsatz offen. Lege zuerst einen Gang an oder erzeuge die Einsätze neu.'); return }
     updateGang(next.id, {
       aufgaben: [...(next.aufgaben || []), { titel: r.titel, stunden: r.stunden }],
       soll_stunden: round2(Number(next.soll_stunden || 0) + Number(r.stunden || 0)),
@@ -1625,7 +1627,7 @@ function TabAbschluss({ plans, jahr, entries, jobs, gaengeByPlan, planLabel, pla
       await navigator.clipboard.writeText(nachweisText(projectId, label))
       setCopied(projectId)
       setTimeout(() => setCopied(null), 2500)
-    } catch { window.__lumaToast?.('⚠️ Kopieren fehlgeschlagen') }
+    } catch { window.__lumaToast?.('Das Kopieren hat nicht geklappt.') }
   }
 
   // Kundentauglicher Leistungsnachweis als PDF — Grundlage ist die
@@ -1651,7 +1653,7 @@ function TabAbschluss({ plans, jahr, entries, jobs, gaengeByPlan, planLabel, pla
       kundeName: projById[projectId]?.client || '',
       titel: `Leistungsnachweis ${jahr}`,
     })
-    if (!ok) window.__lumaToast?.('⚠️ Pop-up-Blocker verhindert die Druckansicht')
+    if (!ok) window.__lumaToast?.('Die Druckansicht wurde vom Browser blockiert. Bitte Pop-ups für diese Seite erlauben.')
   }
 
   // Jahresbericht je Fläche (5.3): Leistungsnachweis-Summe neben Fläche,
@@ -1667,7 +1669,7 @@ function TabAbschluss({ plans, jahr, entries, jobs, gaengeByPlan, planLabel, pla
       einsaetze: jobs || [],
       plaene: pflanzplaene || [],
     }))
-    if (!ok) window.__lumaToast?.('⚠️ Pop-up-Blocker verhindert die Druckansicht')
+    if (!ok) window.__lumaToast?.('Die Druckansicht wurde vom Browser blockiert. Bitte Pop-ups für diese Seite erlauben.')
   }
 
   function mailNachweis(projectId, label, ps) {
@@ -1893,7 +1895,7 @@ function NachweisMailModal({ nachweis, client, clientId, label, jahr, onClose })
 
         {ergebnis && (
           <div style={{ fontSize: 12.5, color: ergebnis.ok ? OK : DANGER, lineHeight: 1.5 }}>
-            {ergebnis.ok ? '✓ ' : '⚠️ '}{ergebnis.text}
+            {ergebnis.text}
           </div>
         )}
 
@@ -1939,7 +1941,7 @@ function TabAngebote({ offers, setOffers, clientById, onNew }) {
       await navigator.clipboard.writeText(text)
       setCopied(key)
       setTimeout(() => setCopied(null), 2500)
-    } catch { window.__lumaToast?.('⚠️ Kopieren fehlgeschlagen') }
+    } catch { window.__lumaToast?.('Das Kopieren hat nicht geklappt.') }
   }
 
   return (
@@ -1975,7 +1977,7 @@ function TabAngebote({ offers, setOffers, clientById, onNew }) {
               title="Angebot als Druckansicht öffnen — daraus „Als PDF speichern“"
               onClick={() => {
                 if (!druckeAngebot(o, { kundeName: clientById[o.client_id]?.name || '' })) {
-                  window.__lumaToast?.('⚠️ Druckansicht blockiert — bitte Pop-ups für luma-biome.de erlauben')
+                  window.__lumaToast?.('Die Druckansicht wurde vom Browser blockiert. Bitte Pop-ups für diese Seite erlauben.')
                 }
               }}>
               PDF

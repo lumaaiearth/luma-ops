@@ -1,10 +1,10 @@
 import { useState, useMemo, useCallback } from 'react'
-import { Plus, Trash2, Check, Clock, TrendingUp, FileText, ChevronDown, ChevronUp, Download, Printer, ListOrdered, FileBarChart } from 'lucide-react'
+import { Plus, Trash2, Pencil, Check, Clock, UserX, TrendingUp, FileText, ChevronDown, ChevronUp, Download, Printer, ListOrdered, FileBarChart } from 'lucide-react'
 import { useTime } from '../context/TimeContext.jsx'
 import { useOps } from '../context/OpsContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { A, SURFACE, BORDER, FG, MUTED, CARD, A06, A08, A18, A20, OK, WARN } from '../lib/theme.js'
-import { Modal, ModalActions, EmptyState, DateInput, Avatar } from '../components/ui.jsx'
+import { Modal, ModalActions, EmptyState, DateInput, Avatar, Seite, PageHeader, Button, isoToGerman } from '../components/ui.jsx'
 import { TEAM, TASK_TYPES } from '../data/seed.js'
 import { findPerson, allPeople, avatarFor } from '../lib/people.js'
 import { genId, isoToday, addDays, weekStart, getWeekDays } from '../lib/storage.js'
@@ -82,7 +82,7 @@ function ruleFor(hourRules, uid) {
 }
 
 // ── Log Form ──────────────────────────────────────────────────────────────────
-function LogForm({ onSave, prefill, onClose }) {
+function LogForm({ onSave, prefill, onClose, submitLabel = 'Eintragen' }) {
   const { jobs, projects, chips } = useOps()
   const { myTeamId, isAdmin: darfAlle } = useAuth()
   const isMobile = useIsMobile(560)
@@ -194,7 +194,7 @@ function LogForm({ onSave, prefill, onClose }) {
       <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
         {onClose && <button type="button" onClick={onClose} className="lu-btn-ghost" style={{ padding: '8px 16px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13 }}>Abbrechen</button>}
         <button type="submit" className="lu-btn-primary" style={{ padding: '8px 20px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 500 }}>
-          Eintragen
+          {submitLabel}
         </button>
       </div>
     </form>
@@ -243,8 +243,9 @@ const ENTRY_COLS = [
   { id: 'description', label: 'Tätigkeit' },
 ]
 
-function TabEintraege() {
-  const { entries, invoices, deleteEntry } = useTime()
+function TabEintraege({ onErfassen }) {
+  const { entries, invoices, deleteEntry, updateEntry } = useTime()
+  const [bearbeite, setBearbeite] = useState(null)   // Zeiteintrag im Bearbeiten-Dialog
   const { projects } = useOps()
   const isMobile = useIsMobile(700)
   const [fUser, setFUser] = useState('')
@@ -307,7 +308,7 @@ function TabEintraege() {
           <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, flex: 1 }}>
             {filtered.length} Einträge · {Math.round(totalH * 100) / 100}h
           </span>
-          <button onClick={() => exportCSV(filtered, invoices, projects)} disabled={!filtered.length}
+          <button onClick={() => exportCSV(filtered, invoices, projects)} disabled={!filtered.length} className="lu-tap"
             style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 6, background: filtered.length ? A18 : 'transparent', border: `1px solid ${filtered.length ? `color-mix(in srgb, ${A} 31%, transparent)` : BORDER}`, color: filtered.length ? A : MUTED, cursor: filtered.length ? 'pointer' : 'default', fontSize: 12 }}>
             <Download size={12} /> CSV
           </button>
@@ -316,7 +317,15 @@ function TabEintraege() {
 
       {/* Tabelle */}
       {filtered.length === 0 ? (
-        <EmptyState icon={Clock} title="Keine Einträge" hint="Passe die Filter an oder erfasse neue Stunden." />
+        entries.length === 0 ? (
+          <EmptyState icon={Clock} title="Noch keine Zeiten"
+            hint="Hier stehen alle erfassten Stunden, sortierbar und zum Herunterladen. Der erste Eintrag entsteht, wenn du Stunden einträgst oder einen Einsatz abschließt."
+            action={<Button icon={Plus} onClick={onErfassen}>Stunden eintragen</Button>} />
+        ) : (
+          <EmptyState icon={Clock} title="Nichts in dieser Auswahl"
+            hint="Mit diesen Filtern gibt es keinen Eintrag."
+            action={<Button variant="ghost" onClick={() => { setFUser(''); setFProject(''); setFFrom(''); setFTo(''); setFText('') }}>Filter zurücksetzen</Button>} />
+        )
       ) : (
         <div style={{ overflowX: 'auto', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14 }}>
           <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 680 }}>
@@ -336,7 +345,7 @@ function TabEintraege() {
                 const u = findPerson(e.user_id)
                 return (
                   <tr key={e.id} className="lu-row">
-                    <td style={{ padding: '8px 12px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)`, fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED, whiteSpace: 'nowrap' }}>{e.date}</td>
+                    <td style={{ padding: '8px 12px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)`, fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED, whiteSpace: 'nowrap' }}>{isoToGerman(e.date)}</td>
                     <td style={{ padding: '8px 12px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)`, fontSize: 12, color: FG, whiteSpace: 'nowrap' }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                         <Avatar initials={u?.initials} color={u?.color} size={16} src={avatarFor(u?.id)} />
@@ -353,10 +362,16 @@ function TabEintraege() {
                     </td>
                     <td style={{ padding: '8px 8px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)` }}>
                       {!e.invoice_id && (
-                        <button onClick={() => { if (window.confirm('Diesen Zeiteintrag löschen?')) deleteEntry(e.id) }} className="lu-btn-ghost" title="Löschen"
+                        <span style={{ display: 'flex', gap: 4 }}>
+                        <button onClick={() => setBearbeite(e)} className="lu-btn-ghost lu-tap-icon" title="Bearbeiten" aria-label="Zeiteintrag bearbeiten"
+                          style={{ width: 24, height: 24, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          <Pencil size={10} />
+                        </button>
+                        <button onClick={() => { if (window.confirm('Diesen Zeiteintrag löschen?')) deleteEntry(e.id) }} className="lu-btn-ghost lu-tap-icon" title="Löschen" aria-label="Zeiteintrag löschen"
                           style={{ width: 24, height: 24, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           <Trash2 size={10} />
                         </button>
+                        </span>
                       )}
                     </td>
                   </tr>
@@ -365,6 +380,14 @@ function TabEintraege() {
             </tbody>
           </table>
         </div>
+      )}
+      {bearbeite && (
+        <Modal title="Zeiteintrag bearbeiten" onClose={() => setBearbeite(null)} maxWidth={620}>
+          <div style={{ padding: 20 }}>
+            <LogForm prefill={bearbeite} submitLabel="Speichern"
+              onSave={data => updateEntry(bearbeite.id, data)} onClose={() => setBearbeite(null)} />
+          </div>
+        </Modal>
       )}
     </div>
   )
@@ -465,7 +488,7 @@ function PersonCard({ uid, entries, projects, range, rule }) {
           </div>
           {konto !== null && (
             <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: kColor, marginTop: 4 }}>
-              {konto === 0 ? '✓ Ausgeglichen' : konto > 0 ? `+${konto}h Guthaben` : `${konto}h Rückstand`}
+              {konto === 0 ? 'Ausgeglichen' : konto > 0 ? `+${konto}h Guthaben` : `${konto}h Rückstand`}
             </div>
           )}
         </div>
@@ -640,6 +663,13 @@ function PersonenStats() {
     })
   }, [range, entries, visibleUids.join(',')])
 
+  if (!isAdmin && !myTeamId) {
+    return (
+      <EmptyState icon={UserX} title="Dein Konto ist noch keiner Person im Team zugeordnet"
+        hint="Hier stehen deine Stunden je Woche, Monat und Jahr und dein Stundenkonto. Damit sie erscheinen, muss ein Admin dein Konto einmal mit deinem Namen im Team verbinden. Bitte sag dort Bescheid." />
+    )
+  }
+
   const RANGE_CHART_LABELS = { woche: 'Diese Woche', monat: 'Letzte 4 Wochen', quartal: 'Letzte 8 Wochen', jahr: `Monatlich ${new Date().getFullYear()}` }
 
   return (
@@ -649,8 +679,8 @@ function PersonenStats() {
         <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.12em' }}>Zeitraum:</span>
         <div style={{ display: 'flex', gap: 4 }}>
           {RANGE_OPTS.map(opt => (
-            <button key={opt.id} onClick={() => setRange(opt.id)} className={range === opt.id ? undefined : 'lu-chip'}
-              style={{ padding: '5px 13px', borderRadius: 20, border: `1px solid ${range === opt.id ? A : BORDER}`, background: range === opt.id ? A : 'transparent', color: range === opt.id ? 'var(--luma-on-a)' : MUTED, cursor: 'pointer', fontSize: 12, fontWeight: range === opt.id ? 500 : 400, fontFamily: "'Geist', sans-serif" }}>
+            <button key={opt.id} onClick={() => setRange(opt.id)} className={range === opt.id ? 'lu-tap' : 'lu-chip lu-tap'}
+              style={{ padding: '5px 13px', borderRadius: 20, border: `1px solid ${range === opt.id ? 'var(--luma-border-strong)' : BORDER}`, background: range === opt.id ? 'var(--luma-surface-2)' : 'transparent', color: range === opt.id ? FG : MUTED, cursor: 'pointer', fontSize: 12, fontWeight: range === opt.id ? 500 : 400, fontFamily: "'Geist', sans-serif" }}>
               {opt.label}
             </button>
           ))}
@@ -673,7 +703,7 @@ function PersonenStats() {
             )
           })}
           <div style={{ marginLeft: 'auto', fontFamily: "'Geist Mono', monospace", fontSize: 11, color: Math.abs(balanceDiff) < 5 ? OK : WARN }}>
-            {Math.abs(balanceDiff) < 2 ? '✓ Ausgeglichen' : balanceDiff > 0 ? `Malte +${balanceDiff.toFixed(1)}h` : `Lukas +${Math.abs(balanceDiff).toFixed(1)}h`}
+            {Math.abs(balanceDiff) < 2 ? 'Ausgeglichen' : balanceDiff > 0 ? `Malte +${balanceDiff.toFixed(1)}h` : `Lukas +${Math.abs(balanceDiff).toFixed(1)}h`}
           </div>
         </div>
       )}
@@ -878,6 +908,7 @@ function TabAbrechnung() {
   const [filterFrom, setFilterFrom] = useState('')
   const [filterTo, setFilterTo] = useState('')
   const [newInvoice, setNewInvoice] = useState(null) // { project_id, entry_ids, cost_ids }
+  const isMobile = useIsMobile(700)
   const [invForm, setInvForm] = useState({ invoice_number: '', date_issued: isoToday(), amount: '', notes: '' })
   const [costForm, setCostForm] = useState({ project_id: '', date: isoToday(), description: '', amount_net: '', markup: '1.5' })
   // Kundenreport pro Standort/Projekt
@@ -959,7 +990,7 @@ function TabAbrechnung() {
       {/* Filters + Export */}
       <div style={{ padding: '16px 20px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, marginBottom: 20 }}>
         <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 10 }}>Filter &amp; Export</div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 8, marginBottom: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr 1fr 1fr', gap: 8, marginBottom: 12 }}>
           <select style={INPUT} value={filterProject} onChange={e => setFilterProject(e.target.value)}>
             <option value="">Alle Projekte</option>
             {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -971,19 +1002,19 @@ function TabAbrechnung() {
           <DateInput style={INPUT} value={filterFrom} onChange={setFilterFrom} placeholder="Von (TT.MM.JJJJ)" title="Von Datum" />
           <DateInput style={INPUT} value={filterTo} onChange={setFilterTo} placeholder="Bis (TT.MM.JJJJ)" title="Bis Datum" />
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, flex: 1 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, flex: '1 1 140px' }}>
             {filteredForExport.length} Einträge · {filteredForExport.reduce((s, e) => s + Number(e.hours), 0)}h
           </span>
           <button
             onClick={() => exportCSV(filteredForExport, invoices, projects)}
-            disabled={!filteredForExport.length}
+            disabled={!filteredForExport.length} className="lu-tap"
             style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 6, background: filteredForExport.length ? A18 : 'transparent', border: `1px solid ${filteredForExport.length ? `color-mix(in srgb, ${A} 31%, transparent)` : BORDER}`, color: filteredForExport.length ? A : MUTED, cursor: filteredForExport.length ? 'pointer' : 'default', fontSize: 12 }}>
             <Download size={12} /> CSV
           </button>
           <button
             onClick={() => exportPDF(filteredForExport, invoices, exportLabel, projects)}
-            disabled={!filteredForExport.length}
+            disabled={!filteredForExport.length} className="lu-tap"
             style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 6, background: filteredForExport.length ? `color-mix(in srgb, ${FG} 5%, transparent)` : 'transparent', border: `1px solid ${BORDER}`, color: filteredForExport.length ? FG : MUTED, cursor: filteredForExport.length ? 'pointer' : 'default', fontSize: 12 }}>
             <Printer size={12} /> PDF / Drucken
           </button>
@@ -999,7 +1030,7 @@ function TabAbrechnung() {
         <div style={{ fontSize: 11, color: MUTED, marginBottom: 12 }}>
           Druckbarer Report für Kund:innen: alle Einsätze, Jahresverlauf, Stunden nach Tätigkeit — ohne interne €-Sätze (außer explizit aktiviert).
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(180px, 1.6fr) 1fr 1fr auto', gap: 8, alignItems: 'end', flexWrap: 'wrap' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'minmax(180px, 1.6fr) 1fr 1fr auto', gap: 8, alignItems: 'end' }}>
           <div>
             <label style={LABEL}>Standort / Projekt *</label>
             <select style={INPUT} value={repForm.project_id} onChange={e => setRepForm(f => ({ ...f, project_id: e.target.value }))}>
@@ -1031,8 +1062,8 @@ function TabAbrechnung() {
               })
             }}
             disabled={!repForm.project_id}
-            className="lu-btn-primary"
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '9px 16px', borderRadius: 6, background: repForm.project_id ? A : 'transparent', border: repForm.project_id ? 'none' : `1px solid ${BORDER}`, color: repForm.project_id ? 'var(--luma-on-a)' : MUTED, cursor: repForm.project_id ? 'pointer' : 'default', fontSize: 13, fontWeight: 500 }}>
+            className="lu-btn-primary lu-tap"
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, whiteSpace: 'nowrap', padding: '9px 16px', borderRadius: 6, background: repForm.project_id ? A : 'transparent', border: repForm.project_id ? 'none' : `1px solid ${BORDER}`, color: repForm.project_id ? 'var(--luma-on-a)' : MUTED, cursor: repForm.project_id ? 'pointer' : 'default', fontSize: 13, fontWeight: 500 }}>
             <Printer size={13} /> Report erzeugen
           </button>
         </div>
@@ -1110,7 +1141,7 @@ function TabAbrechnung() {
       {(orphanEntries.length > 0 || orphanCosts.length > 0) && (
         <div style={{ marginBottom: 28, padding: '14px 16px', background: `color-mix(in srgb, ${WARN} 7%, transparent)`, border: `1px solid color-mix(in srgb, ${WARN} 30%, transparent)`, borderRadius: 14 }}>
           <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: WARN, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 8 }}>
-            ⚠ Ohne Projektzuordnung — bitte Projekt nachtragen
+            Ohne Projekt: bitte Projekt nachtragen
           </div>
           {orphanEntries.map(e => {
             const user = findPerson(e.user_id)
@@ -1137,7 +1168,7 @@ function TabAbrechnung() {
         <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 12 }}>
           Materialkosten (Einkauf netto × Faktor = Weitergabe an Kunde)
         </div>
-        <form onSubmit={submitCost} style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1.6fr 0.9fr 0.6fr auto', gap: 8, alignItems: 'end', marginBottom: 12 }}>
+        <form onSubmit={submitCost} style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1.4fr 1fr 1.6fr 0.9fr 0.6fr auto', gap: 8, alignItems: 'end', marginBottom: 12 }}>
           <div>
             <label style={LABEL}>Projekt</label>
             <select style={INPUT} value={costForm.project_id} onChange={e => setCostForm(f => ({ ...f, project_id: e.target.value }))}>
@@ -1161,16 +1192,16 @@ function TabAbrechnung() {
             <label style={LABEL}>Faktor</label>
             <input type="number" min="1" step="0.1" style={INPUT} value={costForm.markup} onChange={e => setCostForm(f => ({ ...f, markup: e.target.value }))} />
           </div>
-          <button type="submit" className="lu-btn-primary" style={{ padding: '9px 14px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 500 }}>
-            <Plus size={13} />
+          <button type="submit" aria-label="Materialkosten hinzufügen" className="lu-btn-primary lu-tap" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px 14px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 500 }}>
+            <Plus size={13} />{isMobile && ' Hinzufügen'}
           </button>
         </form>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
           {costs.slice(0, 12).map(c => {
             const project = projects.find(p => p.id === c.project_id)
             return (
-              <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, color: MUTED, padding: '5px 0', borderBottom: `1px dashed ${BORDER}` }}>
-                <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, minWidth: 80 }}>{c.date}</span>
+              <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '2px 10px' : 10, flexWrap: isMobile ? 'wrap' : 'nowrap', fontSize: 12, color: MUTED, padding: '5px 0', borderBottom: `1px dashed ${BORDER}` }}>
+                <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, minWidth: 80 }}>{isoToGerman(c.date)}</span>
                 <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A, minWidth: 90 }}>{project?.name || '— kein Projekt'}</span>
                 <span style={{ color: FG, fontWeight: 500, minWidth: 90 }}>{fmtEur(saleValue(c))}</span>
                 <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10 }}>({fmtEur(c.amount_net)} × {c.markup})</span>
@@ -1178,14 +1209,14 @@ function TabAbrechnung() {
                 {c.invoice_id
                   ? <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: OK }}>abgerechnet</span>
                   : (
-                    <button onClick={() => { if (window.confirm('Diese Materialkosten löschen?')) deleteCost(c.id) }} className="lu-btn-ghost" style={{ width: 24, height: 24, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <button onClick={() => { if (window.confirm('Diese Materialkosten löschen?')) deleteCost(c.id) }} aria-label="Materialkosten löschen" className="lu-btn-ghost lu-tap-icon" style={{ width: 24, height: 24, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                       <Trash2 size={10} />
                     </button>
                   )}
               </div>
             )
           })}
-          {costs.length === 0 && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>Noch keine Materialkosten erfasst.</div>}
+          {costs.length === 0 && <div style={{ fontSize: 12, color: MUTED }}>Noch keine Materialkosten. Sie erscheinen hier, sobald du oben einen Einkauf einträgst.</div>}
         </div>
       </div>
 
@@ -1242,7 +1273,7 @@ function TabAbrechnung() {
       <div>
         <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 10 }}>Rechnungen</div>
         {filteredInvoices.length === 0 && (
-          <EmptyState icon={FileText} title="Noch keine Rechnungen" hint="Erstelle eine Rechnung aus den nicht abgerechneten Stunden oben." />
+          <EmptyState icon={FileText} title="Noch keine Rechnungen" hint="Hier stehen alle gestellten Rechnungen mit Betrag und Zahlstand. Eine Rechnung entsteht oben aus den Stunden eines Projekts, die noch nicht abgerechnet sind." />
         )}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {[...filteredInvoices].sort((a, b) => b.date_issued.localeCompare(a.date_issued)).map(inv => {
@@ -1458,8 +1489,8 @@ function TabProjekte() {
         <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.12em' }}>Zeitraum:</span>
         <div style={{ display: 'flex', gap: 4 }}>
           {RANGE_OPTS.map(opt => (
-            <button key={opt.id} onClick={() => setRange(opt.id)} className={range === opt.id ? undefined : 'lu-chip'}
-              style={{ padding: '5px 13px', borderRadius: 20, border: `1px solid ${range === opt.id ? A : BORDER}`, background: range === opt.id ? A : 'transparent', color: range === opt.id ? 'var(--luma-on-a)' : MUTED, cursor: 'pointer', fontSize: 12, fontWeight: range === opt.id ? 500 : 400, fontFamily: "'Geist', sans-serif" }}>
+            <button key={opt.id} onClick={() => setRange(opt.id)} className={range === opt.id ? 'lu-tap' : 'lu-chip lu-tap'}
+              style={{ padding: '5px 13px', borderRadius: 20, border: `1px solid ${range === opt.id ? 'var(--luma-border-strong)' : BORDER}`, background: range === opt.id ? 'var(--luma-surface-2)' : 'transparent', color: range === opt.id ? FG : MUTED, cursor: 'pointer', fontSize: 12, fontWeight: range === opt.id ? 500 : 400, fontFamily: "'Geist', sans-serif" }}>
               {opt.label}
             </button>
           ))}
@@ -1555,8 +1586,8 @@ function TabStatistiken() {
       {isAdmin && (
         <div style={{ display: 'flex', gap: 3, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 999, padding: 4, marginBottom: 18, width: 'fit-content' }}>
           {[['personen', 'Personen'], ['projekte', 'Projekte (€)']].map(([id, label]) => (
-            <button key={id} onClick={() => setSeg(id)} className={activeSeg === id ? undefined : 'lu-tab'}
-              style={{ padding: '7px 16px', border: 'none', borderRadius: 999, background: activeSeg === id ? A : 'transparent', color: activeSeg === id ? 'var(--luma-on-a)' : MUTED, fontFamily: "'Geist', sans-serif", fontSize: 13, fontWeight: activeSeg === id ? 600 : 400, cursor: 'pointer' }}>
+            <button key={id} onClick={() => setSeg(id)} className={activeSeg === id ? 'lu-tap' : 'lu-tab lu-tap'}
+              style={{ padding: '7px 16px', border: 'none', borderRadius: 999, background: activeSeg === id ? 'var(--luma-surface-2)' : 'transparent', color: activeSeg === id ? FG : MUTED, fontFamily: "'Geist', sans-serif", fontSize: 13, fontWeight: activeSeg === id ? 600 : 400, cursor: 'pointer' }}>
               {label}
             </button>
           ))}
@@ -1592,20 +1623,19 @@ export default function TimePage() {
   const activeTab = visibleTabs.find(t => t.id === tab) ? tab : 'erfassen'
 
   return (
-    <div style={{ padding: isMobile ? '16px 12px' : 24, maxWidth: 900, margin: '0 auto' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: isMobile ? 14 : 24 }}>
-        <h1 style={{ fontSize: isMobile ? 20 : 22, fontWeight: 400, color: FG, letterSpacing: '-0.02em', margin: 0 }}>Zeiterfassung</h1>
-      </div>
+    <Seite isMobile={isMobile}>
+      <PageHeader title="Zeiten" isMobile={isMobile} />
 
       {/* Tab bar */}
-      <div style={{ display: 'flex', gap: 4, background: A06, borderRadius: 8, padding: 4, marginBottom: isMobile ? 16 : 24, width: 'fit-content', maxWidth: '100%', overflowX: 'auto' }}>
+      <div style={{ display: 'flex', gap: 2, background: 'var(--luma-surface-2)', border: `1px solid ${BORDER}`, borderRadius: 8, padding: 3, marginBottom: isMobile ? 16 : 24, width: 'fit-content', maxWidth: '100%', overflowX: 'auto' }}>
         {visibleTabs.map(({ id, label, icon: Icon }) => (
-          <button key={id} onClick={() => setTab(id)} className={activeTab === id ? undefined : 'lu-tab'}
+          <button key={id} onClick={() => setTab(id)} className={activeTab === id ? 'lu-tap' : 'lu-tab lu-tap'}
             style={{
-              display: 'flex', alignItems: 'center', gap: 7, padding: isMobile ? '8px 11px' : '8px 16px', borderRadius: 6, border: 'none',
-              background: activeTab === id ? A : 'transparent',
-              color: activeTab === id ? 'var(--luma-on-a)' : MUTED,
-              cursor: 'pointer', fontSize: 13, fontWeight: activeTab === id ? 500 : 400,
+              display: 'flex', alignItems: 'center', gap: 7, padding: isMobile ? '6px 11px' : '6px 16px', borderRadius: 6, border: 'none',
+              background: activeTab === id ? SURFACE : 'transparent',
+              boxShadow: activeTab === id ? 'var(--lu-elev-1)' : 'none',
+              color: activeTab === id ? FG : MUTED,
+              cursor: 'pointer', fontSize: 13, fontWeight: activeTab === id ? 600 : 500,
               fontFamily: "'Geist', sans-serif",
               position: 'relative', whiteSpace: 'nowrap', flexShrink: 0,
             }}>
@@ -1621,9 +1651,9 @@ export default function TimePage() {
       </div>
 
       {activeTab === 'erfassen' && <TabErfassen onSaved={() => setTab('eintraege')} />}
-      {activeTab === 'eintraege' && <TabEintraege />}
+      {activeTab === 'eintraege' && <TabEintraege onErfassen={() => setTab('erfassen')} />}
       {activeTab === 'statistiken' && <TabStatistiken />}
       {activeTab === 'abrechnung' && <TabAbrechnung />}
-    </div>
+    </Seite>
   )
 }

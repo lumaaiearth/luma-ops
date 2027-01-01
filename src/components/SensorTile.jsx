@@ -1,7 +1,7 @@
 import { ExternalLink, Crosshair } from 'lucide-react'
 import { SURFACE, BORDER, FG, MUTED, WARN, TEXT, SPACE, RADIUS, tint } from '../lib/theme.js'
 import { SANS } from './ui.jsx'
-import { SENSOR_TYPE_LABELS, SENSOR_TYPE_ICONS } from '../data/sensorTypes.js'
+import { SENSOR_TYPE_LABELS, sensorSymbol } from '../data/sensorTypes.js'
 import { seriesStats, seriesSpan } from '../lib/sensorSeries.js'
 import Sparkline from './Sparkline.jsx'
 
@@ -54,7 +54,7 @@ export default function SensorTile({ sensor, series, loading, onLocate, onOpen, 
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: SPACE[2] }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontFamily: SANS, fontSize: TEXT.xs, color: c, display: 'flex', alignItems: 'center', gap: SPACE[1] }}>
-            <span>{SENSOR_TYPE_ICONS[sensor.type] || '📡'}</span>
+            {(() => { const Symbol = sensorSymbol(sensor.type); return <Symbol size={12} style={{ flexShrink: 0 }} /> })()}
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {SENSOR_TYPE_LABELS[sensor.type] || sensor.type}
             </span>

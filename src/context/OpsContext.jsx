@@ -22,13 +22,28 @@ function recordSensorReading(sensorId, value) {
 }
 
 // Surface DB errors visibly so data loss is never silent
-function dbErr(table, op) {
+// `zuruecknehmen` (optional) stellt die Anzeige auf den Stand vor der Änderung
+// zurück. Ohne das blieb ein nie gespeicherter Eintrag bis zum Neuladen stehen.
+function dbErr(table, op, zuruecknehmen) {
   return (err) => {
     console.error(`[DB] ${op} on ${table} failed:`, err?.message || err)
-    const msg = `${op === 'read' ? 'Das Laden hat nicht geklappt.' : 'Das Speichern hat nicht geklappt. Bitte Verbindung prüfen und noch einmal versuchen – nach dem Neuladen ist die Änderung sonst weg.'}`
+    let msg = 'Das Laden hat nicht geklappt.'
+    if (op !== 'read') {
+      if (zuruecknehmen) {
+        try { zuruecknehmen() } catch (e) { console.error(e) }
+        msg = 'Das Speichern hat nicht geklappt. Die Änderung wurde zurückgenommen – bitte Verbindung prüfen und noch einmal versuchen.'
+      } else {
+        msg = 'Das Speichern hat nicht geklappt. Bitte Verbindung prüfen und noch einmal versuchen – nach dem Neuladen ist die Änderung sonst weg.'
+      }
+    }
     if (window.__lumaToast) window.__lumaToast(msg)
   }
 }
+
+// Rücknahmen für die drei Fälle: neu angelegt, geändert, gelöscht.
+const nimmRaus  = (setzen, id)  => () => setzen(prev => prev.filter(x => x.id !== id))
+const stelleHer = (setzen, alt) => () => { if (alt) setzen(prev => prev.map(x => x.id === alt.id ? alt : x)) }
+const legeZurueck = (setzen, alt) => () => { if (alt) setzen(prev => prev.some(x => x.id === alt.id) ? prev : [...prev, alt]) }
 
 const DEFAULT_CHIPS = [
   'Wochenpflege', 'Rasenmähen', 'Baumpflege', 'Schröpfschnitt',
@@ -279,7 +294,7 @@ export function OpsProvider({ children }) {
   function createJob(data) {
     const job = { ...data, id: genId(), created_at: new Date().toISOString() }
     setJobsState(prev => [...prev, job])
-    sbUpsert('jobs', [job]).catch(dbErr('ops','write'))
+    sbUpsert('jobs', [job]).catch(dbErr('ops','write', nimmRaus(setJobsState, job.id)))
     meldeNeuenJob(job, data)
     return job
   }
@@ -332,7 +347,7 @@ export function OpsProvider({ children }) {
   function updateJob(id, changes) {
     const existing = jobs.find(j => j.id === id)
     setJobsState(prev => prev.map(j => j.id === id ? { ...j, ...changes } : j))
-    sbUpdate('jobs', id, changes).catch(dbErr('ops','write'))
+    sbUpdate('jobs', id, changes).catch(dbErr('ops','write', stelleHer(setJobsState, existing)))
 
     if (gcal.isConnected() && existing?.gcal_event_id) {
       const merged = { ...existing, ...changes }
@@ -355,7 +370,7 @@ export function OpsProvider({ children }) {
   function deleteJob(id) {
     const job = jobs.find(j => j.id === id)
     setJobsState(prev => prev.filter(j => j.id !== id))
-    sbDelete('jobs', id).catch(dbErr('ops','write'))
+    sbDelete('jobs', id).catch(dbErr('ops','write', legeZurueck(setJobsState, job)))
     if (gcal.isConnected() && job?.gcal_event_id) {
       gcal.deleteEvent(job.gcal_event_id).catch(() => {})
     }
@@ -405,7 +420,7 @@ export function OpsProvider({ children }) {
     const { color, date_end, start_time, end_time, location, vehicle_ids, make_recurring, ...templateFields } = data
     const tmpl = { ...templateFields, id: genId(), last_date: null }
     setRecurringState(prev => [...prev, tmpl])
-    sbUpsert('recurring_templates', [tmpl]).catch(dbErr('ops','write'))
+    sbUpsert('recurring_templates', [tmpl]).catch(dbErr('ops','write', nimmRaus(setRecurringState, tmpl.id)))
     const job = {
       id: genId(), project_id: tmpl.project_id, title: tmpl.title,
       job_type: tmpl.job_type, date: tmpl.next_date, duration: 'full',
@@ -415,13 +430,14 @@ export function OpsProvider({ children }) {
       date_end: null, start_time: null, end_time: null, location: null, color: null, vehicle_ids: [],
     }
     setJobsState(prev => [...prev, job])
-    sbUpsert('jobs', [job]).catch(dbErr('ops','write'))
+    sbUpsert('jobs', [job]).catch(dbErr('ops','write', nimmRaus(setJobsState, job.id)))
     return tmpl
   }
 
   function deleteRecurring(id) {
+    const alt = recurring.find(r => r.id === id)
     setRecurringState(prev => prev.filter(r => r.id !== id))
-    sbDelete('recurring_templates', id).catch(dbErr('ops','write'))
+    sbDelete('recurring_templates', id).catch(dbErr('ops','write', legeZurueck(setRecurringState, alt)))
   }
 
   // ── Sensors ─────────────────────────────────────────────────────────────────
@@ -475,36 +491,40 @@ export function OpsProvider({ children }) {
       last_updated: null,
     }
     setSensorsState(prev => [...prev, sensor])
-    sbUpsert('sensors', [sensor]).catch(dbErr('sensors', 'write'))
+    sbUpsert('sensors', [sensor]).catch(dbErr('sensors', 'write', nimmRaus(setSensorsState, sensor.id)))
     return sensor
   }
 
   function updateSensor(id, changes) {
+    const alt = sensors.find(x => x.id === id)
     setSensorsState(prev => prev.map(s => s.id === id ? { ...s, ...changes } : s))
-    sbUpdate('sensors', id, changes).catch(dbErr('sensors', 'write'))
+    sbUpdate('sensors', id, changes).catch(dbErr('sensors', 'write', stelleHer(setSensorsState, alt)))
   }
 
   function deleteSensor(id) {
+    const alt = sensors.find(x => x.id === id)
     setSensorsState(prev => prev.filter(s => s.id !== id))
-    sbDelete('sensors', id).catch(dbErr('sensors', 'write'))
+    sbDelete('sensors', id).catch(dbErr('sensors', 'write', legeZurueck(setSensorsState, alt)))
   }
 
   // ── Projects ─────────────────────────────────────────────────────────────────
   function createProject(data) {
     const project = { ...data, id: data.id || genId() }
     setProjectsState(prev => [...prev, project])
-    sbUpsert('projects', [project]).catch(dbErr('ops','write'))
+    sbUpsert('projects', [project]).catch(dbErr('ops','write', nimmRaus(setProjectsState, project.id)))
     return project
   }
 
   function updateProject(id, changes) {
+    const alt = projects.find(x => x.id === id)
     setProjectsState(prev => prev.map(p => p.id === id ? { ...p, ...changes } : p))
-    sbUpdate('projects', id, changes).catch(dbErr('ops','write'))
+    sbUpdate('projects', id, changes).catch(dbErr('ops','write', stelleHer(setProjectsState, alt)))
   }
 
   function deleteProject(id) {
+    const alt = projects.find(x => x.id === id)
     setProjectsState(prev => prev.filter(p => p.id !== id))
-    sbDelete('projects', id).catch(dbErr('ops','write'))
+    sbDelete('projects', id).catch(dbErr('ops','write', legeZurueck(setProjectsState, alt)))
   }
 
   // ── Map Features ─────────────────────────────────────────────────────────────
@@ -554,36 +574,40 @@ export function OpsProvider({ children }) {
   async function createClient(data) {
     const client = { ...data, id: data.id || genId(), created_at: new Date().toISOString() }
     setClientsState(prev => [...prev, client].sort((a, b) => a.name.localeCompare(b.name)))
-    await sbInsert('clients', client).catch(dbErr('ops','write'))
+    await sbInsert('clients', client).catch(dbErr('ops','write', nimmRaus(setClientsState, client.id)))
     return client
   }
 
   function updateClient(id, changes) {
+    const alt = clients.find(x => x.id === id)
     setClientsState(prev => prev.map(c => c.id === id ? { ...c, ...changes } : c))
-    sbUpdate('clients', id, changes).catch(dbErr('ops','write'))
+    sbUpdate('clients', id, changes).catch(dbErr('ops','write', stelleHer(setClientsState, alt)))
   }
 
   function deleteClient(id) {
+    const alt = clients.find(x => x.id === id)
     setClientsState(prev => prev.filter(c => c.id !== id))
-    sbDelete('clients', id).catch(dbErr('ops','write'))
+    sbDelete('clients', id).catch(dbErr('ops','write', legeZurueck(setClientsState, alt)))
   }
 
   // ── Vehicles ─────────────────────────────────────────────────────────────────
   async function createVehicle(data) {
     const vehicle = { ...data, id: data.id || genId(), created_at: new Date().toISOString() }
     setVehiclesState(prev => [...prev, vehicle])
-    await sbInsert('vehicles', vehicle).catch(dbErr('ops','write'))
+    await sbInsert('vehicles', vehicle).catch(dbErr('ops','write', nimmRaus(setVehiclesState, vehicle.id)))
     return vehicle
   }
 
   function updateVehicle(id, changes) {
+    const alt = vehicles.find(x => x.id === id)
     setVehiclesState(prev => prev.map(v => v.id === id ? { ...v, ...changes } : v))
-    sbUpdate('vehicles', id, changes).catch(dbErr('ops','write'))
+    sbUpdate('vehicles', id, changes).catch(dbErr('ops','write', stelleHer(setVehiclesState, alt)))
   }
 
   function deleteVehicle(id) {
+    const alt = vehicles.find(x => x.id === id)
     setVehiclesState(prev => prev.filter(v => v.id !== id))
-    sbDelete('vehicles', id).catch(dbErr('ops','write'))
+    sbDelete('vehicles', id).catch(dbErr('ops','write', legeZurueck(setVehiclesState, alt)))
   }
 
   // ── Personen / Freelancer ────────────────────────────────────────────────────
@@ -595,19 +619,21 @@ export function OpsProvider({ children }) {
       created_at: new Date().toISOString(),
     }
     setFreelancersState(prev => [...prev, person])
-    await sbInsert('people', person).catch(dbErr('people', 'write'))
+    await sbInsert('people', person).catch(dbErr('people', 'write', nimmRaus(setFreelancersState, person.id)))
     return person
   }
 
   function updateFreelancer(id, changes) {
     const upd = { ...changes, updated_at: new Date().toISOString() }
+    const alt = freelancers.find(x => x.id === id)
     setFreelancersState(prev => prev.map(p => p.id === id ? { ...p, ...upd } : p))
-    sbUpdate('people', id, upd).catch(dbErr('people', 'write'))
+    sbUpdate('people', id, upd).catch(dbErr('people', 'write', stelleHer(setFreelancersState, alt)))
   }
 
   function deleteFreelancer(id) {
+    const alt = freelancers.find(x => x.id === id)
     setFreelancersState(prev => prev.filter(p => p.id !== id))
-    sbDelete('people', id).catch(dbErr('people', 'write'))
+    sbDelete('people', id).catch(dbErr('people', 'write', legeZurueck(setFreelancersState, alt)))
   }
 
   // ── Pflanzplaene ─────────────────────────────────────────────────────────────
@@ -660,7 +686,7 @@ export function OpsProvider({ children }) {
       updated_at: now,
     }
     setTasksState(prev => [task, ...prev])
-    sbUpsert('tasks', [task]).catch(dbErr('tasks', 'write'))
+    sbUpsert('tasks', [task]).catch(dbErr('tasks', 'write', nimmRaus(setTasksState, task.id)))
 
     // Benachrichtige zugewiesene Feldkräfte über Telegram (wie bei Einsätzen)
     if (task.assigned_users?.some(id => ['jona', 'anselm'].includes(id))) {
@@ -673,8 +699,9 @@ export function OpsProvider({ children }) {
 
   function updateTask(id, changes) {
     const upd = { ...changes, updated_at: new Date().toISOString() }
+    const alt = tasks.find(t => t.id === id)
     setTasksState(prev => prev.map(t => t.id === id ? { ...t, ...upd } : t))
-    sbUpdate('tasks', id, upd).catch(dbErr('tasks', 'write'))
+    sbUpdate('tasks', id, upd).catch(dbErr('tasks', 'write', stelleHer(setTasksState, alt)))
   }
 
   function deleteTask(id) {
@@ -687,8 +714,9 @@ export function OpsProvider({ children }) {
   }
 
   function purgeTask(id) {
+    const alt = tasks.find(t => t.id === id)
     setTasksState(prev => prev.filter(t => t.id !== id))
-    sbDelete('tasks', id).catch(dbErr('tasks', 'write'))
+    sbDelete('tasks', id).catch(dbErr('tasks', 'write', legeZurueck(setTasksState, alt)))
   }
 
   function setTaskStatus(id, status) {
@@ -705,20 +733,22 @@ export function OpsProvider({ children }) {
       created_at: new Date().toISOString(),
     }
     setBoardsState(prev => [...prev, board])
-    sbUpsert('boards', [board]).catch(dbErr('boards', 'write'))
+    sbUpsert('boards', [board]).catch(dbErr('boards', 'write', nimmRaus(setBoardsState, board.id)))
     return board
   }
 
   function updateBoard(id, changes) {
+    const alt = boards.find(x => x.id === id)
     setBoardsState(prev => prev.map(b => b.id === id ? { ...b, ...changes } : b))
-    sbUpdate('boards', id, changes).catch(dbErr('boards', 'write'))
+    sbUpdate('boards', id, changes).catch(dbErr('boards', 'write', stelleHer(setBoardsState, alt)))
   }
 
   function deleteBoard(id) {
     // Aufgaben bleiben erhalten (board_id wird per FK auf NULL gesetzt)
+    const alt = boards.find(x => x.id === id)
     setBoardsState(prev => prev.filter(b => b.id !== id))
     setTasksState(prev => prev.map(t => t.board_id === id ? { ...t, board_id: null } : t))
-    sbDelete('boards', id).catch(dbErr('boards', 'write'))
+    sbDelete('boards', id).catch(dbErr('boards', 'write', legeZurueck(setBoardsState, alt)))
   }
 
   // ── Chips ────────────────────────────────────────────────────────────────────

@@ -112,7 +112,7 @@ export default function UserManagement() {
           {msg.ok && <Check size={13} />}{msg.text}
         </div>
       )}
-      {error && <div style={{ fontSize: 12, color: DANGER, marginBottom: 10 }}>Konnte Nutzer nicht laden: {error}</div>}
+      {error && <div style={{ fontSize: 12, color: DANGER, marginBottom: 10 }}>Die Liste der Nutzer konnte nicht geladen werden. Bitte Verbindung prüfen und auf „Aktualisieren“ tippen.</div>}
 
       {/* Nutzerliste */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

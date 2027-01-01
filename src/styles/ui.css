@@ -348,6 +348,22 @@ a { transition: color var(--lu-base) var(--lu-ease), background var(--lu-base) v
   100% { background-position: 0 50%; }
 }
 
+/* Das Attribut `hidden` gilt immer. Ohne diese Regel hebt jedes inline gesetzte
+   `display: flex` es auf, und für Nicht-Admins ausgeblendete Knöpfe (Stammdaten:
+   Bearbeiten, Löschen, Neu) blieben sichtbar. */
+[hidden] { display: none !important; }
+
+/* ── Tippflächen am Handy ──
+   Auf Geräten mit Finger-Bedienung sind Knöpfe, Reiter und Filter mindestens
+   44 px hoch. Am Rechner bleibt die dichte Darstellung.
+   .lu-tap      Knöpfe mit Text (Button, Tabs, Chips)
+   .lu-tap-icon reine Symbolknöpfe (Löschen, Schließen, Kalender) */
+@media (pointer: coarse) {
+  .lu-tap { min-height: 44px; }
+  .lu-tap-icon { min-width: 44px; min-height: 44px; }
+  .lu-table .lu-tap-icon, .lu-row .lu-tap-icon { min-width: 40px; min-height: 40px; }
+}
+
 /* ── Sanfter Seiteneinstieg ── */
 .lu-fade-in { animation: lu-fade-in 0.25s var(--lu-ease); }
 @keyframes lu-fade-in {

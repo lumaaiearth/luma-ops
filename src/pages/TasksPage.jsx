@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { useWeather } from '../context/WeatherContext.jsx'
 import { getWeatherForDate, STATUS_COLOR } from '../lib/weather.js'
 import { A, SURFACE, BORDER, FG, MUTED, BG, A06, OK, DANGER } from '../lib/theme.js'
-import { Avatar, Button, EmptyState } from '../components/ui.jsx'
+import { Avatar, Button, EmptyState, ListeLaedt } from '../components/ui.jsx'
 import { TASK_STATUSES, TASK_PRIORITIES, TASK_EFFORTS, TASK_TYPES } from '../data/seed.js'
 import { findPerson, peopleForIds, avatarFor } from '../lib/people.js'
 import { isoToday, formatDate } from '../lib/storage.js'
@@ -53,8 +53,8 @@ function zeitraum(t) {
 }
 
 export default function TasksPage() {
-  const { tasks, deletedTasks, projects, clients, boards, people, createTask, updateTask, deleteTask, restoreTask, purgeTask, setTaskStatus, createBoard, updateBoard, deleteBoard } = useOps()
-  const { user, istIch } = useAuth()
+  const { tasks, deletedTasks, projects, clients, boards, people, loading, createTask, updateTask, deleteTask, restoreTask, purgeTask, setTaskStatus, createBoard, updateBoard, deleteBoard } = useOps()
+  const { istIch } = useAuth()
   const navigate = useNavigate()
   const weatherForecast = useWeather()
   const bp = useBreakpoint()
@@ -104,6 +104,12 @@ export default function TasksPage() {
   )
 
   const currentBoard = boards.find(b => b.id === activeBoard)
+  // Drei Zustände der Liste: lädt noch, ganz leer, oder es gibt etwas zu zeigen.
+  const laedt = loading && tasks.length === 0
+  const ganzLeer = !loading && scoped.length === 0
+  const zeigeListe = activeBoard !== 'trash' && !laedt && !ganzLeer
+  const filterAktiv = fClient !== 'all' || fProject !== 'all' || fAssignee !== 'all'
+  function filterZurueck() { setFClient('all'); setFProject('all'); setFAssignee('all') }
   const hasOrphans = tasks.some(t => !t.board_id)
 
   function handleSave(data) {
@@ -127,7 +133,7 @@ export default function TasksPage() {
   function BoardChip({ id, label, emoji, color, count, onEdit }) {
     const active = activeBoard === id
     return (
-      <button onClick={() => setActiveBoard(id)} className={active ? 'lu-nav active' : 'lu-nav'}
+      <button onClick={() => setActiveBoard(id)} className={active ? 'lu-nav lu-tap active' : 'lu-nav lu-tap'}
         style={{ display: 'flex', alignItems: 'center', gap: 8, width: isMobile ? 'auto' : '100%', flexShrink: 0, padding: '8px 10px', borderRadius: 8, border: `1px solid ${active ? `color-mix(in srgb, ${color || A} 44%, transparent)` : 'transparent'}`, background: active ? `color-mix(in srgb, ${color || A} 10%, transparent)` : 'transparent', cursor: 'pointer', textAlign: 'left', whiteSpace: 'nowrap', color: MUTED }}>
         <span style={{ fontSize: 14, width: 18, textAlign: 'center' }}>{emoji}</span>
         <span style={{ fontSize: 13, color: active ? (color || A) : FG, fontWeight: active ? 600 : 400, flex: 1 }}>{label}</span>
@@ -151,7 +157,7 @@ export default function TasksPage() {
           onEdit={() => setBoardModal({ board: b })} />
       ))}
       {hasOrphans && <BoardChip id="none" label="Ohne Bereich" emoji="•" color={MUTED} count={tasks.filter(t => !t.board_id && isOpen(t)).length} />}
-      <button onClick={() => setBoardModal({})} className="lu-btn-ghost"
+      <button onClick={() => setBoardModal({})} className="lu-btn-ghost lu-tap"
         style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, padding: '8px 10px', borderRadius: 8, border: `1px dashed ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, marginTop: isMobile ? 0 : 4, whiteSpace: 'nowrap' }}>
         <Plus size={13} /> Bereich
       </button>
@@ -176,7 +182,7 @@ export default function TasksPage() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div>
-              <h1 style={{ fontSize: isMobile ? 18 : 22, fontWeight: 400, color: FG, letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h1 style={{ fontSize: isMobile ? 'var(--lu-text-xl)' : 'var(--lu-text-2xl)', fontWeight: 600, color: FG, letterSpacing: '-0.02em', margin: 0, lineHeight: 1.2, display: 'flex', alignItems: 'center', gap: 8 }}>
                 {currentBoard ? <span>{currentBoard.emoji} {currentBoard.name}</span>
                   : activeBoard === 'mine' ? 'Meine Aufgaben'
                   : activeBoard === 'none' ? 'Ohne Bereich'
@@ -184,7 +190,7 @@ export default function TasksPage() {
                   : 'Offene Aufgaben'}
               </h1>
               <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED, marginTop: 2 }}>
-                {activeBoard === 'trash' ? `${deletedTasks.length} gelöscht` : `${scoped.filter(isOpen).length} offen · ${scoped.length} gesamt`}
+                {activeBoard === 'trash' ? `${deletedTasks.length} gelöscht` : ganzLeer || laedt ? '' : `${scoped.filter(isOpen).length} offen · ${scoped.length} gesamt`}
               </div>
             </div>
             {boardMembers.length > 0 && (
@@ -196,13 +202,16 @@ export default function TasksPage() {
               </div>
             )}
           </div>
-          <Button icon={Plus} onClick={() => setModal(newTaskDefaults())}>
-            {isMobile ? 'Neu' : 'Neue Aufgabe'}
-          </Button>
+          {/* Ein Hauptknopf je Bildschirm: ist die Liste leer, trägt ihn der Leerzustand. */}
+          {!(ganzLeer && activeBoard !== 'trash') && activeBoard !== 'trash' && (
+            <Button icon={Plus} onClick={() => setModal(newTaskDefaults())}>
+              {isMobile ? 'Neu' : 'Neue Aufgabe'}
+            </Button>
+          )}
         </div>
 
         {/* Bereichs-Kennzahlen */}
-        {activeBoard !== 'trash' && (() => {
+        {zeigeListe && (() => {
           const off = scoped.filter(isOpen).length
           const over = scoped.filter(t => isOpen(t) && t.due_date && t.due_date < today).length
           const done = scoped.filter(t => t.status === 'done').length
@@ -224,12 +233,21 @@ export default function TasksPage() {
         })()}
 
         {/* View tabs + filters */}
-        {activeBoard !== 'trash' && (
+        {activeBoard !== 'trash' && laedt && <ListeLaedt />}
+        {activeBoard !== 'trash' && ganzLeer && (
+          <EmptyState icon={CheckSquare}
+            title={activeBoard === 'mine' ? 'Gerade nichts für dich' : 'Noch keine Aufgaben'}
+            hint={activeBoard === 'mine'
+              ? 'Hier steht alles, was dir zugewiesen ist. Eine Aufgabe erscheint, sobald dich jemand einträgt oder du selbst eine anlegst.'
+              : 'Hier steht alles, was zu erledigen ist, geordnet nach Stand. Die erste Aufgabe legst du mit einem Titel an, alles Weitere ist freiwillig.'}
+            action={<Button icon={Plus} onClick={() => setModal(newTaskDefaults())}>Erste Aufgabe anlegen</Button>} />
+        )}
+        {zeigeListe && (
         <div style={{ display: 'flex', gap: 10, marginBottom: 14, flexWrap: 'wrap', alignItems: 'center' }}>
           <div style={{ display: 'flex', gap: 2, background: SURFACE, borderRadius: 14, padding: 4, border: `1px solid ${BORDER}` }}>
             {[['board', 'Board', LayoutGrid], ['todo', 'ToDo', ListChecks], ['list', 'Liste', ListIcon]].map(([id, label, Icon]) => (
-              <button key={id} onClick={() => setView(id)}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 6, border: 'none', background: view === id ? A : 'transparent', color: view === id ? 'var(--luma-on-a)' : MUTED, cursor: 'pointer', fontSize: 13, fontWeight: view === id ? 500 : 400, fontFamily: "'Geist', sans-serif" }}>
+              <button key={id} onClick={() => setView(id)} className={view === id ? 'lu-tap' : 'lu-tab lu-tap'}
+                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 6, border: 'none', background: view === id ? 'var(--luma-surface-2)' : 'transparent', color: view === id ? FG : MUTED, cursor: 'pointer', fontSize: 13, fontWeight: view === id ? 600 : 400, fontFamily: "'Geist', sans-serif" }}>
                 <Icon size={14} /> {label}
               </button>
             ))}
@@ -256,7 +274,7 @@ export default function TasksPage() {
             Board horizontal. Die Karten scrollen je Spalte vertikal, damit die
             horizontale Scrollleiste immer sichtbar bleibt (vorher wurde das
             Board rechts „abgeschnitten", weil die Leiste unter allen Karten lag). */}
-        {activeBoard !== 'trash' && view === 'board' && (
+        {zeigeListe && view === 'board' && (
           <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 8, alignItems: 'stretch', minHeight: isMobile ? undefined : 'calc(100vh - 320px)', scrollbarWidth: 'thin' }}>
             {(showArchive ? TASK_STATUSES : BOARD_STATUSES).map(col => {
               const colTasks = sortTasks(filtered.filter(t => t.status === col.id))
@@ -291,7 +309,12 @@ export default function TasksPage() {
         )}
 
         {/* TODO VIEW — kompakte Checkliste, gruppiert nach Fälligkeit */}
-        {activeBoard !== 'trash' && view === 'todo' && (
+        {zeigeListe && view !== 'board' && filtered.length === 0 && (
+          <EmptyState icon={CheckSquare} title="Nichts in dieser Auswahl"
+            hint="Mit diesen Filtern gibt es gerade keine Aufgabe."
+            action={filterAktiv ? <Button variant="ghost" onClick={filterZurueck}>Filter zurücksetzen</Button> : undefined} />
+        )}
+        {zeigeListe && view === 'todo' && filtered.length > 0 && (
           <TodoList tasks={filtered} boards={boards} today={today} isMobile={isMobile}
             showBoard={activeBoard === 'all' || activeBoard === 'mine' || activeBoard === 'none'}
             onOpen={t => setModal({ task: t })}
@@ -299,7 +322,7 @@ export default function TasksPage() {
         )}
 
         {/* LIST VIEW */}
-        {activeBoard !== 'trash' && view === 'list' && (
+        {zeigeListe && view === 'list' && filtered.length > 0 && (
           <TaskTable tasks={sortTasks(filtered)} projects={projects} clients={clients} boards={boards} today={today} isMobile={isMobile} navigate={navigate} weatherForecast={weatherForecast}
             showBoard={activeBoard === 'all' || activeBoard === 'mine' || activeBoard === 'none'}
             onOpen={t => setModal({ task: t })} onDelete={deleteTask} onCycle={t => cycleStatus(t, setTaskStatus)} />
@@ -312,7 +335,7 @@ export default function TasksPage() {
               Gelöschte Aufgaben — wiederherstellen oder endgültig entfernen.
             </div>
             {deletedTasks.length === 0 && (
-              <EmptyState icon={Trash2} title="Papierkorb ist leer" />
+              <EmptyState icon={Trash2} title="Papierkorb ist leer" hint="Gelöschte Aufgaben landen hier und lassen sich zurückholen." />
             )}
             {[...deletedTasks].sort((a, b) => (b.deleted_at || '').localeCompare(a.deleted_at || '')).map(t => {
               const prio = P[t.priority]
@@ -325,11 +348,11 @@ export default function TasksPage() {
                       {project ? project.name + ' · ' : ''}gelöscht {t.deleted_at ? formatDate(t.deleted_at.slice(0, 10)) : ''}
                     </div>
                   </div>
-                  <button onClick={() => restoreTask(t.id)} title="Wiederherstellen" className="lu-btn-ghost"
+                  <button onClick={() => restoreTask(t.id)} title="Wiederherstellen" className="lu-btn-ghost lu-tap"
                     style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 10px', borderRadius: 6, background: A06, border: `1px solid color-mix(in srgb, ${A} 25%, transparent)`, color: A, cursor: 'pointer', fontSize: 12, flexShrink: 0 }}>
                     <RotateCcw size={12} /> Wiederherstellen
                   </button>
-                  <button onClick={() => { if (confirm(`„${t.title}" endgültig löschen?`)) purgeTask(t.id) }} title="Endgültig löschen" className="lu-btn-danger"
+                  <button onClick={() => { if (confirm(`„${t.title}" endgültig löschen?`)) purgeTask(t.id) }} title="Endgültig löschen" aria-label="Endgültig löschen" className="lu-btn-danger lu-tap-icon"
                     style={{ width: 30, height: 30, borderRadius: 6, background: 'transparent', border: `1px solid color-mix(in srgb, ${DANGER} 25%, transparent)`, cursor: 'pointer', color: DANGER, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <Trash2 size={13} />
                   </button>
@@ -463,7 +486,7 @@ function TaskCard({ task, projects, clients, boards, today, navigate, weatherFor
 
 /* ─── TODO-LISTE — kompakte Abhak-Ansicht, gruppiert nach Fälligkeit ───────── */
 function TodoList({ tasks, boards, today, isMobile, showBoard, onOpen, onToggle }) {
-  if (tasks.length === 0) return <EmptyState title="Keine Aufgaben" hint="Passe die Filter an oder lege eine neue Aufgabe an." />
+  if (tasks.length === 0) return null
 
   const inWeek = (() => {
     const d = new Date(today + 'T12:00:00')
@@ -542,7 +565,7 @@ function TodoList({ tasks, boards, today, isMobile, showBoard, onOpen, onToggle 
 
 /* ─── TABLE / LIST ─────────────────────────────────────────────────────────── */
 function TaskTable({ tasks, projects, clients, boards, today, isMobile, navigate, weatherForecast, showBoard, onOpen, onDelete, onCycle }) {
-  if (tasks.length === 0) return <EmptyState title="Keine Aufgaben" hint="Passe die Filter an oder lege eine neue Aufgabe an." />
+  if (tasks.length === 0) return null
 
   if (isMobile) {
     return (

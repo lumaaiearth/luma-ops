@@ -60,7 +60,7 @@ function RedirectToHub({ view }) {
 
 function RequireAuth({ children, kundeOk = false, gastOk = false }) {
   const { user, loading, profile, isKunde, isGast } = useAuth()
-  if (loading) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1F3D2E', fontFamily: 'monospace' }}>...</div>
+  if (loading) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--luma-muted)', fontFamily: "'Geist', sans-serif", fontSize: 14 }}>Einen Moment …</div>
   if (!user) return <Navigate to="/login" replace />
   // Gäste sehen ausschließlich die öffentliche BIOME-Ansicht (/explore).
   if (isGast) return gastOk ? children : <Navigate to="/explore" replace />

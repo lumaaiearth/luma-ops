@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, Plus, CalendarDays, Menu, X, ChevronDown, ChevronUp, List, AlertTriangle, CheckCircle2, CheckSquare } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus, CalendarDays, Menu, X, ChevronDown, ChevronUp, List, AlertTriangle, CheckCircle2, CheckSquare, MapPin, Check } from 'lucide-react'
 import { useOps } from '../context/OpsContext.jsx'
 import { useGCal } from '../context/GCalContext.jsx'
 import { useWeather } from '../context/WeatherContext.jsx'
@@ -130,7 +130,7 @@ function EventBlock({ job, projects, clients, onOpen, onPointerDown, isGhost }) 
           )}
           {!compact && job.location && (
             <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: 'rgba(255,255,255,0.7)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '100%', lineHeight: 1 }}>
-              📍 {job.location.split(',')[0]}
+              <MapPin size={9} style={{ verticalAlign: '-1px' }} /> {job.location.split(',')[0]}
             </div>
           )}
           {assignees.length > 0 && !tiny && (
@@ -610,8 +610,9 @@ export default function CalendarPage({ viewSwitcher = null }) {
             </div>
           )}
           <button onClick={scrollToNow}
-            style={{ padding: '5px 10px', borderRadius: 6, border: 'none', background: '#F6CB2F', color: '#111111', cursor: 'pointer', fontSize: 12, fontWeight: 700, fontFamily: "'Geist Mono', monospace", letterSpacing: '0.04em', boxShadow: '0 0 8px #F6CB2F66' }}>
-            Now
+            title="Zur aktuellen Uhrzeit springen" className="lu-btn-ghost"
+            style={{ padding: '5px 10px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontWeight: 500, fontFamily: SANS }}>
+            Jetzt
           </button>
           {!isMobile && (
             <button onClick={() => setModal({ date: today })}
@@ -655,7 +656,12 @@ export default function CalendarPage({ viewSwitcher = null }) {
               <div style={{ display: 'flex', borderBottom: `1px solid ${BORDER}` }}>
                 {/* Corner — timezone label, sticky-left */}
                 <div style={{ width: GUTTER, flexShrink: 0, position: 'sticky', left: 0, zIndex: 21, background: SURFACE, borderRight: `1px solid ${BORDER}`, display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-end', paddingBottom: 5, paddingRight: 6 }}>
-                  <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.05em' }}>GMT+2</span>
+                  <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.05em' }}>{(() => {
+                    // Zeitzone der gezeigten Woche (Sommer- oder Winterzeit), nicht fest GMT+2
+                    const min = -new Date((activeDays[0] || today) + 'T12:00:00').getTimezoneOffset()
+                    const h = min / 60
+                    return `GMT${h >= 0 ? '+' : '−'}${Math.abs(h)}`
+                  })()}</span>
                 </div>
                 {/* Day headers */}
                 {activeDays.map((date, i) => {
@@ -1194,7 +1200,7 @@ function CalendarSidebar({ view, setView, gcalConnected, gcalCalendars, enabledC
             background: 'transparent', cursor: 'pointer', textAlign: 'left', width: '100%', marginBottom: 24,
           }}>
             <div style={{ width: 14, height: 14, borderRadius: 3, flexShrink: 0, background: showTasks ? '#9E6ED2' : 'transparent', border: `2px solid #9E6ED2`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              {showTasks && <span style={{ color: '#fff', fontSize: 9, fontWeight: 900, lineHeight: 1 }}>✓</span>}
+              {showTasks && <Check size={10} color="#fff" strokeWidth={4} />}
             </div>
             <span style={{ fontSize: 13, color: FG, display: 'flex', alignItems: 'center', gap: 6 }}><CheckSquare size={13} color={MUTED} /> Aufgaben (Zeitraum)</span>
           </button>
@@ -1222,7 +1228,7 @@ function CalendarSidebar({ view, setView, gcalConnected, gcalCalendars, enabledC
                         border: `2px solid ${cal.color}`,
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                       }}>
-                        {enabled && <span style={{ color: '#fff', fontSize: 9, fontWeight: 900, lineHeight: 1 }}>✓</span>}
+                        {enabled && <Check size={10} color="#fff" strokeWidth={4} />}
                       </div>
                       <span style={{ fontSize: 13, color: FG, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{cal.name}</span>
                     </button>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Navigate, Link } from 'react-router-dom'
-import { A, SURFACE, BORDER, FG, MUTED, A06, A08, A18, A20 } from '../lib/theme.js'
+import { A, SURFACE, BORDER, FG, MUTED, A06, A08, A18, A20, OK, DANGER, tint } from '../lib/theme.js'
 import { useTheme, THEMES } from '../context/ThemeContext.jsx'
 import { VEHICLES, TEAM } from '../data/seed.js'
 import { useOps } from '../context/OpsContext.jsx'
@@ -11,9 +11,11 @@ import { genId } from '../lib/storage.js'
 import { tgSend } from '../lib/telegram.js'
 import InstallSection from '../components/InstallSection.jsx'
 import UserManagement from '../components/UserManagement.jsx'
-import { Avatar } from '../components/ui.jsx'
+import { Avatar, Seite, PageHeader } from '../components/ui.jsx'
+import { meldeErfolg } from '../lib/melden.js'
+import { useBreakpoint } from '../lib/useBreakpoint.js'
 import { avatarFor } from '../lib/people.js'
-import { Car, Truck, Caravan, Construction, Plus, Trash2, Calendar, ExternalLink, Send, Check, RefreshCw, Unlink, FolderOpen, Pencil, X } from 'lucide-react'
+import { Car, Truck, Caravan, Construction, Plus, Trash2, Calendar, ExternalLink, Send, Check, RefreshCw, Unlink, X } from 'lucide-react'
 
 const DEFAULT_CHIPS = [
   'Wochenpflege', 'Rasenmähen', 'Baumpflege', 'Schröpfschnitt',
@@ -90,8 +92,8 @@ function TeamIcalRow({ member }) {
           placeholder="https://calendar.google.com/calendar/ical/.../.../basic.ics"
         />
         <button onClick={save}
-          style={{ padding: '8px 14px', borderRadius: 6, background: saved ? '#80B16422' : A, border: 'none', color: saved ? '#80B164' : 'var(--luma-on-a)', cursor: 'pointer', fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', transition: 'all 0.2s' }}>
-          {saved ? '✓' : 'Speichern'}
+          style={{ padding: '8px 14px', borderRadius: 6, background: saved ? tint(OK, 14) : 'transparent', border: `1px solid ${saved ? tint(OK, 40) : BORDER}`, color: saved ? OK : FG, cursor: 'pointer', fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 5 }}>
+          {saved ? <><Check size={13} /> Gemerkt</> : 'Speichern'}
         </button>
       </div>
     </div>
@@ -104,11 +106,9 @@ export default function SettingsPage() {
   const { themeId, setTheme } = useTheme()
 
   const { connected: gcalConnected, ready: gcalReady, syncing: gcalSyncing, calendars, calendarId, connect: gcalConnect, disconnect: gcalDisconnect, setCalendarId, reload: gcalReload } = useGCal()
-  const { projects, createProject, updateProject, deleteProject, vehicles, createVehicle, deleteVehicle, chips, saveChips } = useOps()
-  const [showAddProject, setShowAddProject] = useState(false)
-  const [newP, setNewP] = useState({ name: '', location: '', client: '' })
-  const [editProjectId, setEditProjectId] = useState(null)
-  const [editP, setEditP] = useState({})
+  const { projects, vehicles, createVehicle, deleteVehicle, chips, saveChips } = useOps()
+  const bp = useBreakpoint()
+  const isMobile = bp === 'xs' || bp === 'sm'
   const [showAddVehicle, setShowAddVehicle] = useState(false)
   const [newV, setNewV] = useState({ name: '', model: '', type: 'van', ownership: 'owned', color: '#67A469' })
   const [newChip, setNewChip] = useState('')
@@ -128,6 +128,7 @@ export default function SettingsPage() {
     localStorage.setItem('luma_tg_pflege', tgPflege)
     localStorage.setItem('luma_tg_pm', tgPm)
     localStorage.setItem('luma_tg_inter', tgInter)
+    meldeErfolg('Gespeichert. Die Telegram-Angaben gelten nur auf diesem Gerät.')
   }
 
   async function testTg(group, chatId) {
@@ -169,8 +170,8 @@ export default function SettingsPage() {
   const rental = (vehicles || []).filter(v => v.ownership === 'rental')
 
   return (
-    <div style={{ padding: 24, maxWidth: 760, margin: '0 auto' }}>
-      <h1 style={{ fontSize: 22, fontWeight: 400, color: FG, letterSpacing: '-0.02em', marginBottom: 28 }}>Einstellungen</h1>
+    <Seite isMobile={isMobile} breite={760}>
+      <PageHeader title="Einstellungen" isMobile={isMobile} />
 
       {/* ── Nutzer & Zugriff ── */}
       <section style={{ marginBottom: 36 }}>
@@ -216,7 +217,7 @@ export default function SettingsPage() {
                   </span>
                   {t.hint && <span style={{ display: 'block', fontSize: 11, color: MUTED }}>{t.hint}</span>}
                 </span>
-                {active && <span style={{ fontSize: 11, color: A }}>✓</span>}
+                {active && <Check size={13} color={A} />}
               </button>
             )
           })}
@@ -266,12 +267,13 @@ export default function SettingsPage() {
         <div style={{ marginBottom: 6, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Eigene Fahrzeuge</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
           {owned.map(v => <VehicleCard key={v.id} v={v} onDelete={() => { if (window.confirm('Dieses Fahrzeug löschen?')) deleteVehicle(v.id) }} />)}
+          {owned.length === 0 && <div style={{ fontSize: 12, color: MUTED, padding: '8px 0', lineHeight: 1.5 }}>Noch kein Fahrzeug. Was du hier anlegst, lässt sich bei jedem Einsatz auswählen.</div>}
         </div>
 
         <div style={{ marginBottom: 6, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Leihgeräte & externe Fahrzeuge</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {rental.map(v => <VehicleCard key={v.id} v={v} onDelete={() => { if (window.confirm('Dieses Fahrzeug löschen?')) deleteVehicle(v.id) }} />)}
-          {rental.length === 0 && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED, padding: '8px 0' }}>Keine Leihgeräte hinterlegt</div>}
+          {rental.length === 0 && <div style={{ fontSize: 12, color: MUTED, padding: '8px 0' }}>Noch keine Leihgeräte.</div>}
         </div>
       </section>
 
@@ -283,10 +285,8 @@ export default function SettingsPage() {
         <div style={{ padding: '16px 20px', background: SURFACE, border: `1px solid ${gcalConnected ? `color-mix(in srgb, ${A} 25%, transparent)` : BORDER}`, borderRadius: 14, marginBottom: 12 }}>
           {isNativeApp() ? (
             <div style={{ fontSize: 13, color: FG, lineHeight: 1.6 }}>
-              Die direkte Google-Anmeldung ist in der App nicht verfügbar (Google erlaubt
-              den Login nicht in App-internen Browsern). Nutze in der App den{' '}
-              <strong>iCal-Import</strong> weiter unten — oder verbinde den Kalender einmalig
-              über die Web-Version auf luma-biome.de.
+              In der App lässt Google die Anmeldung nicht zu. Verbinde den Kalender
+              einmalig im Browser auf luma-biome.de, danach gilt die Verbindung auch hier.
             </div>
           ) : !gcalConnected ? (
             <div>
@@ -305,7 +305,7 @@ export default function SettingsPage() {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#80B164' }} />
+                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: OK }} />
                   <span style={{ fontSize: 13, color: FG }}>Verbunden</span>
                   {gcalSyncing && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A }}>sync…</span>}
                 </div>
@@ -359,8 +359,9 @@ export default function SettingsPage() {
           Team Kalender (Verfügbarkeit)
         </div>
         <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, marginBottom: 14, lineHeight: 1.7 }}>
-          Privaten iCal-Link pro Teammitglied eintragen → Termine werden anonymisiert als "Belegt"-Block im Kalender angezeigt.
-          <br />Google Calendar → Einstellungen → Kalender → "Privatadresse im iCal-Format" kopieren
+          Trägst du hier die private Kalenderadresse einer Person ein, erscheinen ihre Termine im Kalender als „Belegt“, ohne Inhalt.
+          <br />Die Adresse bleibt nur auf diesem Gerät gespeichert; andere sehen die Blöcke erst, wenn sie die Adresse selbst eintragen. Abgerufen wird sie über einen fremden Dienst.
+          <br />Du findest sie in Google Kalender unter Einstellungen, Kalender, „Privatadresse im iCal-Format“.
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {TEAM.map(member => <TeamIcalRow key={member.id} member={member} />)}
@@ -403,15 +404,15 @@ export default function SettingsPage() {
                   onChange={e => setState(e.target.value)}
                   placeholder="-100123456789"
                 />
-                <button
+                <button title="Testnachricht senden" aria-label={`Testnachricht an ${label} senden`}
                   onClick={() => testTg(key, state)}
                   disabled={!state || !tgToken || tgTestStatus[key] === 'loading'}
                   style={{
                     width: 38, height: 38, borderRadius: 6, flexShrink: 0,
-                    background: tgTestStatus[key] === 'ok' ? '#80B16422' : A06,
-                    border: `1px solid ${tgTestStatus[key] === 'ok' ? '#80B16450' : tgTestStatus[key] === 'error' ? '#B5402A50' : BORDER}`,
+                    background: tgTestStatus[key] === 'ok' ? tint(OK, 14) : A06,
+                    border: `1px solid ${tgTestStatus[key] === 'ok' ? tint(OK, 40) : tgTestStatus[key] === 'error' ? tint(DANGER, 40) : BORDER}`,
                     cursor: state && tgToken ? 'pointer' : 'default',
-                    color: tgTestStatus[key] === 'ok' ? '#80B164' : tgTestStatus[key] === 'error' ? '#B5402A' : MUTED,
+                    color: tgTestStatus[key] === 'ok' ? OK : tgTestStatus[key] === 'error' ? DANGER : MUTED,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}
                 >
@@ -441,97 +442,12 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      {/* ── Projekte ── */}
+      {/* ── Projekte: werden nur noch in den Stammdaten gepflegt (eine Stelle statt zwei) ── */}
       <section style={{ marginBottom: 36 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase' }}>Projekte</div>
-          <button onClick={() => { setShowAddProject(v => !v); setNewP({ name: '', location: '', client: '' }) }}
-            style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 6, background: showAddProject ? A18 : 'transparent', border: `1px solid ${showAddProject ? `color-mix(in srgb, ${A} 31%, transparent)` : BORDER}`, color: showAddProject ? A : MUTED, cursor: 'pointer', fontSize: 12 }}>
-            <Plus size={13} /> Projekt hinzufügen
-          </button>
-        </div>
-
-        {/* Add form */}
-        {showAddProject && (
-          <div style={{ padding: '16px', background: A08, border: `1px solid ${A20}`, borderRadius: 8, marginBottom: 12 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 10 }}>
-              <div>
-                <label style={LABEL}>Name *</label>
-                <input style={INPUT_STYLE} placeholder="z.B. MV Microforest" value={newP.name} onChange={e => setNewP(p => ({ ...p, name: e.target.value }))} />
-              </div>
-              <div>
-                <label style={LABEL}>Standort</label>
-                <input style={INPUT_STYLE} placeholder="z.B. Berlin-Mitte" value={newP.location} onChange={e => setNewP(p => ({ ...p, location: e.target.value }))} />
-              </div>
-              <div>
-                <label style={LABEL}>Kunde</label>
-                <input style={INPUT_STYLE} placeholder="z.B. JOPE AG" value={newP.client} onChange={e => setNewP(p => ({ ...p, client: e.target.value }))} />
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-              <button onClick={() => setShowAddProject(false)} style={{ padding: '7px 14px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 12 }}>Abbrechen</button>
-              <button
-                onClick={() => {
-                  if (!newP.name) return
-                  createProject({ id: newP.name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''), ...newP })
-                  setShowAddProject(false)
-                }}
-                className="lu-btn-primary" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 14px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 12, fontWeight: 500 }}>
-                <Check size={13} /> Hinzufügen
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Project list */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {projects.map(p => (
-            <div key={p.id} style={{ padding: '12px 16px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14 }}>
-              {editProjectId === p.id ? (
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr auto', gap: 8, alignItems: 'end' }}>
-                  <div>
-                    <label style={LABEL}>Name</label>
-                    <input style={INPUT_STYLE} value={editP.name} onChange={e => setEditP(v => ({ ...v, name: e.target.value }))} />
-                  </div>
-                  <div>
-                    <label style={LABEL}>Standort</label>
-                    <input style={INPUT_STYLE} value={editP.location} onChange={e => setEditP(v => ({ ...v, location: e.target.value }))} />
-                  </div>
-                  <div>
-                    <label style={LABEL}>Kunde</label>
-                    <input style={INPUT_STYLE} value={editP.client} onChange={e => setEditP(v => ({ ...v, client: e.target.value }))} />
-                  </div>
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    <button onClick={() => { updateProject(p.id, editP); setEditProjectId(null) }} className="lu-btn-primary" style={{ padding: '8px 12px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 12 }}><Check size={13} /></button>
-                    <button onClick={() => setEditProjectId(null)} style={{ padding: '8px 12px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 12 }}>✕</button>
-                  </div>
-                </div>
-              ) : (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <FolderOpen size={14} color={A} style={{ flexShrink: 0 }} />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 13, fontWeight: 500, color: FG }}>{p.name}</div>
-                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>
-                      {[p.location, p.client].filter(Boolean).join(' · ')}
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', gap: 4 }}>
-                    <button onClick={() => { setEditProjectId(p.id); setEditP({ name: p.name, location: p.location || '', client: p.client || '' }) }}
-                      className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <Pencil size={11} />
-                    </button>
-                    <button onClick={() => { if (window.confirm(`Projekt „${p.name}“ löschen?`)) deleteProject(p.id) }}
-                      className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <Trash2 size={12} />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
-          {projects.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '24px', color: MUTED, fontFamily: "'Geist Mono', monospace", fontSize: 12 }}>Noch keine Projekte</div>
-          )}
+        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14 }}>Projekte</div>
+        <div style={{ padding: '14px 18px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, fontSize: 13, color: FG, lineHeight: 1.6 }}>
+          {projects.length === 1 ? 'Das eine Projekt pflegst' : `Die ${projects.length} Projekte pflegst`} du zusammen mit Kunden und Personen in den{' '}
+          <Link to="/data" style={{ color: A, fontWeight: 500 }}>Stammdaten</Link>.
         </div>
       </section>
 
@@ -570,14 +486,6 @@ export default function SettingsPage() {
           </button>
         </div>
       </section>
-
-      {/* ── Passwords note ── */}
-      <div style={{ padding: '14px 18px', background: A06, border: `1px solid ${A18}`, borderRadius: 8 }}>
-        <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: A, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4 }}>Passwörter</div>
-        <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.6 }}>
-          Aktuell: alle Accounts mit <code style={{ fontFamily: "'Geist Mono', monospace", background: A06, padding: '1px 5px', borderRadius: 3 }}>luma2026</code>. Für produktiven Einsatz → Supabase Auth einrichten, dann individuelle Passwörter per E-Mail-Einladung.
-        </div>
-      </div>
-    </div>
+    </Seite>
   )
 }

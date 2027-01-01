@@ -4,14 +4,14 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { MapContainer, TileLayer, Marker, GeoJSON, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { ArrowLeft, MapPin, Calendar, Clock, Camera, Radio, FileText, Edit3, Save, X, ExternalLink, ListTodo, Plus, Trash2, Globe } from 'lucide-react'
+import { ArrowLeft, MapPin, Calendar, Clock, Camera, Radio, FileText, Edit3, Save, X, ExternalLink, ListTodo, Plus, Trash2, Globe, KeyRound, Bell } from 'lucide-react'
 import { useOps } from '../context/OpsContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { sb } from '../lib/supabase.js'
 import { A, BG, SURFACE, BORDER, FG, MUTED, CARD, A06, A14, A18, OK, WARN, DANGER, INFO } from '../lib/theme.js'
 import { JOB_TYPES, TASK_STATUSES, TASK_PRIORITIES } from '../data/seed.js'
 import { findPerson, peopleForIds, avatarFor } from '../lib/people.js'
-import { Avatar } from '../components/ui.jsx'
+import { Avatar, Seite, ListeLaedt, EmptyState, Button } from '../components/ui.jsx'
 import { isoToday, formatDate } from '../lib/storage.js'
 import TaskModal from '../components/TaskModal.jsx'
 import { AlarmFelder, SpeichernLeiste, regelFelder } from '../components/AlarmRegelForm.jsx'
@@ -69,7 +69,7 @@ function StatCard({ icon: Icon, label, value, color }) {
 export default function ProjectPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { projects, jobs, sensors, clients, tasks, boards, updateProject, createTask, updateTask, deleteTask, setTaskStatus } = useOps()
+  const { projects, jobs, sensors, clients, tasks, boards, loading, updateProject, createTask, updateTask, deleteTask, setTaskStatus } = useOps()
   const { isAdmin, isMitarbeiter } = useAuth()
   const [tab, setTab] = useState('overview')
   const [photos, setPhotos] = useState([])
@@ -96,12 +96,16 @@ export default function ProjectPage() {
       .then(({ data }) => setPhotos(data || []))
   }, [project, jobs, id])
 
+  // Erst nach dem Laden entscheiden, ob es das Projekt gibt: ein direkter Link
+  // zeigte sonst kurz „nicht gefunden".
+  if (!project && loading) return <Seite><ListeLaedt zeilen={3} /></Seite>
   if (!project) {
     return (
-      <div style={{ padding: 40, textAlign: 'center', color: MUTED }}>
-        <div style={{ marginBottom: 16 }}>Projekt nicht gefunden.</div>
-        <button onClick={() => navigate('/map')} style={{ color: A, background: 'none', border: 'none', cursor: 'pointer', fontSize: 14 }}>← Zurück zur Karte</button>
-      </div>
+      <Seite>
+        <EmptyState icon={MapPin} title="Dieses Projekt gibt es nicht"
+          hint="Vielleicht wurde es gelöscht oder der Link stimmt nicht. Alle Projekte findest du in den Stammdaten."
+          action={<Button onClick={() => navigate('/data')}>Zu den Projekten</Button>} />
+      </Seite>
     )
   }
 
@@ -148,7 +152,7 @@ export default function ProjectPage() {
     <div style={{ padding: '0 0 40px' }}>
       {/* Header */}
       <div style={{ background: SURFACE, borderBottom: `1px solid ${BORDER}`, padding: '16px 24px' }}>
-        <button onClick={() => navigate(-1)}
+        <button onClick={() => navigate(-1)} className="lu-tap"
           style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', color: MUTED, cursor: 'pointer', fontSize: 13, marginBottom: 12, padding: 0, fontFamily: "'Geist', sans-serif" }}>
           <ArrowLeft size={14} /> Zurück
         </button>
@@ -174,7 +178,7 @@ export default function ProjectPage() {
                 </span>
               )}
               <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: project.status === 'active' ? OK : MUTED, background: project.status === 'active' ? `color-mix(in srgb, ${OK} 10%, transparent)` : A06, border: `1px solid ${project.status === 'active' ? `color-mix(in srgb, ${OK} 25%, transparent)` : BORDER}`, padding: '2px 8px', borderRadius: 20 }}>
-                {project.status || 'aktiv'}
+                {{ active: 'Aktiv', paused: 'Pausiert', completed: 'Abgeschlossen' }[project.status] || project.status || 'Aktiv'}
               </span>
             </div>
           </div>
@@ -669,7 +673,7 @@ function ZugangCard({ projectId }) {
     <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 16 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
         <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-          🔑 Zugang — vertraulich, nie weitergeben
+          <KeyRound size={11} style={{ verticalAlign: '-1px', marginRight: 5 }} />Zugang, vertraulich, nie weitergeben
         </div>
         {!editing && (
           <button onClick={() => { setVal(row?.zugang || ''); setEditing(true) }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: MUTED, padding: 2 }}><Edit3 size={13} /></button>
@@ -729,7 +733,7 @@ function AlarmVorlageCard({ project, sensoren, boards, canEdit, onSave }) {
     <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 18, marginTop: 16 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 6 }}>
         <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-          🔔 Alarmvorlage
+          <Bell size={11} style={{ verticalAlign: '-1px', marginRight: 5 }} />Alarmvorlage
         </div>
         <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>
           gilt für {folgen.length} von {sensoren.length} Sensoren{eigene > 0 ? ` · ${eigene} mit eigener Regel` : ''}

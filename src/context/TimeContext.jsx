@@ -3,12 +3,27 @@ import { sb, sbUpsert, sbDelete, sbUpdate } from '../lib/supabase.js'
 import { genId } from '../lib/storage.js'
 import { useAuth } from './AuthContext.jsx'
 
-function dbErr(table, op) {
+// `zuruecknehmen` (optional) stellt die Anzeige auf den Stand vor der Änderung
+// zurück, damit kein nie gespeicherter Eintrag stehen bleibt.
+function dbErr(table, op, zuruecknehmen) {
   return (err) => {
     console.error(`[DB] ${op} on ${table} failed:`, err?.message || err)
-    if (window.__lumaToast) window.__lumaToast(`${op === 'read' ? 'Das Laden hat nicht geklappt.' : 'Das Speichern hat nicht geklappt. Bitte Verbindung prüfen und noch einmal versuchen – nach dem Neuladen ist die Änderung sonst weg.'}`)
+    let msg = 'Das Laden hat nicht geklappt.'
+    if (op !== 'read') {
+      if (zuruecknehmen) {
+        try { zuruecknehmen() } catch (e) { console.error(e) }
+        msg = 'Das Speichern hat nicht geklappt. Die Änderung wurde zurückgenommen – bitte Verbindung prüfen und noch einmal versuchen.'
+      } else {
+        msg = 'Das Speichern hat nicht geklappt. Bitte Verbindung prüfen und noch einmal versuchen – nach dem Neuladen ist die Änderung sonst weg.'
+      }
+    }
+    if (window.__lumaToast) window.__lumaToast(msg)
   }
 }
+
+const nimmRaus  = (setzen, id)  => () => setzen(prev => prev.filter(x => x.id !== id))
+const stelleHer = (setzen, alt) => () => { if (alt) setzen(prev => prev.map(x => x.id === alt.id ? alt : x)) }
+const legeZurueck = (setzen, alt) => () => { if (alt) setzen(prev => prev.some(x => x.id === alt.id) ? prev : [alt, ...prev]) }
 
 const TimeContext = createContext(null)
 
@@ -81,18 +96,20 @@ export function TimeProvider({ children }) {
   function logTime(data) {
     const entry = { ...data, id: genId(), created_at: new Date().toISOString(), invoice_id: null }
     setEntries(prev => [entry, ...prev])
-    sbUpsert('time_entries', [entry]).catch(dbErr('time','write'))
+    sbUpsert('time_entries', [entry]).catch(dbErr('time','write', nimmRaus(setEntries, entry.id)))
     return entry
   }
 
   function updateEntry(id, changes) {
+    const alt = entries.find(e => e.id === id)
     setEntries(prev => prev.map(e => e.id === id ? { ...e, ...changes } : e))
-    sbUpdate('time_entries', id, changes).catch(dbErr('time','write'))
+    sbUpdate('time_entries', id, changes).catch(dbErr('time','write', stelleHer(setEntries, alt)))
   }
 
   function deleteEntry(id) {
+    const alt = entries.find(e => e.id === id)
     setEntries(prev => prev.filter(e => e.id !== id))
-    sbDelete('time_entries', id).catch(dbErr('time','write'))
+    sbDelete('time_entries', id).catch(dbErr('time','write', legeZurueck(setEntries, alt)))
   }
 
   function createInvoice(data) {
@@ -106,8 +123,9 @@ export function TimeProvider({ children }) {
 
   function markPaid(invoiceId) {
     const date_paid = new Date().toISOString().slice(0, 10)
+    const alt = invoices.find(inv => inv.id === invoiceId)
     setInvoices(prev => prev.map(inv => inv.id === invoiceId ? { ...inv, date_paid } : inv))
-    sbUpdate('invoices', invoiceId, { date_paid }).catch(dbErr('time','write'))
+    sbUpdate('invoices', invoiceId, { date_paid }).catch(dbErr('time','write', stelleHer(setInvoices, alt)))
   }
 
   function deleteInvoice(invoiceId) {
@@ -127,13 +145,14 @@ export function TimeProvider({ children }) {
   function addCost(data) {
     const cost = { markup: 1.5, billable: true, ...data, id: genId(), invoice_id: null, created_at: new Date().toISOString() }
     setCosts(prev => [cost, ...prev])
-    sbUpsert('project_costs', [cost]).catch(dbErr('time','write'))
+    sbUpsert('project_costs', [cost]).catch(dbErr('time','write', nimmRaus(setCosts, cost.id)))
     return cost
   }
 
   function deleteCost(id) {
+    const alt = costs.find(c => c.id === id)
     setCosts(prev => prev.filter(c => c.id !== id))
-    sbDelete('project_costs', id).catch(dbErr('time','write'))
+    sbDelete('project_costs', id).catch(dbErr('time','write', legeZurueck(setCosts, alt)))
   }
 
   function markCostsBilled(costIds, invoiceId) {

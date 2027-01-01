@@ -3,7 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useOps } from '../context/OpsContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { A, SURFACE, BORDER, FG, MUTED, CARD, A06, A14, A18, A30, WARN, DANGER } from '../lib/theme.js'
-import { Button, EmptyState, Avatar } from '../components/ui.jsx'
+import { Seite, PageHeader, Tabs, Button, EmptyState, ListeLaedt, Avatar } from '../components/ui.jsx'
+import { useBreakpoint } from '../lib/useBreakpoint.js'
 import { genId } from '../lib/storage.js'
 import { FREELANCER_COLORS, initialsFor, avatarFor } from '../lib/people.js'
 import { Plus, Pencil, Trash2, X, Check, MapPin, User, Building2, Phone, Mail, ExternalLink, Users } from 'lucide-react'
@@ -266,7 +267,9 @@ function FreelancerModal({ person, usedColors, onSave, onClose }) {
 // ── Main Page ──────────────────────────────────────────────────────────────────
 export default function StammdatenPage() {
   const { isAdmin } = useAuth()   // anlegen, ändern, löschen und Stundensätze: nur Admins
-  const { projects, clients, freelancers, createProject, updateProject, deleteProject, createClient, updateClient, deleteClient, createFreelancer, updateFreelancer, deleteFreelancer } = useOps()
+  const bp = useBreakpoint()
+  const isMobile = bp === 'xs' || bp === 'sm'
+  const { projects, clients, freelancers, loading, createProject, updateProject, deleteProject, createClient, updateClient, deleteClient, createFreelancer, updateFreelancer, deleteFreelancer } = useOps()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const [tab, setTab] = useState(() => ['projects', 'clients', 'people'].includes(searchParams.get('tab')) ? searchParams.get('tab') : 'projects')
@@ -317,33 +320,35 @@ export default function StammdatenPage() {
   }
 
   const sortedProjects = [...projects].sort((a, b) => a.name.localeCompare(b.name))
+  const neuLabel = tab === 'projects' ? 'Neues Projekt' : tab === 'people' ? 'Neue Person' : 'Neuer Kunde'
+  function neuAnlegen() {
+    if (tab === 'projects') setProjectModal('new')
+    else if (tab === 'people') setPersonModal('new')
+    else setClientModal('new')
+  }
+  const nurAdmin = 'Anlegen können das nur Admins.'
+  // Ein Hauptknopf je Bildschirm: ist der Reiter leer, trägt ihn der Leerzustand.
+  const tabLeer = !loading && (tab === 'projects' ? projects : tab === 'people' ? freelancers : clients).length === 0
 
   return (
-    <div style={{ padding: 24, maxWidth: 900, margin: '0 auto' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 400, color: FG, letterSpacing: '-0.02em' }}>Stammdaten</h1>
-        <button hidden={!isAdmin}
-          onClick={() => tab === 'projects' ? setProjectModal('new') : tab === 'people' ? setPersonModal('new') : setClientModal('new')}
-          className="lu-btn-primary" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 16px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 500 }}>
-          <Plus size={14} /> {tab === 'projects' ? 'Neues Projekt' : tab === 'people' ? 'Neue Person' : 'Neuer Kunde'}
-        </button>
-      </div>
+    <Seite isMobile={isMobile}>
+      <PageHeader title="Stammdaten" isMobile={isMobile}
+        actions={isAdmin && !tabLeer ? <Button icon={Plus} onClick={neuAnlegen}>{neuLabel}</Button> : null} />
 
-      {/* Tabs */}
-      <div style={{ display: 'flex', gap: 0, borderBottom: `1px solid ${BORDER}`, marginBottom: 20 }}>
-        {[['projects', `Projekte (${projects.length})`], ['clients', `Kunden (${clients.length})`], ['people', `Personen (${freelancers.length})`]].map(([id, label]) => (
-          <button key={id} onClick={() => setTab(id)}
-            style={{ padding: '10px 20px', border: 'none', background: 'transparent', color: tab === id ? A : MUTED, fontFamily: "'Geist', sans-serif", fontSize: 13, cursor: 'pointer', borderBottom: `2px solid ${tab === id ? A : 'transparent'}`, marginBottom: -1 }}>
-            {label}
-          </button>
-        ))}
-      </div>
+      <Tabs isMobile={isMobile} active={tab} onChange={setTab}
+        tabs={loading
+          ? [['projects', 'Projekte'], ['clients', 'Kunden'], ['people', 'Personen']]
+          : [['projects', `Projekte (${projects.length})`], ['clients', `Kunden (${clients.length})`], ['people', `Personen (${freelancers.length})`]]} />
+
+      {loading && projects.length === 0 && clients.length === 0 && <ListeLaedt />}
 
       {/* Projects list */}
       {tab === 'projects' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {sortedProjects.length === 0 && (
-            <EmptyState title="Keine Projekte" hint="Lege über „Neues Projekt“ das erste an." />
+          {!loading && sortedProjects.length === 0 && (
+            <EmptyState icon={MapPin} title="Noch keine Projekte"
+              hint={`Hier stehen alle Standorte, an denen ihr arbeitet. Einsätze, Aufgaben und Zeiten hängen später an einem Projekt. ${isAdmin ? 'Für das erste genügt ein Name.' : nurAdmin}`}
+              action={isAdmin ? <Button icon={Plus} onClick={() => setProjectModal('new')}>Erstes Projekt anlegen</Button> : undefined} />
           )}
           {sortedProjects.map(p => {
             const client = clients.find(c => c.id === p.client_id)
@@ -379,10 +384,10 @@ export default function StammdatenPage() {
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
-                  <button hidden={!isAdmin} onClick={() => setProjectModal(p)} className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <button hidden={!isAdmin} onClick={() => setProjectModal(p)} className="lu-btn-ghost lu-tap-icon" style={{ width: 28, height: 28, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Pencil size={12} />
                   </button>
-                  <button hidden={!isAdmin} onClick={() => confirmDelete('project', p.id, p.name)} className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <button hidden={!isAdmin} onClick={() => confirmDelete('project', p.id, p.name)} className="lu-btn-ghost lu-tap-icon" style={{ width: 28, height: 28, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Trash2 size={12} />
                   </button>
                 </div>
@@ -395,8 +400,10 @@ export default function StammdatenPage() {
       {/* Clients list */}
       {tab === 'clients' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {clients.length === 0 && (
-            <EmptyState title="Keine Kunden" hint="Lege über „Neuer Kunde“ den ersten an." />
+          {!loading && clients.length === 0 && (
+            <EmptyState icon={Building2} title="Noch keine Kunden"
+              hint={`Hier stehen eure Auftraggeber mit ihren Projekten und Ansprechpersonen. ${isAdmin ? 'Für den ersten genügt ein Name.' : nurAdmin}`}
+              action={isAdmin ? <Button icon={Plus} onClick={() => setClientModal('new')}>Ersten Kunden anlegen</Button> : undefined} />
           )}
           {clients.map(c => {
             const clientProjects = projects.filter(p => p.client_id === c.id).sort((a, b) => a.name.localeCompare(b.name))
@@ -438,10 +445,10 @@ export default function StammdatenPage() {
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
-                    <button hidden={!isAdmin} onClick={() => setClientModal(c)} className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <button hidden={!isAdmin} onClick={() => setClientModal(c)} className="lu-btn-ghost lu-tap-icon" style={{ width: 28, height: 28, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <Pencil size={12} />
                     </button>
-                    <button hidden={!isAdmin} onClick={() => confirmDelete('client', c.id, c.name)} className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <button hidden={!isAdmin} onClick={() => confirmDelete('client', c.id, c.name)} className="lu-btn-ghost lu-tap-icon" style={{ width: 28, height: 28, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <Trash2 size={12} />
                     </button>
                   </div>
@@ -474,11 +481,15 @@ export default function StammdatenPage() {
       {/* Personen / Freelancer list */}
       {tab === 'people' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <div style={{ fontSize: 12, color: MUTED, marginBottom: 10, lineHeight: 1.6 }}>
-            Selbstständige / Freelancer, die zusätzlich zum festen Team für Einsätze und Aufgaben ausgewählt werden können (bis zu 20+ Personen). Inaktive Personen bleiben in alten Einsätzen sichtbar, tauchen aber nicht mehr in Auswahlmenüs auf.
-          </div>
-          {freelancers.length === 0 && (
-            <EmptyState icon={Users} title="Noch keine Freelancer" hint="Lege über „Neue Person“ die erste an." />
+          {freelancers.length > 0 && (
+            <div style={{ fontSize: 12, color: MUTED, marginBottom: 10, lineHeight: 1.6 }}>
+              Freie Mitarbeitende, die zusätzlich zum festen Team eingeplant werden können. Inaktive bleiben in alten Einsätzen sichtbar, stehen aber nicht mehr zur Auswahl.
+            </div>
+          )}
+          {!loading && freelancers.length === 0 && (
+            <EmptyState icon={Users} title="Noch keine freien Mitarbeitenden"
+              hint={`Hier stehen Selbstständige, die ihr zusätzlich zum festen Team für Einsätze und Aufgaben auswählen könnt. ${isAdmin ? 'Die erste Person legst du mit Namen an.' : nurAdmin}`}
+              action={isAdmin ? <Button icon={Plus} onClick={() => setPersonModal('new')}>Erste Person anlegen</Button> : undefined} />
           )}
           {freelancers.map(p => (
             <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 6, borderLeft: `3px solid ${p.color}`, opacity: p.active === false ? 0.55 : 1 }}>
@@ -517,10 +528,10 @@ export default function StammdatenPage() {
                   style={{ padding: '5px 10px', borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, fontSize: 11, fontFamily: "'Geist', sans-serif" }}>
                   {p.active === false ? 'Aktivieren' : 'Deaktivieren'}
                 </button>
-                <button hidden={!isAdmin} onClick={() => setPersonModal(p)} className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <button hidden={!isAdmin} onClick={() => setPersonModal(p)} className="lu-btn-ghost lu-tap-icon" style={{ width: 28, height: 28, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Pencil size={12} />
                 </button>
-                <button hidden={!isAdmin} onClick={() => confirmDelete('person', p.id, p.name)} className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <button hidden={!isAdmin} onClick={() => confirmDelete('person', p.id, p.name)} className="lu-btn-ghost lu-tap-icon" style={{ width: 28, height: 28, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Trash2 size={12} />
                 </button>
               </div>
@@ -570,6 +581,6 @@ export default function StammdatenPage() {
           </div>
         </div>
       )}
-    </div>
+    </Seite>
   )
 }

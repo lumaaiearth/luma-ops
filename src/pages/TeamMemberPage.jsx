@@ -1,6 +1,7 @@
 // Mitarbeiter-Detailseite (/team/:id): Kontakt, Verfügbarkeit + Abwesenheiten,
 // kommende & vergangene Einsätze, Stunden/Kontostand (hourAccounts), Top-Projekte.
 import { useState, useEffect, useMemo } from 'react'
+import { speicherFehler } from '../lib/melden.js'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { ArrowLeft, Phone, Mail, Plus, X, CalendarDays, Clock } from 'lucide-react'
 import { useOps } from '../context/OpsContext.jsx'
@@ -88,23 +89,35 @@ export default function TeamMemberPage() {
   const maxPH = Math.max(...topProjects.map(p => p.h), 1)
 
   function saveAvailability(teamId, changes) {
+    const alt = availability[teamId]
     setAvailability(prev => ({ ...prev, [teamId]: { ...(prev[teamId] || { team_id: teamId }), ...changes } }))
     sb.from('user_availability')
       .upsert({ team_id: teamId, ...changes, updated_at: new Date().toISOString() }, { onConflict: 'team_id' })
-      .then(({ error }) => { if (error) console.error('[DB] user_availability', error.message) })
+      .then(({ error }) => {
+        if (error) speicherFehler(error, () => setAvailability(prev => {
+          const next = { ...prev }
+          if (alt) next[teamId] = alt; else delete next[teamId]
+          return next
+        }))
+      })
   }
 
   function addAbsence(e) {
     e.preventDefault()
     const row = { id: genId(), team_id: id, ...absForm, created_at: new Date().toISOString() }
     setAbsences(prev => [row, ...prev])
-    sb.from('user_absences').insert(row).then(({ error }) => { if (error) console.error(error) })
+    sb.from('user_absences').insert(row).then(({ error }) => {
+      if (error) speicherFehler(error, () => setAbsences(prev => prev.filter(a => a.id !== row.id)))
+    })
     setAbsForm(null)
   }
 
   function removeAbsence(aid) {
+    const alt = absences.find(a => a.id === aid)
     setAbsences(prev => prev.filter(a => a.id !== aid))
-    sb.from('user_absences').delete().eq('id', aid).then(({ error }) => { if (error) console.error(error) })
+    sb.from('user_absences').delete().eq('id', aid).then(({ error }) => {
+      if (error) speicherFehler(error, () => { if (alt) setAbsences(prev => [alt, ...prev]) })
+    })
   }
 
   function JobRow({ job, dim = false }) {

@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
-import { ChevronLeft, ChevronRight, CalendarRange, X } from 'lucide-react'
+import { speicherFehler } from '../lib/melden.js'
+import { ChevronLeft, ChevronRight, CalendarRange, X, Plane, Truck } from 'lucide-react'
 import { useOps } from '../context/OpsContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useWeather } from '../context/WeatherContext.jsx'
@@ -124,13 +125,18 @@ export default function WochenplanPage({ embedded = false }) {
   function addAbsence(teamId, form) {
     const row = { id: genId(), team_id: teamId, ...form, created_at: new Date().toISOString() }
     setAbsences(prev => [...prev, row])
-    sb.from('user_absences').insert(row).then(({ error }) => { if (error) console.error(error) })
+    sb.from('user_absences').insert(row).then(({ error }) => {
+      if (error) speicherFehler(error, () => setAbsences(prev => prev.filter(a => a.id !== row.id)))
+    })
     setAbsenceModal(null)
   }
 
   function removeAbsence(id) {
+    const alt = absences.find(a => a.id === id)
     setAbsences(prev => prev.filter(a => a.id !== id))
-    sb.from('user_absences').delete().eq('id', id).then(({ error }) => { if (error) console.error(error) })
+    sb.from('user_absences').delete().eq('id', id).then(({ error }) => {
+      if (error) speicherFehler(error, () => { if (alt) setAbsences(prev => [...prev, alt]) })
+    })
   }
 
   function handleSave(result) {
@@ -307,7 +313,8 @@ export default function WochenplanPage({ embedded = false }) {
           {p?.flaeche_code || p?.name || job.title}
         </div>
         <div style={{ fontFamily: MONO, fontSize: big ? 10.5 : 9.5, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {[job.start_time, vNames.length ? `🚐 ${vNames.join(', ')}` : null].filter(Boolean).join(' · ') || job.title}
+          {job.start_time || (!vNames.length ? job.title : null)}
+          {vNames.length > 0 && <>{job.start_time ? ' · ' : ''}<Truck size={10} style={{ verticalAlign: '-1px' }} /> {vNames.join(', ')}</>}
         </div>
       </div>
     )
@@ -403,9 +410,9 @@ export default function WochenplanPage({ embedded = false }) {
                   )}
                 </div>
                 {person.id && isMitarbeiter && (
-                  <button onClick={e => { e.stopPropagation(); setAbsenceModal(person.id) }} title="Abwesenheit eintragen" className="lu-btn-ghost"
-                    style={{ width: 24, height: 24, borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, alignSelf: 'center', flexShrink: 0, fontSize: 11 }}>
-                    ✈
+                  <button onClick={e => { e.stopPropagation(); setAbsenceModal(person.id) }} title="Abwesenheit eintragen" aria-label="Abwesenheit eintragen" className="lu-btn-ghost lu-tap-icon"
+                    style={{ width: 24, height: 24, borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, alignSelf: 'center', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+                    <Plane size={12} />
                   </button>
                 )}
               </div>
@@ -589,9 +596,9 @@ function RowFragment({ person, days, today, cellJobs, isAvailable, absenceFor, a
           {avail?.note && <div style={{ fontSize: 10, color: MUTED, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }} title={avail.note}>{avail.note}</div>}
         </div>
         {person.id && onAddAbsence && (
-          <button onClick={() => onAddAbsence(person.id)} title="Abwesenheit eintragen" className="lu-btn-ghost"
-            style={{ width: 20, height: 20, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 10 }}>
-            ✈
+          <button onClick={() => onAddAbsence(person.id)} title="Abwesenheit eintragen" aria-label="Abwesenheit eintragen" className="lu-btn-ghost lu-tap-icon"
+            style={{ width: 20, height: 20, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, padding: 0 }}>
+            <Plane size={11} />
           </button>
         )}
       </div>

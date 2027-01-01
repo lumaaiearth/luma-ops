@@ -8,7 +8,7 @@ import { sbUpdate } from '../lib/supabase.js'
 import { A, BG, SURFACE, BORDER, FG, MUTED, CARD, A06, A14, OK, DANGER, INFO } from '../lib/theme.js'
 import { TASK_STATUSES, TASK_PRIORITIES } from '../data/seed.js'
 import { findPerson, peopleForIds, avatarFor } from '../lib/people.js'
-import { Avatar } from '../components/ui.jsx'
+import { Avatar, Seite, ListeLaedt, EmptyState, Button } from '../components/ui.jsx'
 import { isoToday, formatDate } from '../lib/storage.js'
 
 const TASK_S = Object.fromEntries(TASK_STATUSES.map(s => [s.id, s]))
@@ -34,7 +34,7 @@ function StatCard({ icon: Icon, label, value, color }) {
 export default function ClientPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { clients, projects, jobs, sensors, tasks, updateClient, setTaskStatus } = useOps()
+  const { clients, projects, jobs, sensors, tasks, loading, updateClient, setTaskStatus } = useOps()
   const { entries } = useTime()
   const { isAdmin } = useAuth()
   const [tab, setTab] = useState('overview')
@@ -48,12 +48,14 @@ export default function ClientPage() {
     if (client) setNotesVal(client.notes || '')
   }, [client])
 
+  if (!client && loading) return <Seite><ListeLaedt zeilen={3} /></Seite>
   if (!client) {
     return (
-      <div style={{ padding: 40, textAlign: 'center', color: MUTED }}>
-        <div style={{ marginBottom: 16 }}>Kunde nicht gefunden.</div>
-        <button onClick={() => navigate('/data')} style={{ color: A, background: 'none', border: 'none', cursor: 'pointer', fontSize: 14 }}>← Zurück zu Stammdaten</button>
-      </div>
+      <Seite>
+        <EmptyState icon={Building2} title="Diesen Kunden gibt es nicht"
+          hint="Vielleicht wurde er gelöscht oder der Link stimmt nicht. Alle Kunden findest du in den Stammdaten."
+          action={<Button onClick={() => navigate('/data?tab=clients')}>Zu den Kunden</Button>} />
+      </Seite>
     )
   }
 
