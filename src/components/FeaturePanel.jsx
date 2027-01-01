@@ -1,6 +1,6 @@
 // Detailpanel für alle kartierten Features (Baum, Beet, Fläche, Punkt, Linie):
 // Kopf mit Typ+Projekt, Maße aus der Geometrie, Baumdaten, Notizen,
-// Fotos (Upload + Beispielbilder), Florales™-Verknüpfung, Aktionen.
+// Fotos (Upload), Florales™-Verknüpfung, Aktionen.
 // Desktop: rechte Seite · Mobil: Bottom-Sheet.
 import { useState, useRef } from 'react'
 import SpeicherBild from './SpeicherBild.jsx'
@@ -14,7 +14,6 @@ import { isNetworkError } from '../lib/outbox.js'
 import { geomMeasures, fmtArea, fmtLen, fmtLatLng, geometryBbox } from '../lib/geo.js'
 import { bezugDesBeets, beeteInFlaeche } from '../lib/flaechenBezug.js'
 import { sampleScopePoints } from '../lib/klimaProfil.js'
-import { examplePhotos } from '../lib/placeholderImages.js'
 import { fetchBuildingsAround } from '../lib/overpass.js'
 import { fetchAlkisBuildings, fetchBerlinTrees, isInBerlin, radiusBbox } from '../lib/berlinGeo.js'
 import { findLod2Patch } from '../lib/lod2.js'
@@ -68,7 +67,8 @@ function Stat({ label, value, unit }) {
 }
 
 /* ── Fotos: gespeichert in feature.properties.photos = [{id, url}] ──
-   Ohne eigene Fotos werden generierte Beispielbilder angezeigt. */
+   Ohne Fotos steht dort ein Satz — keine Beispielbilder, die in einem
+   Kataster wie echte Aufnahmen wirken. */
 function FeaturePhotos({ feature, isAdmin, canCapture, onUpdateProperties }) {
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState(null)
@@ -79,7 +79,7 @@ function FeaturePhotos({ feature, isAdmin, canCapture, onUpdateProperties }) {
   // Bereits synchronisierte Warteschlangen-Fotos ausblenden
   const stillPending = pending.filter(p => !photos.some(x => x.id === p.id))
   const real = [...photos, ...stillPending.map(p => ({ ...p, _pending: true }))]
-  const shown = real.length > 0 ? real : examplePhotos(feature)
+  const shown = real
   const usingExamples = real.length === 0
 
   // Bestehende Baum-Fotos liegen unter tree-<id>/ — dabei bleiben; alles andere unter feature-<id>/
@@ -120,7 +120,8 @@ function FeaturePhotos({ feature, isAdmin, canCapture, onUpdateProperties }) {
     if (lastErr) {
       setError(`Upload fehlgeschlagen: ${lastErr.message || lastErr.error || 'unbekannter Fehler'}`)
     }
-    if (added.length) onUpdateProperties({ photos: [...photos, ...added] })
+    // Gegen den aktuellen Stand mischen: während des Hochladens kann sich die Liste geändert haben
+    if (added.length) onUpdateProperties(aktuell => ({ photos: [...(aktuell.photos || []), ...added] }))
     setUploading(false)
   }
 
@@ -128,7 +129,7 @@ function FeaturePhotos({ feature, isAdmin, canCapture, onUpdateProperties }) {
     if (photo.example) { setLightbox(null); return }
     if (!confirm('Dieses Foto endgültig löschen?')) return
     try { await sb.storage.from('job-photos').remove([`${storagePrefix}/${photo.id}.jpg`]) } catch { /* Storage-Rest ist unkritisch */ }
-    onUpdateProperties({ photos: photos.filter(p => p.id !== photo.id) })
+    onUpdateProperties(aktuell => ({ photos: (aktuell.photos || []).filter(p => p.id !== photo.id) }))
     setLightbox(null)
   }
 
@@ -164,7 +165,7 @@ function FeaturePhotos({ feature, isAdmin, canCapture, onUpdateProperties }) {
       </div>
       {usingExamples && (
         <div style={{ fontFamily: MONO, fontSize: 9, color: MUTED, marginTop: 6, lineHeight: 1.5 }}>
-          Noch keine eigenen Fotos — Beispielbilder werden angezeigt.{canCapture ? ' Über „Foto" eigene Bilder hochladen.' : ''}
+          Noch keine Fotos.{canCapture ? ' Über „Foto“ nimmst du das erste auf.' : ''}
         </div>
       )}
       <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>

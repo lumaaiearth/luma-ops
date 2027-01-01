@@ -725,8 +725,7 @@ test.describe('Eine Oberfläche, zwei Ansichten', () => {
     await page.getByRole('heading', { name: 'Karte' }).waitFor()
     await page.locator('#luma-loader').waitFor({ state: 'detached' })
     const hinweis = page.locator('[data-test="karte-hinweis"]')
-    await expect(hinweis).toContainText('map_features')
-    await expect(hinweis).toContainText('keine Korrekturkette')
+    await expect(hinweis).toContainText('liegen auf der Karte')
   })
 
   test('der Umschalter führt ohne Seitenwechsel zum Bestand und zurück', async ({ page }) => {

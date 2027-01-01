@@ -192,9 +192,17 @@ export default function BiomeBaeumePage() {
           <div style={{ color: FG, fontSize: 14, lineHeight: 1.5 }}>{fehler}</div>
           <div style={{ color: MUTED, fontSize: 13, lineHeight: 1.5, marginTop: 8 }}>
             Hier steht bewusst keine Zahl. Ein Bestand, der nicht geladen werden
-            konnte, ist kein leerer Bestand.
+            konnte, ist kein leerer Bestand. Die Karte mit den gezeichneten
+            Objekten und den vorgehaltenen Kacheln funktioniert weiter.
           </div>
         </Karte>
+        {/* Die Karte hängt nicht am Datenkern: ohne Netz bleiben Zeichnungen
+            und Offline-Kacheln nutzbar. */}
+        <div data-test="karte-ohne-bestand" style={{ height: 'min(70vh, 640px)', marginTop: 12, borderRadius: 12, overflow: 'hidden', border: `1px solid ${BORDER}` }}>
+          <Suspense fallback={<div style={{ padding: 20, color: MUTED }}>Karte wird geladen…</div>}>
+            <MapPage ohneSeitenleiste />
+          </Suspense>
+        </div>
       </div>
     )
   }
@@ -322,7 +330,7 @@ export default function BiomeBaeumePage() {
             {kartenBestand.length === gruppen.alle.length
               ? `Alle ${zahl(gruppen.alle.length)} Bäume des Bestands liegen auf der Karte.`
               : `${zahl(kartenBestand.length)} von ${zahl(gruppen.alle.length)} Bäumen haben eine Koordinate und liegen auf der Karte.`}
-            {' '}Tippe einen Baum an, um seine Werte zu sehen. Messungen trägst du im Bestand ein.
+            {!isMobile && ' Tippe einen Baum an, um seine Werte zu sehen. Messungen trägst du im Bestand ein.'}
           </p>
           {isMobile && (
             <button type="button" onClick={() => setFeldmodus(true)} data-test="feldmodus-an"

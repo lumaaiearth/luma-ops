@@ -213,9 +213,15 @@ function stammformWert(v) {
   return d === true ? 'mehrstaemmig' : d === false ? 'einstaemmig' : ''
 }
 
-function makePin(color, size = 14) {
+// Ring um das gewählte Objekt: so sieht man auf der Karte, wozu das Detail gehört
+const AUSWAHL_RING = '0 0 0 3px #F6CB2F, 0 2px 10px rgba(0,0,0,0.6)'
+const SVG_BAUM = '<svg viewBox="0 0 24 24" width="62%" height="62%" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19a4 4 0 0 1-2.24-7.32A3.5 3.5 0 0 1 9 6.03V6a3 3 0 1 1 6 0v.04a3.5 3.5 0 0 1 3.24 5.65A4 4 0 0 1 16 19Z"/><path d="M12 19v3"/></svg>'
+const SVG_SENSOR = '<svg viewBox="0 0 24 24" width="66%" height="66%" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>'
+
+function makePin(color, size = 14, gewaehlt = false) {
+  if (gewaehlt) size += 6
   return L.divIcon({
-    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};border:2px solid rgba(255,255,255,0.9);box-shadow:0 2px 8px rgba(0,0,0,0.5)"></div>`,
+    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};border:2px solid rgba(255,255,255,0.9);box-shadow:${gewaehlt ? AUSWAHL_RING : '0 2px 8px rgba(0,0,0,0.5)'}"></div>`,
     className: '',
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
@@ -223,9 +229,10 @@ function makePin(color, size = 14) {
   })
 }
 
-function makeTreeIcon(color, size = 18) {
+function makeTreeIcon(color, size = 20, gewaehlt = false) {
+  if (gewaehlt) size += 6
   return L.divIcon({
-    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};border:2.5px solid rgba(255,255,255,0.95);box-shadow:0 2px 10px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;font-size:${Math.floor(size*0.55)}px">🌳</div>`,
+    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};border:2px solid rgba(255,255,255,0.95);box-shadow:${gewaehlt ? AUSWAHL_RING : '0 2px 10px rgba(0,0,0,0.6)'};display:flex;align-items:center;justify-content:center;box-sizing:border-box">${SVG_BAUM}</div>`,
     className: '',
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
@@ -341,9 +348,29 @@ function StatusMelder({ grundkarte, overlays }) {
 }
 
 // Beim ersten Laden auf den Bestand zoomen statt stadtweit zu starten.
+// Ausschnitt merken: Der Wechsel Karte ↔ Bestand und ein Seitenwechsel bauen
+// die Karte neu auf. Ohne das startete sie jedes Mal stadtweit auf Berlin.
+const AUSSCHNITT_KEY = 'luma.karte.ausschnitt'
+function gemerkterAusschnitt() {
+  try {
+    const a = JSON.parse(sessionStorage.getItem(AUSSCHNITT_KEY) || 'null')
+    if (a && Number.isFinite(a.lat) && Number.isFinite(a.lng) && Number.isFinite(a.zoom)) return a
+  } catch { /* kein Speicher: Karte startet wie bisher */ }
+  return null
+}
+function AusschnittMerken() {
+  useMapEvents({
+    moveend: e => {
+      const m = e.target, c = m.getCenter()
+      try { sessionStorage.setItem(AUSSCHNITT_KEY, JSON.stringify({ lat: c.lat, lng: c.lng, zoom: m.getZoom() })) } catch { /* ohne Speicher kein Merken */ }
+    },
+  })
+  return null
+}
+
 function AufBestand({ punkte }) {
   const map = useMap()
-  const erledigt = useRef(false)
+  const erledigt = useRef(!!gemerkterAusschnitt())
   useEffect(() => {
     if (erledigt.current || !punkte?.length) return
     erledigt.current = true
@@ -1086,7 +1113,7 @@ const SENSOR_UNIT_DEFAULTS = { soil_moisture: '%', soil_temp: '°C', air_temp: '
 
 function makeSensorIcon(color, size = 20) {
   return L.divIcon({
-    html: `<div style="width:${size}px;height:${size}px;border-radius:6px;background:${color};border:2.5px solid rgba(255,255,255,0.95);box-shadow:0 2px 10px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;font-size:${Math.floor(size * 0.6)}px">📡</div>`,
+    html: `<div style="width:${size}px;height:${size}px;border-radius:6px;background:${color};border:2.5px solid rgba(255,255,255,0.95);box-shadow:0 2px 10px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;font-size:${Math.floor(size * 0.6)}px">${SVG_SENSOR}</div>`,
     className: '',
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
@@ -1380,6 +1407,9 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
   // Event-Handler der Leaflet-Layer leben länger als ein Render — sie lesen
   // den aktuellen Stand über Refs statt über veraltete Closures.
   const mapFeaturesRef = useRef(mapFeatures)
+  const panelFeatureIdRef = useRef(null)
+  const [startAusschnitt] = useState(gemerkterAusschnitt)
+  useEffect(() => { panelFeatureIdRef.current = panelFeatureId }, [panelFeatureId])
   useEffect(() => { mapFeaturesRef.current = mapFeatures }, [mapFeatures])
   const darfAendern = useCallback(
     f => darfGeometrieAendern(f, { isAdmin, isMitarbeiter, userId: user?.id }),
@@ -1678,9 +1708,13 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
     if (q.length < 3) { setGeoResults(null); setGeoLoading(false); setGeoError(false); return }
     setGeoLoading(true)
     setGeoError(false)
+    // Ältere Antworten dürfen neuere nicht überschreiben: Anfrage abbrechen,
+    // sobald weitergetippt wird.
+    const abbruch = new AbortController()
     const t = setTimeout(async () => {
       try {
-        const resp = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lang=de&lat=52.515&lon=13.405`)
+        const resp = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lang=de&lat=52.515&lon=13.405`, { signal: abbruch.signal })
+        if (!resp.ok) throw new Error('Suche nicht erreichbar')
         const data = await resp.json()
         const addr = (data.features || []).map(f => {
           const p = f.properties || {}
@@ -1691,14 +1725,15 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
           return { kind: 'address', lat, lng, title, subtitle }
         }).filter(r => r.lat != null && r.title)
         setGeoResults(addr)
-      } catch {
+      } catch (e) {
+        if (e?.name === 'AbortError') return
         setGeoResults([])
         setGeoError(true)
       } finally {
-        setGeoLoading(false)
+        if (!abbruch.signal.aborted) setGeoLoading(false)
       }
     }, 350)
-    return () => clearTimeout(t)
+    return () => { clearTimeout(t); abbruch.abort() }
   }, [geoQuery, searchOpen])
 
   // Lokale Treffer: Projekte (Name, Flächen-Code wie „R95", Ort) + Features
@@ -2071,7 +2106,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
       </div>
       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
         <button onClick={() => setTypeFilter(null)}
-          style={{ padding: '3px 8px', borderRadius: 10, border: `1px solid ${!typeFilter ? A+'60' : BORDER}`, background: !typeFilter ? A14 : 'transparent', color: !typeFilter ? A : MUTED, cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif" }}>
+          style={{ padding: '3px 8px', borderRadius: 10, border: `1px solid ${!typeFilter ? `color-mix(in srgb, ${A} 40%, transparent)` : BORDER}`, background: !typeFilter ? A14 : 'transparent', color: !typeFilter ? A : MUTED, cursor: 'pointer', fontSize: 10, fontFamily: "'Geist', sans-serif" }}>
           Alle
         </button>
         {FEATURE_MODES.map(m => (
@@ -2302,7 +2337,9 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
           )}
         </div>
 
-        <div style={{ marginBottom: 10 }}>{grundkartenWahl}</div>
+        {/* Grundkarte und Overlays stehen nur im Ebenen-Panel: die Seitenleiste
+            gehört den Projekten und Objekten. Vorher standen hier zwölf Grundkarten
+            und 16 Overlays vor der Projektliste. */}
 
         <button onClick={() => setShowJobs(v => !v)}
           style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '6px 10px', borderRadius: 6, border: `1px solid ${showJobs ? `color-mix(in srgb, ${A} 31%, transparent)` : BORDER}`, background: showJobs ? A14 : 'transparent', color: showJobs ? A : MUTED, cursor: 'pointer', fontSize: 12, width: '100%' }}>
@@ -2322,7 +2359,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
       {objektFilter}
 
       <div style={{ flex: 1, overflowY: 'auto', padding: '10px 8px' }}>
-        {overlayListe}
+
 
         {projektListe}
       </div>
@@ -2335,14 +2372,17 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
 
       <div ref={kartenRahmen} style={{ flex: 1, position: 'relative', minWidth: 0 }}>
         <style>{`
-          .leaflet-popup-content-wrapper { background: #1C2430 !important; border: 1px solid rgba(255,255,255,0.12) !important; border-radius: 8px !important; box-shadow: 0 8px 24px rgba(0,0,0,0.6) !important; color: #EEF3F6 !important; }
-          .leaflet-popup-tip { background: #1C2430 !important; }
+          .leaflet-popup-content-wrapper { background: var(--luma-surface) !important; border: 1px solid var(--luma-border) !important; border-radius: 8px !important; box-shadow: 0 8px 24px rgba(0,0,0,0.25) !important; color: var(--luma-fg) !important; }
+          .leaflet-popup-tip { background: var(--luma-surface) !important; }
           .leaflet-popup-content { margin: 10px 14px !important; }
-          .leaflet-container { background: #111111; }
-          .leaflet-control-attribution { background: rgba(0,0,0,0.6) !important; color: rgba(255,255,255,0.3) !important; font-size: 9px !important; }
-          .leaflet-control-attribution a { color: rgba(8,170,86,0.7) !important; }
-          .leaflet-control-zoom a { background: #1C2430 !important; border-color: rgba(255,255,255,0.12) !important; color: #EEF3F6 !important; }
-          .leaflet-control-zoom a:hover { background: rgba(8,170,86,0.2) !important; }
+          ${drawMode ? '.leaflet-marker-icon:not(.marker-icon) { pointer-events: none !important; }' : ''}
+          @media (pointer: coarse) { [data-karten-leiste] button { min-height: 44px; min-width: 44px; justify-content: center; } [data-karten-leiste] select { min-height: 44px; } }
+          .leaflet-container { background: var(--luma-surface-2); font-family: 'Geist', sans-serif; }
+          .leaflet-control-attribution { background: rgba(0,0,0,0.5) !important; color: rgba(255,255,255,0.55) !important; font-size: 9px !important; }
+          .leaflet-control-attribution a { color: rgba(255,255,255,0.8) !important; }
+          .leaflet-control-zoom { border: 1px solid var(--luma-border) !important; box-shadow: 0 2px 10px rgba(0,0,0,0.18) !important; }
+          .leaflet-control-zoom a { background: var(--luma-surface) !important; border-color: var(--luma-border) !important; color: var(--luma-fg) !important; }
+          .leaflet-control-zoom a:hover { background: var(--luma-surface-2) !important; }
           .leaflet-pm-toolbar .leaflet-pm-icon { filter: invert(1) brightness(0.75); }
           .leaflet-pm-toolbar { background: #1C2430 !important; border: 1px solid rgba(255,255,255,0.12) !important; border-radius: 8px !important; overflow: hidden; }
           .leaflet-pm-toolbar .leaflet-pm-actions a, .button-container .leaflet-pm-action { background: #1C2430 !important; border-color: rgba(255,255,255,0.1) !important; color: #EEF3F6 !important; }
@@ -2352,7 +2392,8 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
           .button-container button.active { background: rgba(9,190,96,0.22) !important; border-color: rgba(9,190,96,0.5) !important; }
         `}</style>
 
-        <MapContainer center={[52.515, 13.405]} zoom={11} maxZoom={22} style={{ width: '100%', height: '100%' }} zoomControl={false}>
+        <MapContainer center={startAusschnitt ? [startAusschnitt.lat, startAusschnitt.lng] : [52.515, 13.405]} zoom={startAusschnitt?.zoom ?? 11} maxZoom={22} style={{ width: '100%', height: '100%' }} zoomControl={false}>
+          <AusschnittMerken />
           {/* Zoom unten rechts: oben links lag er unter der Werkzeugleiste. */}
           <ZoomControl position="bottomright" />
           {tile.wms
@@ -2415,12 +2456,12 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
             <Marker position={[searchPin.lat, searchPin.lng]} icon={makeSearchPinIcon()} zIndexOffset={1100}>
               <Popup>
                 <div style={{ fontFamily: "'Geist', sans-serif", minWidth: 160 }}>
-                  <div style={{ fontWeight: 600, fontSize: 13, color: '#EEF3F6', marginBottom: 3 }}>{searchPin.label}</div>
-                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: 'rgba(232,240,245,0.45)', marginBottom: 6 }}>
+                  <div style={{ fontWeight: 600, fontSize: 13, color: FG, marginBottom: 3 }}>{searchPin.label}</div>
+                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, marginBottom: 6 }}>
                     {searchPin.lat.toFixed(6)}, {searchPin.lng.toFixed(6)}
                   </div>
                   <button onClick={() => setSearchPin(null)}
-                    style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 5, background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', color: 'rgba(232,240,245,0.7)', cursor: 'pointer', fontSize: 11, fontFamily: "'Geist', sans-serif", width: '100%', justifyContent: 'center' }}>
+                    style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 5, background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', color: MUTED, cursor: 'pointer', fontSize: 11, fontFamily: "'Geist', sans-serif", width: '100%', justifyContent: 'center' }}>
                     <X size={11} /> Pin entfernen
                   </button>
                 </div>
@@ -2495,7 +2536,8 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
             if (geom.type === 'Point') {
               const [lng, lat] = geom.coordinates
               const isTree = feat.feature_type === 'tree'
-              const icon = isTree ? makeTreeIcon(color) : makePin(color, 14)
+              const gewaehlt = panelFeatureId === feat.id
+              const icon = isTree ? makeTreeIcon(color, 20, gewaehlt) : makePin(color, 14, gewaehlt)
               const canDrag = editMode && darfAendern(feat)
               return (
                 <Marker key={feat.id} position={[lat, lng]} icon={icon} draggable={canDrag}
@@ -2519,7 +2561,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
             return (
               // Schlüssel mit Änderungszeit: nach Rückgängig zeigt die Karte wieder die alte Form
               <GeoJSON key={`${feat.id}:${feat.updated_at || ''}`} data={{ type: 'Feature', geometry: geom }}
-                style={{ color, weight: 2.5, fillColor: color, fillOpacity: isLine ? 0 : 0.18 }}
+                style={{ color, weight: panelFeatureId === feat.id ? 4.5 : 2.5, fillColor: color, fillOpacity: isLine ? 0 : panelFeatureId === feat.id ? 0.3 : 0.18 }}
                 onEachFeature={(_, layer) => {
                   // Für den Bearbeiten-Modus registrieren & Änderungen speichern
                   featureLayers.current.set(feat.id, layer)
@@ -2536,7 +2578,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
                     openFeature(feat)
                   })
                   layer.on('mouseover', () => layer.setStyle({ weight: 3.5, fillOpacity: isLine ? 0 : 0.28 }))
-                  layer.on('mouseout', () => layer.setStyle({ weight: 2.5, fillOpacity: isLine ? 0 : 0.18 }))
+                  layer.on('mouseout', () => { const an = panelFeatureIdRef.current === feat.id; layer.setStyle({ weight: an ? 4.5 : 2.5, fillOpacity: isLine ? 0 : an ? 0.3 : 0.18 }) })
                 }}
               />
             )
@@ -2555,15 +2597,15 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
                     <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color: sColor, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 3 }}>
                       {SENSOR_TYPE_ICONS[s.type] || '📡'} {SENSOR_TYPE_LABELS[s.type] || s.type}
                     </div>
-                    <div style={{ fontWeight: 600, fontSize: 13, color: '#EEF3F6', marginBottom: 3 }}>{s.name}</div>
+                    <div style={{ fontWeight: 600, fontSize: 13, color: FG, marginBottom: 3 }}>{s.name}</div>
                     <div style={{ fontSize: 22, fontWeight: 300, color: sColor, lineHeight: 1.1, marginBottom: 3 }}>
                       {s.value == null
-                        ? <span style={{ fontSize: 12, color: 'rgba(232,240,245,0.55)' }}>noch keine Messung</span>
-                        : <>{s.value}<span style={{ fontSize: 12, color: 'rgba(232,240,245,0.5)' }}>{s.unit}</span></>}
+                        ? <span style={{ fontSize: 12, color: MUTED }}>noch keine Messung</span>
+                        : <>{s.value}<span style={{ fontSize: 12, color: MUTED }}>{s.unit}</span></>}
                     </div>
                     <SensorSparkRow sensor={s} series={sensorSeries[s.id]} loading={sensorSeriesLoading} />
-                    {proj && <div style={{ fontSize: 11, color: 'rgba(232,240,245,0.5)', marginBottom: 2 }}>{proj.name}</div>}
-                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: 'rgba(232,240,245,0.4)' }}>{s.lat.toFixed(6)}, {s.lng.toFixed(6)}</div>
+                    {proj && <div style={{ fontSize: 11, color: MUTED, marginBottom: 2 }}>{proj.name}</div>}
+                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED }}>{s.lat.toFixed(6)}, {s.lng.toFixed(6)}</div>
                     <button onClick={() => navigate(`/sensors/${s.id}`)}
                       style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 8, padding: '5px 10px', borderRadius: 5, background: sColor + '20', border: `1px solid ${sColor}50`, color: sColor, cursor: 'pointer', fontSize: 11, fontFamily: "'Geist', sans-serif", width: '100%', justifyContent: 'center' }}>
                       <ExternalLink size={11} /> Sensorseite
@@ -2583,9 +2625,9 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
               <Marker key={p.id} position={[p.lat, p.lng]} icon={makePin(color, isActive ? 20 : 14)}>
                 <Popup>
                   <div style={{ fontFamily: "'Geist', sans-serif" }}>
-                    <div style={{ fontWeight: 600, fontSize: 13, color: '#EEF3F6', marginBottom: 3 }}>{p.name}</div>
+                    <div style={{ fontWeight: 600, fontSize: 13, color: FG, marginBottom: 3 }}>{p.name}</div>
                     <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color, marginBottom: 4 }}>{p.client}</div>
-                    <div style={{ fontSize: 11, color: 'rgba(232,240,245,0.5)', marginBottom: 4 }}>{p.location}</div>
+                    <div style={{ fontSize: 11, color: MUTED, marginBottom: 4 }}>{p.location}</div>
                     {mapFeatures.filter(f => f.project_id === p.id).length > 0 && (
                       <div style={{ fontSize: 10, color, fontFamily: "'Geist Mono', monospace" }}>
                         {mapFeatures.filter(f => f.project_id === p.id).length} Objekte kartiert
@@ -2606,30 +2648,42 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
             )
           })}
 
-          {/* Job markers */}
-          {showJobs && upcomingJobs.map(j => {
-            const proj = projects.find(p => p.id === j.project_id)
+          {/* Einsätze: ein Marker je Projekt mit Liste — vorher lagen mehrere
+              Einsätze eines Projekts exakt übereinander, nur der oberste war antippbar */}
+          {showJobs && Object.values(upcomingJobs.reduce((nachProjekt, j) => {
+            (nachProjekt[j.project_id] = nachProjekt[j.project_id] || []).push(j)
+            return nachProjekt
+          }, {})).map(liste => {
+            const proj = projects.find(p => p.id === liste[0].project_id)
             if (!proj?.lat) return null
-            const jtype = JOB_TYPES.find(t => t.id === j.job_type)
-            const color = jtype?.color || '#EBA22C'
+            const sortiert = [...liste].sort((x, y) => String(x.date).localeCompare(String(y.date)))
+            const ersteFarbe = JOB_TYPES.find(t => t.id === sortiert[0].job_type)?.color || '#EBA22C'
             const offset = 0.0006
             return (
-              <Marker key={j.id} position={[proj.lat + offset, proj.lng + offset]} icon={makePin(color, 10)}>
+              <Marker key={`jobs-${proj.id}`} position={[proj.lat + offset, proj.lng + offset]} icon={makePin(ersteFarbe, sortiert.length > 1 ? 14 : 10)}>
                 <Popup>
-                  <div style={{ fontFamily: "'Geist', sans-serif" }}>
-                    <div style={{ fontWeight: 500, fontSize: 12, color: '#EEF3F6', marginBottom: 2 }}>{j.title}</div>
-                    <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color, marginBottom: 3 }}>{j.date} · {jtype?.label || j.job_type}</div>
-                    <div style={{ fontSize: 11, color: 'rgba(232,240,245,0.5)' }}>{proj.name}</div>
-                    {(j.assigned_users || []).length > 0 && (
-                      <div style={{ display: 'flex', gap: 4, marginTop: 5 }}>
-                        {(j.assigned_users || []).map(uid => {
-                          const u = findPerson(uid)
-                          return u ? (
-                            <Avatar key={uid} title={u.name} initials={u.initials} color={u.color} size={18} src={avatarFor(u.id)} />
-                          ) : null
-                        })}
-                      </div>
-                    )}
+                  <div style={{ fontFamily: "'Geist', sans-serif", minWidth: 170 }}>
+                    <div style={{ fontSize: 11, color: MUTED, marginBottom: 5 }}>{proj.name}{sortiert.length > 1 ? ` · ${sortiert.length} Einsätze` : ''}</div>
+                    {sortiert.map(j => {
+                      const jtype = JOB_TYPES.find(t => t.id === j.job_type)
+                      const color = jtype?.color || '#EBA22C'
+                      return (
+                        <div key={j.id} style={{ padding: '4px 0', borderTop: `1px solid ${BORDER}` }}>
+                          <div style={{ fontWeight: 500, fontSize: 12, color: FG, marginBottom: 2 }}>{j.title}</div>
+                          <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color }}>{j.date} · {jtype?.label || j.job_type}</div>
+                          {(j.assigned_users || []).length > 0 && (
+                            <div style={{ display: 'flex', gap: 4, marginTop: 4 }}>
+                              {(j.assigned_users || []).map(uid => {
+                                const u = findPerson(uid)
+                                return u ? (
+                                  <Avatar key={uid} title={u.name} initials={u.initials} color={u.color} size={18} src={avatarFor(u.id)} />
+                                ) : null
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })}
                   </div>
                 </Popup>
               </Marker>
@@ -2648,10 +2702,10 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
                 <Popup>
                   <div style={{ fontFamily: "'Geist', sans-serif" }}>
                     <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 8, color, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 3 }}>Aufgabe{st ? ` · ${st.label}` : ''}</div>
-                    <div style={{ fontWeight: 600, fontSize: 13, color: '#EEF3F6', marginBottom: 3 }}>{t.title}</div>
-                    {proj && <div style={{ fontSize: 11, color: 'rgba(232,240,245,0.5)', marginBottom: 2 }}>{proj.name}</div>}
-                    {t.due_date && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: 'rgba(232,240,245,0.6)' }}>fällig {t.due_date}</div>}
-                    {owner && <div style={{ fontSize: 11, color: 'rgba(232,240,245,0.6)', marginTop: 3 }}>👤 {owner.name}</div>}
+                    <div style={{ fontWeight: 600, fontSize: 13, color: FG, marginBottom: 3 }}>{t.title}</div>
+                    {proj && <div style={{ fontSize: 11, color: MUTED, marginBottom: 2 }}>{proj.name}</div>}
+                    {t.due_date && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>fällig {t.due_date}</div>}
+                    {owner && <div style={{ fontSize: 11, color: MUTED, marginTop: 3 }}>👤 {owner.name}</div>}
                     <button onClick={() => navigate('/tasks')}
                       style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 8, padding: '5px 10px', borderRadius: 5, background: color + '20', border: `1px solid ${color}50`, color, cursor: 'pointer', fontSize: 11, fontFamily: "'Geist', sans-serif", width: '100%', justifyContent: 'center' }}>
                       <ExternalLink size={11} /> Zu den Aufgaben
@@ -2670,7 +2724,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
 
         {/* ── Zeichen-Toolbar (schwebend) ── */}
         {!drawMode && (
-          <div style={{
+          <div data-karten-leiste style={{
             position: 'absolute', top: isMobile ? 56 : 12,
             // Bei offenem Detailpanel (Desktop: 330 px rechts) die Toolbar-Mitte
             // mitverschieben, sonst liegt ihr rechtes Ende unter dem Panel
@@ -3209,7 +3263,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
         {isMobile && !sidebarOpen && (
           <button onClick={() => setSidebarOpen(true)}
             style={{ position: 'absolute', top: 12, left: 12, zIndex: 1000, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: '8px 14px', color: FG, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif", boxShadow: '0 2px 8px rgba(0,0,0,0.4)' }}>
-            ☰ Projekte
+            <FolderOpen size={14} style={{ verticalAlign: '-2px', marginRight: 6 }} />Projekte
           </button>
         )}
       </div>
@@ -3304,8 +3358,9 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
             // überschreibt eine spät fertige Analyse zwischenzeitlich
             // hinzugefügte Fotos (und umgekehrt).
             onUpdateProperties={patch => {
-              const current = mapFeatures.find(f => f.id === feat.id)?.properties || {}
-              updateMapFeature(feat.id, { properties: { ...current, ...patch } })
+              const current = mapFeaturesRef.current.find(f => f.id === feat.id)?.properties || {}
+              const teil = typeof patch === 'function' ? patch(current) : patch
+              updateMapFeature(feat.id, { properties: { ...current, ...teil } })
             }}
             onGoProject={() => proj && navigate(`/projects/${proj.id}`)}
           />

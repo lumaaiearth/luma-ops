@@ -6,6 +6,9 @@ import { test, expect } from '@playwright/test'
 
 const karte = (page) => page.locator('.leaflet-container').first()
 async function klickKarte(page, dx, dy) {
+  // Am Telefon kann die Seite verschoben sein: Kartenmitte erst ins Bild holen,
+  // sonst landet der Klick über oder unter der Karte.
+  await karte(page).evaluate(el => el.scrollIntoView({ block: 'center' }))
   const b = await karte(page).boundingBox()
   await page.mouse.click(b.x + b.width / 2 + dx, b.y + b.height / 2 + dy)
   await page.waitForTimeout(200)
