@@ -20,10 +20,13 @@ function PillSelect({ options, value, onChange, allowNull = false }) {
       {options.map(o => {
         const active = value === o.id
         return (
-          <button key={o.id} type="button" onClick={() => onChange(allowNull && active ? null : o.id)}
+          <button key={o.id} type="button" aria-pressed={active} className="lu-tap" onClick={() => onChange(allowNull && active ? null : o.id)}
             style={{ padding: '5px 12px', borderRadius: 20, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif",
-              background: active ? `${o.color}22` : 'transparent', border: `1px solid ${active ? o.color + '90' : BORDER}`,
-              color: active ? o.color : MUTED, fontWeight: active ? 600 : 400 }}>
+              display: 'inline-flex', alignItems: 'center', gap: 6,
+              background: active ? 'var(--luma-surface-2)' : 'transparent', border: `1px solid ${active ? 'var(--luma-border-strong)' : BORDER}`,
+              color: active ? 'var(--luma-fg)' : MUTED, fontWeight: active ? 600 : 400 }}>
+            {/* Die Farbe trägt ein Punkt, der Text bleibt lesbar (helles Gelb auf Weiß war es nicht). */}
+            {active && <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: o.color, flexShrink: 0 }} />}
             {o.label}
           </button>
         )
@@ -254,9 +257,9 @@ export default function TaskModal({ initialTask, defaults, onSave, onClose }) {
 
   return (
     <Modal
-      eyebrow={board ? `${board.emoji} ${board.name}` : (editing ? 'Aufgabe bearbeiten' : 'Neue Aufgabe')}
+      eyebrow={board ? `${board.emoji} ${board.name}` : undefined}
       eyebrowColor={board?.color || typeColor}
-      title={form.title || 'Titel eingeben…'}
+      title={form.title || (editing ? 'Aufgabe bearbeiten' : 'Neue Aufgabe')}
       onClose={onClose}
       maxWidth={640}
     >

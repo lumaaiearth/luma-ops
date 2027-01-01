@@ -72,7 +72,9 @@ export default function JobsPage() {
 
       {/* ── Tabs ── */}
       <Tabs
-        tabs={[['jobs', `Einsätze (${jobs.length})`], ['recurring', `Wiederkehrend (${recurring.length})`]]}
+        tabs={loading
+          ? [['jobs', 'Einsätze'], ['recurring', 'Wiederkehrend']]
+          : [['jobs', `Einsätze (${jobs.length})`], ['recurring', `Wiederkehrend (${recurring.length})`]]}
         active={tab}
         onChange={setTab}
         isMobile={isMobile}

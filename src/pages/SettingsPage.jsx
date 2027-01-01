@@ -267,12 +267,13 @@ export default function SettingsPage() {
         <div style={{ marginBottom: 6, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Eigene Fahrzeuge</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
           {owned.map(v => <VehicleCard key={v.id} v={v} onDelete={() => { if (window.confirm('Dieses Fahrzeug löschen?')) deleteVehicle(v.id) }} />)}
+          {owned.length === 0 && <div style={{ fontSize: 12, color: MUTED, padding: '8px 0', lineHeight: 1.5 }}>Noch kein Fahrzeug. Was du hier anlegst, lässt sich bei jedem Einsatz auswählen.</div>}
         </div>
 
         <div style={{ marginBottom: 6, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Leihgeräte & externe Fahrzeuge</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {rental.map(v => <VehicleCard key={v.id} v={v} onDelete={() => { if (window.confirm('Dieses Fahrzeug löschen?')) deleteVehicle(v.id) }} />)}
-          {rental.length === 0 && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED, padding: '8px 0' }}>Keine Leihgeräte hinterlegt</div>}
+          {rental.length === 0 && <div style={{ fontSize: 12, color: MUTED, padding: '8px 0' }}>Noch keine Leihgeräte.</div>}
         </div>
       </section>
 

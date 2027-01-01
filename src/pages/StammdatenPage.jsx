@@ -336,7 +336,9 @@ export default function StammdatenPage() {
         actions={isAdmin && !tabLeer ? <Button icon={Plus} onClick={neuAnlegen}>{neuLabel}</Button> : null} />
 
       <Tabs isMobile={isMobile} active={tab} onChange={setTab}
-        tabs={[['projects', `Projekte (${projects.length})`], ['clients', `Kunden (${clients.length})`], ['people', `Personen (${freelancers.length})`]]} />
+        tabs={loading
+          ? [['projects', 'Projekte'], ['clients', 'Kunden'], ['people', 'Personen']]
+          : [['projects', `Projekte (${projects.length})`], ['clients', `Kunden (${clients.length})`], ['people', `Personen (${freelancers.length})`]]} />
 
       {loading && projects.length === 0 && clients.length === 0 && <ListeLaedt />}
 

@@ -140,8 +140,8 @@ export default function ManaPage() {
           {loading ? null : filtered.length === 0 ? (
             <EmptyState
               icon={Radar}
-              title={rows.length === 0 ? 'Noch keine Scan-Ergebnisse' : 'Keine Treffer für diesen Filter'}
-              hint={rows.length === 0 ? 'Der tägliche MANA-Scan füllt diese Liste automatisch, sobald die GitHub-Secrets hinterlegt sind.' : undefined}
+              title={rows.length === 0 ? 'Noch keine Ausschreibungen' : 'Nichts in dieser Auswahl'}
+              hint={rows.length === 0 ? 'Hier stehen passende Ausschreibungen mit Frist und Bewertung. MANA™ sucht jeden Tag von selbst; sobald die Suche eingerichtet ist, füllt sich die Liste ohne dein Zutun.' : 'Mit diesem Filter gibt es gerade keinen Treffer.'}
             />
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -397,8 +397,8 @@ function ChancenTab() {
       {loading ? null : shown.length === 0 ? (
         <EmptyState
           icon={Compass}
-          title={leads.length === 0 ? 'Noch keine recherchierten Chancen' : 'Keine Treffer für diesen Filter'}
-          hint={leads.length === 0 ? 'Der wöchentliche MANA-Recherche-Agent (Claude + Web-Suche) füllt diese Liste, sobald die GitHub-Secrets hinterlegt sind.' : undefined}
+          title={leads.length === 0 ? 'Noch keine Chancen' : 'Nichts in dieser Auswahl'}
+          hint={leads.length === 0 ? 'Hier stehen Gelegenheiten außerhalb der Ausschreibungen, zum Beispiel Förderprogramme. MANA™ recherchiert sie einmal in der Woche von selbst; sobald das eingerichtet ist, füllt sich die Liste.' : 'Mit diesem Filter gibt es gerade keinen Treffer.'}
         />
       ) : shown.map(l => {
         const [typLabel, typColor] = LEAD_TYP[l.typ] || LEAD_TYP.sonstiges
