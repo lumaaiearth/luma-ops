@@ -1,7 +1,7 @@
 // Serien-Kartierung: kompaktes Kurzformular nach dem Setzen eines Baums.
 // Speichern hält den Zeichenmodus aktiv → nächster Tap setzt den nächsten Baum.
 import { useState, useRef, useEffect } from 'react'
-import { X, ChevronsRight, Check, SlidersHorizontal } from 'lucide-react'
+import { X, ChevronsRight, Check, SlidersHorizontal, TreeDeciduous } from 'lucide-react'
 import { A, SURFACE, BORDER, FG, MUTED } from '../lib/theme.js'
 import { TREE_SPECIES, speciesHistory, rememberSpecies, matchSpecies } from '../data/treeSpecies.js'
 
@@ -60,14 +60,14 @@ export default function TreeQuickForm({ project, suggestedNumber, savedCount = 0
     }}>
       {/* Kopf */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-        <span style={{ fontSize: 16 }}>🌳</span>
+        <TreeDeciduous size={17} color="#80B164" />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: FG }}>Baum erfassen</div>
           <div style={{ fontFamily: MONO, fontSize: 9, color: MUTED }}>
             {project?.name}{savedCount > 0 ? ` · ${savedCount} in dieser Serie` : ''}
           </div>
         </div>
-        <button type="button" onClick={onExit} title="Serie beenden" className="lu-btn-ghost"
+        <button type="button" onClick={onExit} title="Schließen" aria-label="Schließen" className="lu-btn-ghost"
           style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           <X size={13} />
         </button>

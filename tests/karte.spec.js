@@ -411,6 +411,45 @@ for (const route of ['/karte-vollbild', '/biome']) {
       await page.evaluate(() => localStorage.removeItem('luma_abnahme_rolle'))
     })
 
+    test('Zeichnen: „Fertig“ setzt keinen Eckpunkt, „Abbrechen“ keinen Baum', async ({ page }) => {
+      await zurTestflaeche(page)
+      await page.locator('[data-test=erfassen-knopf]').click()
+      await page.locator('select[title="Projekt für neue Objekte"]').selectOption('test-nord')
+      await page.locator('button[title^="Beet / Fläche"]').first().click()
+      await klickKarte(page, -40, -30); await klickKarte(page, 40, -30); await klickKarte(page, 40, 30); await klickKarte(page, -40, 30)
+      const leiste = page.locator('[data-test=zeichen-leiste]')
+      await expect(leiste).toBeInViewport()
+      await leiste.getByRole('button', { name: 'Fertig' }).click()
+      // Das Blatt zeigt die Fläche, die Vorschau hat genau vier Ecken.
+      await expect(page.locator('[data-test=blatt-flaeche]')).toContainText('m²')
+      const d = await page.locator('path[stroke-dasharray="6 5"]').first().getAttribute('d')
+      expect((d.match(/L/g) || []).length).toBe(3)
+      await page.locator('[data-test=objekt-blatt]').getByRole('button', { name: 'Abbrechen' }).click()
+      // Baum wählen und sofort abbrechen: kein Formular, kein Dialog, Modus aus.
+      const baeume = await page.locator('.leaflet-marker-icon').count()
+      await page.locator('[data-test=erfassen-knopf]').click()
+      await page.locator('button[title^="Baum"]').first().click()
+      await leiste.getByRole('button', { name: 'Abbrechen' }).click()
+      await expect(leiste).toHaveCount(0)
+      await expect(page.getByText('Baum erfassen')).toHaveCount(0)
+      await expect(page.getByText('Zu welchem Projekt gehört das?')).toHaveCount(0)
+      expect(await page.locator('.leaflet-marker-icon').count()).toBe(baeume)
+    })
+
+    test('Nach dem Speichern endet der Modus, die Meldung bietet „Noch einen“', async ({ page }) => {
+      await zurTestflaeche(page)
+      await page.locator('[data-test=erfassen-knopf]').click()
+      await page.locator('select[title="Projekt für neue Objekte"]').selectOption('test-nord')
+      await page.locator('button[title^="Baum"]').first().click()
+      await klickKarte(page, 90, 60)
+      await page.getByRole('button', { name: /Speichern/ }).first().click()
+      await expect(page.locator('[data-test=zeichen-leiste]')).toHaveCount(0)
+      await page.locator('[data-test=noch-einen]').click()
+      await expect(page.locator('[data-test=zeichen-leiste]')).toBeVisible()
+      await klickKarte(page, 120, 90)
+      await expect(page.locator('input[value="B-0003"]')).toBeVisible()
+    })
+
     test('Baum-Serie schlägt die nächste freie Nummer vor', async ({ page }) => {
       await zurTestflaeche(page)
       await page.locator('[data-test=erfassen-knopf]').click()

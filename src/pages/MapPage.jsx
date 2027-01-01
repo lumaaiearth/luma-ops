@@ -388,15 +388,22 @@ function FlyTo({ center }) {
 }
 
 /* ─── DRAW CONTROL ──────────────────────────────────────────────────────── */
-function DrawControl({ mode, onFeatureDrawn, onCancel, onLiveMeasure }) {
+function DrawControl({ mode, onFeatureDrawn, onCancel, onLiveMeasure, unten = 24 }) {
   const map = useMap()
   const workingRef = useRef(null)
+  // Die Leiste liegt im Kartenbehälter. Ohne diese Sperre läuft jeder Klick auf
+  // „Fertig“ oder „Abbrechen“ zur Karte durch und setzt dort einen Punkt.
+  const leisteRef = useCallback(el => {
+    if (!el) return
+    L.DomEvent.disableClickPropagation(el)
+    L.DomEvent.disableScrollPropagation(el)
+  }, [])
 
   useEffect(() => {
     if (!map || !mode) return
 
-    // Hinweise am Mauszeiger („Ersten Punkt anklicken …") auf Deutsch —
-    // Geoman bringt die Übersetzung mit, sie war nur nie eingeschaltet.
+    // Geomans eigene Hinweise am Mauszeiger bleiben aus: Oben auf der Karte
+    // steht schon ein Satz, zwei gleichzeitig verdecken sich am Handy.
     try { map.pm.setLang('de') } catch { /* ältere Geoman-Version */ }
 
     const isPoint = mode === 'tree' || mode === 'point' || mode === 'sensor'
@@ -405,13 +412,13 @@ function DrawControl({ mode, onFeatureDrawn, onCancel, onLiveMeasure }) {
     const shapeName = isPoint ? 'Marker' : isLine ? 'Line' : isRect ? 'Rectangle' : 'Polygon'
 
     if (isRect) {
-      map.pm.enableDraw('Rectangle', { snappable: false })
+      map.pm.enableDraw('Rectangle', { snappable: false, tooltips: false })
     } else if (isPoint) {
-      map.pm.enableDraw('Marker', { snappable: false })
+      map.pm.enableDraw('Marker', { snappable: false, tooltips: false })
     } else if (isLine) {
-      map.pm.enableDraw('Line', { snappable: true })
+      map.pm.enableDraw('Line', { snappable: true, tooltips: false })
     } else {
-      map.pm.enableDraw('Polygon', { snappable: true })
+      map.pm.enableDraw('Polygon', { snappable: true, tooltips: false })
     }
 
     function computeLive() {
@@ -467,7 +474,7 @@ function DrawControl({ mode, onFeatureDrawn, onCancel, onLiveMeasure }) {
   }, [map, mode])
 
   return (
-    <div style={{ position: 'absolute', bottom: 24, left: '50%', transform: 'translateX(-50%)', zIndex: 1000, display: 'flex', gap: 8 }}>
+    <div ref={leisteRef} data-test="zeichen-leiste" style={{ position: 'absolute', bottom: unten, left: '50%', transform: 'translateX(-50%)', zIndex: 1000, display: 'flex', gap: 8, whiteSpace: 'nowrap' }}>
       {!(mode === 'tree' || mode === 'point' || mode === 'sensor') && mode !== 'rahmen' && (<>
         <button onClick={() => { try { map.pm.Draw[mode === 'line' || mode === 'measure' ? 'Line' : 'Polygon']._removeLastVertex() } catch { /* noch kein Punkt */ } }}
           style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 44, padding: '8px 14px', borderRadius: 14, background: SURFACE, border: `1px solid ${BORDER}`, color: FG, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>
@@ -536,8 +543,9 @@ function FeatureForm({ mode, project, color, existingFeature, draft, onSave, onC
   const labelStyle = { fontSize: 10, color: MUTED, fontFamily: "'Geist Mono', monospace", textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 3, display: 'block' }
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.65)' }}>
-      <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 20, width: 420, maxWidth: '95vw', maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.6)' }}>
+    // Blatt am unteren Rand, ohne Schleier: die Karte mit dem Objekt bleibt darüber sichtbar.
+    <div data-test="objekt-blatt" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 2000, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+      <div style={{ pointerEvents: 'auto', background: SURFACE, border: `1px solid ${BORDER}`, borderBottom: 'none', borderRadius: '14px 14px 0 0', padding: '16px 18px', paddingBottom: 'calc(16px + env(safe-area-inset-bottom, 0px))', width: 460, maxWidth: '100vw', maxHeight: isTree ? '70vh' : '52vh', overflowY: 'auto', boxShadow: '0 -6px 30px rgba(0,0,0,0.35)', boxSizing: 'border-box' }}>
 
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
@@ -548,7 +556,10 @@ function FeatureForm({ mode, project, color, existingFeature, draft, onSave, onC
             <div style={{ fontSize: 14, fontWeight: 600, color: FG }}>{existingFeature ? 'Bearbeiten' : modeInfo.label + ' erfassen'}</div>
             <div style={{ fontSize: 11, color: MUTED }}>{project?.name}</div>
           </div>
-          <button onClick={onCancel} style={{ marginLeft: 'auto', width: 28, height: 28, borderRadius: 6, border: 'none', background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          {areaM2 > 0 && (
+            <div data-test="blatt-flaeche" style={{ marginLeft: 'auto', fontFamily: "'Geist Mono', monospace", fontSize: 15, fontWeight: 700, color: FG, whiteSpace: 'nowrap' }}>{fmtArea(areaM2)}</div>
+          )}
+          <button onClick={onCancel} aria-label="Schließen" style={{ marginLeft: areaM2 > 0 ? 8 : 'auto', width: 28, height: 28, borderRadius: 6, border: 'none', background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <X size={14} />
           </button>
         </div>
@@ -1420,7 +1431,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
   const [rueckgaengig, setRueckgaengig] = useState(null)   // { text, aktion }
   useEffect(() => {
     if (!rueckgaengig) return
-    const t = setTimeout(() => setRueckgaengig(null), 12000)
+    const t = setTimeout(() => setRueckgaengig(null), rueckgaengig.nochEinen ? 40000 : 12000)
     return () => clearTimeout(t)
   }, [rueckgaengig])
   function merkeGeometrie(featId) {
@@ -1431,8 +1442,10 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
       aktion: () => updateMapFeature(featId, { geometry: vorher.geometry, properties: vorher.properties }),
     })
   }
-  function merkeAnlage(featId, label) {
-    setRueckgaengig({ text: `„${label || 'Objekt'}“ gespeichert`, aktion: () => deleteMapFeature(featId) })
+  // nochEinen: { project, mode } — der Zeichenmodus endet mit dem Speichern,
+  // die Meldung bietet das nächste Objekt derselben Art an.
+  function merkeAnlage(featId, label, nochEinen = null) {
+    setRueckgaengig({ text: `„${label || 'Objekt'}“ gespeichert`, aktion: () => deleteMapFeature(featId), nochEinen })
   }
   const editModeRef = useRef(false)
   useEffect(() => { editModeRef.current = editMode }, [editMode])
@@ -1838,7 +1851,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
     setSerialCount(0)
   }
 
-  // Serien-Speichern: Feature anlegen, Zeichenmodus bleibt aktiv → nächster Tap
+  // Baum aus dem Kurzformular speichern; weiter geht es über „Noch einen“ in der Meldung
   function onQuickTreeSave({ label, properties }) {
     if (!drawingProject || !pendingGeometry) return
     const neu = createMapFeature({
@@ -1849,10 +1862,13 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
       label,
       properties,
     })
-    merkeAnlage(neu.id, label)
+    merkeAnlage(neu.id, label, { project: drawingProject, mode: 'tree', zahl: serialCount + 1 })
     ensureProjectPin(drawingProject, pendingGeometry)
-    setSerialCount(c => c + 1)
-    setPendingGeometry(null)  // DrawControl remountet → Zeichnen sofort wieder aktiv
+    const zahl = serialCount + 1
+    // Der Modus endet hier. Früher lief die Serie still weiter, und wer den
+    // neuen Baum antippte, legte einen zweiten darauf an.
+    cancelDraw()
+    setSerialCount(zahl)
   }
 
   function onFeatureDrawn(geometry) {
@@ -1932,7 +1948,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
         label,
         properties,
       })
-      merkeAnlage(featureId, label)
+      merkeAnlage(featureId, label, goToFloralis ? null : { project: drawingProject, mode: drawMode })
       ensureProjectPin(drawingProject, pendingGeometry)
     }
     if (goToFloralis) {
@@ -2475,6 +2491,13 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
               icon={drawMode === 'sensor' ? makeSensorIcon('#7FB2F2', 24) : makeTreeIcon('#80B164', 24)} zIndexOffset={900} />
           )}
 
+          {/* Vorschau: gerade gezeichnete Fläche oder Linie bleibt sichtbar, solange das Formular offen ist */}
+          {drawMode && pendingGeometry && pendingGeometry.type !== 'Point' && (
+            <GeoJSON key={JSON.stringify(pendingGeometry).length + ':' + JSON.stringify(pendingGeometry.coordinates?.[0]?.[0] || pendingGeometry.coordinates?.[0])}
+              data={{ type: 'Feature', geometry: pendingGeometry }} interactive={false}
+              style={{ color: FEATURE_MODES.find(m => m.id === drawMode)?.color || A, weight: 3, dashArray: '6 5', fillOpacity: 0.18 }} />
+          )}
+
           {/* Bestandsbäume aus dem Datenkern: nur lesbar, Klick öffnet den Baum rechts */}
           {bestand?.length > 0 && <AufBestand punkte={bestand} />}
           {(bestand || []).map(b => {
@@ -2718,7 +2741,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
 
           {/* Active draw mode */}
           {drawMode && !pendingGeometry && (
-            <DrawControl mode={drawMode} onFeatureDrawn={onFeatureDrawn} onCancel={cancelDraw} onLiveMeasure={setLiveMeasure} />
+            <DrawControl mode={drawMode} onFeatureDrawn={onFeatureDrawn} onCancel={cancelDraw} onLiveMeasure={setLiveMeasure} unten={isMobile ? 84 : 24} />
           )}
         </MapContainer>
 
@@ -3161,14 +3184,25 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
 
         {/* Rückgängig nach dem Speichern */}
         {rueckgaengig && (
-          <div className="lu-fade-in" data-test="rueckgaengig" style={{ position: 'absolute', bottom: isMobile ? 84 : 24, left: '50%', transform: 'translateX(-50%)', zIndex: 1100, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '7px 8px 7px 14px', fontSize: 12, color: FG, fontFamily: "'Geist', sans-serif", boxShadow: '0 4px 18px rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', gap: 12, maxWidth: 'calc(100% - 24px)' }}>
-            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rueckgaengig.text}</span>
+          <div className="lu-fade-in" data-test="rueckgaengig" style={{ position: 'absolute', top: (isMobile ? 104 : 58) + (editMode && !drawMode ? 48 : 0), left: '50%', transform: 'translateX(-50%)', zIndex: 1100, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '6px 6px 6px 14px', fontSize: 12, color: FG, fontFamily: "'Geist', sans-serif", boxShadow: '0 4px 18px rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', gap: 8, maxWidth: 'calc(100% - 24px)' }}>
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{rueckgaengig.text}</span>
+            {rueckgaengig.nochEinen && !drawMode && (
+              <button data-test="noch-einen" onClick={() => {
+                const { project, mode, zahl } = rueckgaengig.nochEinen
+                setRueckgaengig(null)
+                startDraw(project, mode)
+                if (zahl) setSerialCount(zahl)
+              }}
+                style={{ minHeight: 32, padding: '4px 12px', borderRadius: 6, border: `1px solid ${A}`, background: A, color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>
+                Noch {rueckgaengig.nochEinen.mode === 'tree' || rueckgaengig.nochEinen.mode === 'point' ? 'einen' : 'eine'}
+              </button>
+            )}
             <button onClick={() => { rueckgaengig.aktion(); setRueckgaengig(null) }}
-              style={{ padding: '4px 10px', borderRadius: 6, border: `1px solid ${A}`, background: 'transparent', color: A, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+              style={{ minHeight: 32, padding: '4px 10px', borderRadius: 6, border: `1px solid ${A}`, background: 'transparent', color: A, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
               Rückgängig
             </button>
             <button onClick={() => setRueckgaengig(null)} aria-label="Hinweis schließen"
-              style={{ background: 'none', border: 'none', color: MUTED, cursor: 'pointer', display: 'flex' }}><X size={13} /></button>
+              style={{ background: 'none', border: 'none', color: MUTED, cursor: 'pointer', display: 'flex', minWidth: 32, minHeight: 32, alignItems: 'center', justifyContent: 'center' }}><X size={13} /></button>
           </div>
         )}
 
@@ -3204,14 +3238,14 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
                     ? 'Auf die Karte tippen, um den Sensor zu platzieren'
                     : 'Auf die Karte tippen, um zu platzieren'
                   : drawMode === 'measure'
-                    ? 'Messpunkte setzen — letzten Punkt doppelt antippen zum Abschließen'
+                    ? 'Messpunkte antippen, dann unten „Fertig“'
                   : drawMode === 'measure_area'
-                    ? 'Eckpunkte der Fläche setzen — ersten Punkt antippen zum Schließen'
+                    ? 'Ecken der Fläche antippen, dann unten „Fertig“'
                   : drawMode === 'rahmen'
                     ? 'Rahmen des Luftbilds aufziehen: eine Ecke anklicken, zur gegenüberliegenden ziehen'
                     : drawMode === 'line'
-                      ? 'Punkte setzen — letzten Punkt doppelt antippen zum Abschließen'
-                      : 'Eckpunkte setzen — ersten Punkt antippen oder Doppelklick zum Abschließen'}
+                      ? 'Punkte antippen, dann unten „Fertig“'
+                      : 'Ecken antippen, dann unten „Fertig“'}
               </span>
               {liveMeasure && (
                 <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 12, color: A, fontWeight: 700, marginLeft: 6, whiteSpace: 'nowrap' }}>
@@ -3219,11 +3253,6 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null, be
                 </span>
               )}
             </div>
-            {drawMode !== 'tree' && drawMode !== 'point' && drawMode !== 'sensor' && (
-              <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, marginTop: 4, letterSpacing: '0.04em' }}>
-                Unten: „Punkt zurück“ und „Fertig“ · Tastatur: Backspace, Esc
-              </div>
-            )}
           </div>
         )}
 
