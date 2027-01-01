@@ -39,7 +39,7 @@ import { darfGeometrieAendern, FRIST_STUNDEN } from '../lib/geometrieRecht.js'
 import { SENSOR_TYPE_LABELS, SENSOR_TYPE_ICONS } from '../data/sensorTypes.js'
 import { useSensorSeries } from '../lib/sensorHistory.js'
 import SensorTile, { SensorSparkRow, sensorColor } from '../components/SensorTile.jsx'
-import { Layers, Satellite, Map as MapIcon, Pencil, Save, X, ExternalLink, ChevronRight, ChevronDown, FolderOpen, Folder, Eye, EyeOff, Search, MapPin, Plus, Trash2, Upload, Image, SlidersHorizontal, Ruler, Move, LocateFixed, ArrowUpDown } from 'lucide-react'
+import { Layers, Satellite, Map as MapIcon, Pencil, Save, X, ExternalLink, ChevronRight, ChevronDown, FolderOpen, Folder, Eye, EyeOff, Search, MapPin, Plus, Trash2, Upload, Image, SlidersHorizontal, Ruler, Square, Move, LocateFixed, ArrowUpDown } from 'lucide-react'
 
 /* ─── GEO HELPERS ───────────────────────────────────────────────────────── */
 function geodesicArea(latLngs) {
@@ -420,10 +420,20 @@ function DrawControl({ mode, onFeatureDrawn, onCancel, onLiveMeasure }) {
   }, [map, mode])
 
   return (
-    <div style={{ position: 'absolute', bottom: 24, left: '50%', transform: 'translateX(-50%)', zIndex: 1000 }}>
+    <div style={{ position: 'absolute', bottom: 24, left: '50%', transform: 'translateX(-50%)', zIndex: 1000, display: 'flex', gap: 8 }}>
+      {!(mode === 'tree' || mode === 'point' || mode === 'sensor') && mode !== 'rahmen' && (<>
+        <button onClick={() => { try { map.pm.Draw[mode === 'line' || mode === 'measure' ? 'Line' : 'Polygon']._removeLastVertex() } catch { /* noch kein Punkt */ } }}
+          style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 44, padding: '8px 14px', borderRadius: 14, background: SURFACE, border: `1px solid ${BORDER}`, color: FG, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>
+          Punkt zurück
+        </button>
+        <button onClick={() => { try { map.pm.Draw[mode === 'line' || mode === 'measure' ? 'Line' : 'Polygon']._finishShape() } catch { /* zu wenige Punkte */ } }}
+          style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 44, padding: '8px 16px', borderRadius: 14, background: A, border: `1px solid ${A}`, color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: "'Geist', sans-serif" }}>
+          Fertig
+        </button>
+      </>)}
       <button onClick={onCancel}
-        style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 14, background: SURFACE, border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif", boxShadow: '0 2px 12px rgba(0,0,0,0.4)' }}>
-        <X size={14} /> Abbrechen <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, opacity: 0.6 }}>Esc</span>
+        style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 44, padding: '8px 14px', borderRadius: 14, background: SURFACE, border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif" }}>
+        <X size={14} /> Abbrechen
       </button>
     </div>
   )
@@ -479,8 +489,7 @@ function FeatureForm({ mode, project, color, existingFeature, draft, onSave, onC
   const labelStyle = { fontSize: 10, color: MUTED, fontFamily: "'Geist Mono', monospace", textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 3, display: 'block' }
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.65)' }}
-      onClick={e => e.target === e.currentTarget && onCancel()}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.65)' }}>
       <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 20, width: 420, maxWidth: '95vw', maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.6)' }}>
 
         {/* Header */}
@@ -1197,7 +1206,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const kompakt = isMobile || kartenBreite < 1250
+  const kompakt = isMobile || kartenBreite < 860   // die Leiste bricht um, deshalb schon früh mit Beschriftung
 
   const [activeProject, setActiveProject] = useState(null)
   const [showJobs, setShowJobs] = useState(true)
@@ -1328,6 +1337,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
 
   // Toolbar / Bearbeiten / GPS / Messen
   const [drawProjectId, setDrawProjectId] = useState(null)   // Zielprojekt der Toolbar
+  const [ohneProjekt, setOhneProjekt] = useState(null)       // gezeichnete Geometrie, der noch ein Projekt fehlt
   const [projectHint, setProjectHint] = useState(false)      // "erst Projekt wählen"-Hinweis
   const [editMode, setEditMode] = useState(false)            // Geometrien verschieben/editieren
   const [gpsOn, setGpsOn] = useState(false)
@@ -1739,13 +1749,11 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
 
   // GPS-Erfassung: Baum direkt an der eigenen Position anlegen
   function captureTreeAtPosition() {
-    const proj = projects.find(p => p.id === drawProjectId)
-    if (!proj) {
-      setProjectHint(true)
-      setTimeout(() => setProjectHint(false), 2500)
-      return
-    }
     if (!userPos) return
+    const punkt = { type: 'Point', coordinates: [userPos.lng, userPos.lat] }
+    const lage = projektAusLage(punkt, mapFeatures, projects)
+    const proj = projects.find(p => p.id === drawProjectId) || (lage && projects.find(p => p.id === lage.projectId))
+    if (!proj) { setDrawMode('tree'); setOhneProjekt(punkt); return }
     setPanelFeatureId(null)
     setDrawingProject(proj)
     setDrawMode('tree')
@@ -1804,10 +1812,8 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
       const v = projektAusLage(geometry, mapFeatures, projects)
       const proj = v && projects.find(p => p.id === v.projectId)
       if (!proj) {
-        // Nicht raten: ohne Projektfläche oder Projekt in der Nähe fragen.
-        cancelDraw()
-        setProjectHint(true)
-        setTimeout(() => setProjectHint(false), 4000)
+        // Nicht raten und nichts wegwerfen: Zeichnung behalten und nach dem Projekt fragen.
+        setOhneProjekt(geometry)
         return
       }
       setDrawingProject(proj)
@@ -1877,6 +1883,8 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
     const name = feat?.label || feat?.properties?.baumnummer || feat?.feature_type || 'Feature'
     if (confirm(`„${name}" wirklich löschen?`)) {
       deleteMapFeature(id)
+      if (feat && typeof feat === 'object') setRueckgaengig({ text: `„${name}“ gelöscht`, aktion: () => createMapFeature({ ...feat }) })
+      else setRueckgaengig(null)
       if (panelFeatureId === id) setPanelFeatureId(null)
       if (editingFeature?.id === id) cancelDraw()
     }
@@ -2472,9 +2480,10 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
                   // Für den Bearbeiten-Modus registrieren & Änderungen speichern
                   featureLayers.current.set(feat.id, layer)
                   layer.on('pm:edit', () => saveEditedGeometry(feat.id, layer))
-                  if (editModeRef.current && darfAendernRef.current(feat)) {
-                    try { layer.pm?.enable({ allowSelfIntersection: true }) } catch {}
-                  }
+                  const griffeAn = () => { if (editModeRef.current && darfAendernRef.current(feat)) { try { layer.pm?.enable({ allowSelfIntersection: true }) } catch { /* Ebene ohne Griffe */ } } }
+                  layer.on('add', griffeAn)
+                  layer.on('remove', () => { if (featureLayers.current.get(feat.id) === layer) featureLayers.current.delete(feat.id) })
+                  griffeAn()
                   layer.on('click', (e) => {
                     if (editModeRef.current) return  // im Bearbeiten-Modus nicht öffnen
                     if (drawModeRef.current) return  // Klick an das Zeichenwerkzeug durchreichen
@@ -2626,10 +2635,10 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
             zIndex: 1000, display: 'flex', alignItems: 'center', gap: 4, background: SURFACE,
             border: `1px solid ${BORDER}`, borderRadius: 10, padding: 4,
             boxShadow: '0 2px 14px rgba(0,0,0,0.4)',
-            maxWidth: panelSchwebt ? 'calc(100% - 380px)' : 'calc(100% - 24px)', overflowX: 'auto',
+            maxWidth: panelSchwebt ? 'calc(100% - 380px)' : 'calc(100% - 24px)',
             // Auf schmalen Karten (Telefon) umbrechen statt seitlich scrollen —
             // sonst lagen Ebenen, Messen, 3D und Standort außerhalb des Bildes.
-            flexWrap: kartenBreite < 560 ? 'wrap' : 'nowrap', justifyContent: 'center',
+            flexWrap: 'wrap', justifyContent: 'center',
             width: kartenBreite < 560 ? 'calc(100% - 24px)' : undefined,
           }}>
             {/* Suche: Adresse (OSM-Geocoder), Projekte & Features */}
@@ -2707,8 +2716,8 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
               </button>
               {measureMenu && (
                 <div className="lu-fade-in" style={{ position: 'absolute', top: '100%', left: 0, marginTop: 6, zIndex: 1002, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: 4, boxShadow: '0 8px 26px rgba(0,0,0,0.45)', minWidth: 168 }}>
-                  {[['measure', '📏', 'Strecke', 'Punkte setzen, doppelt tippen'],
-                    ['measure_area', '📐', 'Fläche', 'Eckpunkte setzen, Ring schließen']].map(([mode, icon, label, hint]) => (
+                  {[['measure', <Ruler size={14} key="s" />, 'Strecke', 'Punkte setzen, doppelt tippen'],
+                    ['measure_area', <Square size={14} key="f" />, 'Fläche', 'Eckpunkte setzen, Ring schließen']].map(([mode, icon, label, hint]) => (
                     <button key={mode} onClick={() => { setMeasureMenu(false); startDrawFromToolbar(mode) }} className="lu-option"
                       style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', padding: '7px 9px', borderRadius: 7, border: 'none', background: 'transparent', cursor: 'pointer' }}>
                       <span style={{ fontSize: 14 }}>{icon}</span>
@@ -2995,6 +3004,24 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
         )}
 
         {/* Projekt-Hinweis */}
+        {ohneProjekt && (
+          <div style={{ position: 'fixed', inset: 0, zIndex: 2100, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.5)', padding: 16 }}>
+            <div role="dialog" aria-label="Projekt wählen" style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 18, width: 380, maxWidth: '100%', maxHeight: '80vh', overflowY: 'auto' }}>
+              <div style={{ fontSize: 16, fontWeight: 600, color: FG, marginBottom: 4 }}>Zu welchem Projekt gehört das?</div>
+              <div style={{ fontSize: 13, color: MUTED, marginBottom: 12 }}>An dieser Stelle liegt keine Projektfläche. Die Zeichnung bleibt erhalten.</div>
+              <div style={{ display: 'grid', gap: 6 }}>
+                {projects.map(p => (
+                  <button key={p.id} onClick={() => { setDrawingProject(p); setDrawProjectId(p.id); setPendingGeometry(ohneProjekt); setOhneProjekt(null) }} className="lu-option"
+                    style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, padding: '8px 12px', borderRadius: 8, border: `1px solid ${BORDER}`, background: 'transparent', color: FG, cursor: 'pointer', fontSize: 14, textAlign: 'left' }}>
+                    <span style={{ width: 10, height: 10, borderRadius: '50%', background: p.color || A, flexShrink: 0 }} />{p.name}
+                  </button>
+                ))}
+                {projects.length === 0 && <div style={{ fontSize: 13, color: MUTED }}>Es gibt noch kein Projekt. Unter Stammdaten anlegen.</div>}
+              </div>
+              <button onClick={() => { setOhneProjekt(null); cancelDraw() }} style={{ marginTop: 12, minHeight: 44, width: '100%', borderRadius: 8, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 14 }}>Zeichnung verwerfen</button>
+            </div>
+          </div>
+        )}
         {projectHint && (
           <div className="lu-fade-in" style={{ position: 'absolute', top: isMobile ? 104 : 58, left: '50%', transform: 'translateX(-50%)', zIndex: 1000, background: 'color-mix(in srgb, var(--luma-danger) 15%, var(--luma-card))', border: '1px solid color-mix(in srgb, var(--luma-danger) 45%, transparent)', borderRadius: 8, padding: '6px 14px', fontSize: 12, color: 'var(--luma-danger)', fontFamily: "'Geist', sans-serif", boxShadow: '0 2px 12px rgba(0,0,0,0.4)' }}>
             An dieser Stelle liegt kein Projekt — bitte oben in der Leiste ein Projekt wählen
@@ -3091,7 +3118,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
             </div>
             {drawMode !== 'tree' && drawMode !== 'point' && drawMode !== 'sensor' && (
               <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, marginTop: 4, letterSpacing: '0.04em' }}>
-                Backspace = letzter Punkt zurück · Esc = abbrechen
+                Unten: „Punkt zurück“ und „Fertig“ · Tastatur: Backspace, Esc
               </div>
             )}
           </div>
@@ -3185,7 +3212,7 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
           areaM2={calcPendingArea()}
           onSave={onFormSave}
           onCancel={cancelDraw}
-          onDelete={editingFeature ? () => deleteFeature(editingFeature) : null}
+          onDelete={editingFeature && darfAendern(editingFeature) ? () => deleteFeature(editingFeature) : null}
         />
       )}
 

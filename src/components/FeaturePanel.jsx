@@ -126,6 +126,7 @@ function FeaturePhotos({ feature, isAdmin, canCapture, onUpdateProperties }) {
 
   async function handleDelete(photo) {
     if (photo.example) { setLightbox(null); return }
+    if (!confirm('Dieses Foto endgültig löschen?')) return
     try { await sb.storage.from('job-photos').remove([`${storagePrefix}/${photo.id}.jpg`]) } catch { /* Storage-Rest ist unkritisch */ }
     onUpdateProperties({ photos: photos.filter(p => p.id !== photo.id) })
     setLightbox(null)
@@ -144,7 +145,7 @@ function FeaturePhotos({ feature, isAdmin, canCapture, onUpdateProperties }) {
             {uploading ? 'Lädt…' : 'Foto'}
           </button>
         )}
-        <input ref={fileRef} type="file" accept="image/*" capture="environment" multiple style={{ display: 'none' }} onChange={e => handleFiles(e.target.files)} />
+        <input ref={fileRef} type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={e => handleFiles(e.target.files)} />
       </div>
       {error && <div style={{ fontFamily: MONO, fontSize: 10, color: DANGER, marginBottom: 6, wordBreak: 'break-word' }}>{error}</div>}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(72px, 1fr))', gap: 5 }}>
