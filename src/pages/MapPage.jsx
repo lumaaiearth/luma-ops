@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useRef, useCallback, lazy, Suspense } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { MapContainer, TileLayer, WMSTileLayer, Marker, Popup, useMap, useMapEvents, GeoJSON, ImageOverlay, Circle, ZoomControl } from 'react-leaflet'
+import { MapContainer, TileLayer, WMSTileLayer, Marker, Popup, useMap, useMapEvents, GeoJSON, ImageOverlay, Circle, CircleMarker, Tooltip, ZoomControl } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import '@geoman-io/leaflet-geoman-free'
@@ -329,6 +329,18 @@ function StatusMelder({ grundkarte, overlays }) {
     kartenStatusSetzen({ grundkarte, overlays, zoom: map.getZoom(), mitte: { lat: c.lat, lng: c.lng } })
   }, [map, grundkarte, overlays])
   useEffect(() => () => { cancelAnimationFrame(rahmen.current); kartenStatusSetzen(null) }, [])
+  return null
+}
+
+// Beim ersten Laden auf den Bestand zoomen statt stadtweit zu starten.
+function AufBestand({ punkte }) {
+  const map = useMap()
+  const erledigt = useRef(false)
+  useEffect(() => {
+    if (erledigt.current || !punkte?.length) return
+    erledigt.current = true
+    map.fitBounds(punkte.map(p => [p.lat, p.lng]), { padding: [60, 60], maxZoom: 19 })
+  }, [punkte, map])
   return null
 }
 
@@ -1182,7 +1194,7 @@ function SensorFormModal({ project, position, onSave, onCancel }) {
 //   inspector.objektId    dort gewähltes Objekt (Auswahl gehört der Schale)
 //   inspector.aufAuswahl  Objekt gewählt/abgewählt (id | null)
 // Am Telefon bleibt das untere Blatt — der Inspector liegt dort unter der Karte.
-export default function MapPage({ ohneSeitenleiste = false, inspector = null } = {}) {
+export default function MapPage({ ohneSeitenleiste = false, inspector = null, bestand = null, aufBestand = null, bestandGewaehlt = null } = {}) {
   const { projects, jobs, clients, mapFeatures, tasks, pflanzplaene, sensors, createSensor, createMapFeature, createMapFeatures, updateMapFeature, deleteMapFeature, updateProject } = useOps()
   // Rechte: Erfassen (Features, Fotos, Sensoren, Analysen) dürfen alle internen
   // Nutzer — dafür ist die mobile Serien-Erfassung gebaut, und die RLS erlaubt es
@@ -2402,6 +2414,19 @@ export default function MapPage({ ohneSeitenleiste = false, inspector = null } =
             <Marker position={[pendingGeometry.coordinates[1], pendingGeometry.coordinates[0]]}
               icon={drawMode === 'sensor' ? makeSensorIcon('#7FB2F2', 24) : makeTreeIcon('#80B164', 24)} zIndexOffset={900} />
           )}
+
+          {/* Bestandsbäume aus dem Datenkern: nur lesbar, Klick öffnet den Baum rechts */}
+          {bestand?.length > 0 && <AufBestand punkte={bestand} />}
+          {(bestand || []).map(b => {
+            const gewaehlt = bestandGewaehlt === b.id
+            return (
+              <CircleMarker key={'bestand-' + b.id} center={[b.lat, b.lng]} radius={gewaehlt ? 10 : 7}
+                pathOptions={{ color: gewaehlt ? '#F6CB2F' : '#F2EDE1', weight: gewaehlt ? 3 : 2, fillColor: '#1F3D2E', fillOpacity: 0.95 }}
+                eventHandlers={{ click: () => aufBestand?.(b.id) }}>
+                <Tooltip direction="top" offset={[0, -6]}>{b.nummer}{b.art ? ' · ' + b.art : ''}</Tooltip>
+              </CircleMarker>
+            )
+          })}
 
           {/* Drone image overlays */}
           {mapFeatures.filter(f => f.feature_type === 'drone_image' && zeigeLuftbild(f) && f.properties?.image_url && f.geometry).map(feat => {

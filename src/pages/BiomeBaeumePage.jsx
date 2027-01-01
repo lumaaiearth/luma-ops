@@ -133,6 +133,11 @@ export default function BiomeBaeumePage() {
   }, [])
 
   const stichjahr = stand ? Number(stand.stichdatum.slice(0, 4)) : new Date().getFullYear()
+  // Bestandsbäume mit Koordinate als Punkte für die Karte
+  const kartenBestand = useMemo(() => (stand?.baeume || []).filter(b => b.position?.coordinates).map(b => ({
+    id: b.id, nummer: b.baumnummer, art: b.art_deutsch || b.art_wissenschaftlich || '',
+    lat: b.position.coordinates[1], lng: b.position.coordinates[0],
+  })), [stand])
   const nachschlag = useMemo(() => (stand ? nachschlagen(stand) : null), [stand])
 
   const ebenen = useMemo(() => karteninhalt(stand), [stand])
@@ -311,20 +316,14 @@ export default function BiomeBaeumePage() {
 
       {ansicht === 'karte' ? (
         <>
-          {/* Die Karte liest noch aus `map_features`, die Liste aus dem
-              Datenkern. Das steht hier, weil es ein Nutzer sonst nicht sehen
-              kann und der Unterschied erheblich ist: für Kartenbäume gilt
-              keine Append-only-Historie und keine Pflichtangabe von Messhöhe,
-              Methode und Person. Siehe docs/BIOME_UMSTELLUNG.md. */}
-          <Karte data-test="karte-hinweis" style={{ marginBottom: 10 }}>
-            <div style={{ ...LABEL, marginBottom: 5 }}>Zwei Datenquellen, noch nicht zusammengeführt</div>
-            <div style={{ fontSize: 13, color: FG, lineHeight: 1.5 }}>
-              Die Karte zeigt den Altbestand aus <code>map_features</code>, der
-              Bestand daneben den Datenkern. Für Bäume, die hier erfasst werden,
-              gilt keine Korrekturkette und keine Pflichtangabe von Messhöhe,
-              Verfahren und Person.
-            </div>
-          </Karte>
+          {/* Bestandsbäume kommen aus dem Datenkern und sind auf der Karte nur
+              lesbar; gezeichnete Objekte liegen daneben. Siehe docs/BIOME_UMSTELLUNG.md. */}
+          <p data-test="karte-hinweis" style={{ margin: '0 0 10px', fontSize: 13, color: MUTED, lineHeight: 1.5 }}>
+            {kartenBestand.length === gruppen.alle.length
+              ? `Alle ${zahl(gruppen.alle.length)} Bäume des Bestands liegen auf der Karte.`
+              : `${zahl(kartenBestand.length)} von ${zahl(gruppen.alle.length)} Bäumen haben eine Koordinate und liegen auf der Karte.`}
+            {' '}Tippe einen Baum an, um seine Werte zu sehen. Messungen trägst du im Bestand ein.
+          </p>
           {isMobile && (
             <button type="button" onClick={() => setFeldmodus(true)} data-test="feldmodus-an"
               style={{
@@ -339,7 +338,10 @@ export default function BiomeBaeumePage() {
             position: 'fixed', inset: 0, zIndex: 1500, background: 'var(--luma-bg, #111111)',
           } : { height: 'min(72vh, 720px)', borderRadius: 12, overflow: 'hidden', border: `1px solid ${BORDER}` }}>
             <Suspense fallback={<div style={{ padding: 20, color: MUTED }}>Karte wird geladen…</div>}>
-              <MapPage ohneSeitenleiste inspector={kartenInspector} />
+              <MapPage ohneSeitenleiste inspector={kartenInspector}
+                bestand={sichtbarkeit['e-baeume'] === false ? null : kartenBestand}
+                bestandGewaehlt={auswahl?.art === 'baum' ? auswahl.baum.id : null}
+                aufBestand={id => { const b = stand.baeume.find(x => x.id === id); if (b) setAuswahl({ art: 'baum', baum: b }) }} />
             </Suspense>
             {imFeldmodus && (
               <button type="button" onClick={() => setFeldmodus(false)} data-test="feldmodus-aus"

@@ -80,8 +80,8 @@ export default function Statusleiste({ standort, stichdatum, ebenenBilanz }) {
             titel="Näherung für 96 dpi; gilt in der Bildmitte bzw. am Cursor" test="status-massstab" />
           {/* Ohne Cursor die Kartenmitte — so steht immer da, wo man hinschaut */}
           <Feld k={karte.cursor ? 'Cursor' : 'Mitte'} v={koordinateKurz(bezug) || FEHLT} test="status-position" />
-          <Feld k="Kartendaten" v="map_features (Altbestand)"
-            titel="Die Karte liest noch nicht aus dem Datenkern — siehe Hinweis über der Karte." />
+          <Feld k="Kartendaten" v="Bestand und Zeichnungen"
+            titel="Bestandsbäume kommen aus dem Datenkern, gezeichnete Objekte aus der Kartenablage." />
           <span aria-hidden style={{ width: 1, alignSelf: 'stretch', background: BORDER }} />
         </>
       )}
