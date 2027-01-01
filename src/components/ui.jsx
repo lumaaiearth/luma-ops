@@ -106,7 +106,7 @@ export function DateInput({ value, onChange, min, max, required, disabled, place
         onChange={handleText} onBlur={handleBlur} onFocus={() => setFocused(true)}
         placeholder={placeholder} required={required} title={title}
         pattern="\d{1,2}[./ \-]\d{1,2}[./ \-](\d{2}|\d{4})"
-        style={{ ...INPUT_STYLE, paddingRight: 38, ...style }}
+        style={{ ...INPUT_STYLE, paddingRight: 42, ...style }}
       />
       {/* Verstecktes natives Datumsfeld nur für den Picker */}
       <input
@@ -116,8 +116,8 @@ export function DateInput({ value, onChange, min, max, required, disabled, place
         onChange={e => { onChange(e.target.value); setText(isoToGerman(e.target.value)) }}
         style={{ position: 'absolute', right: 8, bottom: 0, width: 24, height: 1, opacity: 0, pointerEvents: 'none', border: 'none', padding: 0 }}
       />
-      <button type="button" onClick={openPicker} disabled={disabled} tabIndex={-1} title="Kalender öffnen"
-        style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', background: 'transparent', border: 'none', color: MUTED, cursor: disabled ? 'default' : 'pointer', display: 'flex', alignItems: 'center', padding: 4 }}>
+      <button type="button" onClick={openPicker} disabled={disabled} tabIndex={-1} title="Kalender öffnen" aria-label="Kalender öffnen" className="lu-tap-icon"
+        style={{ position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)', background: 'transparent', border: 'none', color: MUTED, cursor: disabled ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4px 12px' }}>
         <CalendarDays size={15} />
       </button>
     </div>
@@ -148,7 +148,7 @@ export function Modal({ eyebrow, eyebrowColor = A, title, onClose, maxWidth = 58
             {eyebrow && <div style={{ fontFamily: SANS, fontSize: TEXT.xs, fontWeight: 500, color: eyebrowColor, marginBottom: title ? 1 : 0 }}>{eyebrow}</div>}
             {title && <div style={{ fontSize: TEXT.lg, fontWeight: 600, color: FG, letterSpacing: '-0.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</div>}
           </div>
-          <button type="button" onClick={onClose} aria-label="Schließen" className="lu-btn-ghost"
+          <button type="button" onClick={onClose} aria-label="Schließen" className="lu-btn-ghost lu-tap-icon"
             style={{ background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: RADIUS.md, width: 30, height: 30, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
             <X size={16} />
           </button>
@@ -184,6 +184,17 @@ export function SectionLabel({ children, action, style }) {
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', ...style }}>
       {label}
       {action}
+    </div>
+  )
+}
+
+/** Seitenrahmen: eine Breite und ein Innenabstand für alle Seiten.
+ *  Zusammen mit PageHeader ergibt das überall denselben Einstieg:
+ *  Titel links, der eine Hauptknopf rechts. */
+export function Seite({ isMobile = false, breite = 1080, children, style }) {
+  return (
+    <div style={{ padding: isMobile ? `${SPACE[4]} ${SPACE[3]}` : SPACE[6], maxWidth: breite, margin: '0 auto', ...style }}>
+      {children}
     </div>
   )
 }
@@ -280,7 +291,7 @@ export function Button({ variant = 'primary', size = 'md', icon: Icon, children,
   }
   return (
     <button
-      className={`lu-btn-${variant === 'subtle' ? 'ghost' : variant}`}
+      className={`lu-btn-${variant === 'subtle' ? 'ghost' : variant} lu-tap`}
       style={{
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: SPACE[2],
         borderRadius: RADIUS.md, cursor: props.disabled ? 'not-allowed' : 'pointer',
@@ -300,7 +311,7 @@ export function EmptyState({ icon: Icon, title, hint, action, style }) {
     <div style={{ padding: '32px 24px', textAlign: 'center', border: `1px dashed ${BORDER}`, borderRadius: RADIUS.md, ...style }}>
       {Icon && <Icon size={20} color={MUTED} style={{ marginBottom: SPACE[2], opacity: 0.7 }} />}
       <div style={{ fontSize: TEXT.base, fontWeight: 500, color: FG }}>{title}</div>
-      {hint && <div style={{ fontSize: TEXT.sm, color: MUTED, marginTop: SPACE[1] }}>{hint}</div>}
+      {hint && <div style={{ fontSize: TEXT.sm, color: MUTED, marginTop: SPACE[1], maxWidth: 460, marginLeft: 'auto', marginRight: 'auto', lineHeight: 1.5 }}>{hint}</div>}
       {action && <div style={{ marginTop: SPACE[4], display: 'flex', justifyContent: 'center' }}>{action}</div>}
     </div>
   )
@@ -333,7 +344,7 @@ export function Tabs({ tabs, active, onChange, isMobile = false, style }) {
       {tabs.map(([id, label]) => {
         const on = active === id
         return (
-          <button key={id} onClick={() => onChange(id)} className={on ? undefined : 'lu-tab'}
+          <button key={id} onClick={() => onChange(id)} className={on ? 'lu-tap' : 'lu-tab lu-tap'}
             style={{
               padding: isMobile ? '6px 12px' : '6px 16px', border: 'none', borderRadius: RADIUS.sm,
               background: on ? SURFACE : 'transparent',
@@ -357,7 +368,7 @@ export function Chips({ options, value, onChange, colors = {}, style }) {
         const c = colors[id] || A
         const on = value === id
         return (
-          <button key={id} onClick={() => onChange(id)} className="lu-chip"
+          <button key={id} onClick={() => onChange(id)} className="lu-chip lu-tap"
             style={{
               padding: '4px 11px', borderRadius: RADIUS.sm,
               border: `1px solid ${on ? tint(c, 45) : BORDER}`,
@@ -456,8 +467,23 @@ export function Toolbar({ children, right, style }) {
 }
 
 /** Ladeplatzhalter — statt leerer Fläche oder springendem Layout */
-export function Skeleton({ width = '100%', height = 12, radius, style }) {
+export function Skeleton({ width = '100%', height = 12, style }) {
   return <div className="lu-skeleton" style={{ width, height, borderRadius: RADIUS.sm, ...style }} />
+}
+
+/** Ladeplatzhalter für eine ganze Liste. Solange geladen wird, steht er an
+ *  der Stelle der Liste — sonst sähe „lädt noch" aus wie „es gibt nichts". */
+export function ListeLaedt({ zeilen = 4, style }) {
+  return (
+    <div role="status" aria-label="Wird geladen" style={{ display: 'flex', flexDirection: 'column', gap: SPACE[2], ...style }}>
+      {Array.from({ length: zeilen }, (_, i) => (
+        <div key={i} style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: RADIUS.md, padding: `${SPACE[3]} ${SPACE[4]}` }}>
+          <Skeleton width={`${58 - (i % 3) * 12}%`} height={13} />
+          <Skeleton width={`${34 - (i % 2) * 8}%`} height={10} style={{ marginTop: SPACE[2] }} />
+        </div>
+      ))}
+    </div>
+  )
 }
 
 /**
