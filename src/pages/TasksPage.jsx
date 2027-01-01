@@ -4,7 +4,7 @@ import { useOps } from '../context/OpsContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useWeather } from '../context/WeatherContext.jsx'
 import { getWeatherForDate, STATUS_COLOR } from '../lib/weather.js'
-import { A, SURFACE, BORDER, FG, MUTED, BG, A06, OK, DANGER } from '../lib/theme.js'
+import { A, SURFACE, BORDER, FG, MUTED, BG, A06, OK, DANGER, SPACE, RADIUS, TEXT } from '../lib/theme.js'
 import { Avatar, Button, EmptyState, ListeLaedt } from '../components/ui.jsx'
 import { TASK_STATUSES, TASK_PRIORITIES, TASK_EFFORTS, TASK_TYPES } from '../data/seed.js'
 import { findPerson, peopleForIds, avatarFor } from '../lib/people.js'
@@ -12,7 +12,7 @@ import { isoToday, formatDate } from '../lib/storage.js'
 import TaskModal from '../components/TaskModal.jsx'
 import BoardModal from '../components/BoardModal.jsx'
 import { useBreakpoint } from '../lib/useBreakpoint.js'
-import { Plus, Trash2, LayoutGrid, List as ListIcon, ListChecks, Star, User, CalendarClock, MapPin, Settings2, Layers, CheckSquare, AlertTriangle, RotateCcw, Check, CalendarPlus, Sprout } from 'lucide-react'
+import { Plus, Trash2, LayoutGrid, ListChecks, Star, CalendarClock, MapPin, Settings2, Layers, CheckSquare, AlertTriangle, RotateCcw, Check, CalendarPlus, Sprout, SlidersHorizontal, ChevronDown, ChevronRight } from 'lucide-react'
 
 // Aufgabentypen, die im Freien stattfinden → wetterabhängig
 const OUTDOOR_TYPES = ['installation', 'pflege', 'giessen', 'maehen', 'beikraut', 'pflanzung', 'reinigung', 'monitoring']
@@ -52,6 +52,13 @@ function zeitraum(t) {
   return null
 }
 
+// Die gewählte Ansicht merkt sich das Gerät (nicht das Konto): am Handy hakt man
+// ab, am großen Bildschirm plant man vielleicht lieber im Board.
+const ANSICHT_KEY = 'luma_aufgaben_ansicht'
+function gemerkteAnsicht() {
+  try { return localStorage.getItem(ANSICHT_KEY) === 'board' ? 'board' : 'liste' } catch { return 'liste' }
+}
+
 export default function TasksPage() {
   const { tasks, deletedTasks, projects, clients, boards, people, loading, createTask, updateTask, deleteTask, restoreTask, purgeTask, setTaskStatus, createBoard, updateBoard, deleteBoard } = useOps()
   const { istIch } = useAuth()
@@ -61,7 +68,15 @@ export default function TasksPage() {
   const isMobile = bp === 'xs' || bp === 'sm'
 
   const [activeBoard, setActiveBoard] = useState('all')  // 'all' | 'mine' | boardId | 'none'
-  const [view, setView]     = useState('board')
+  const [view, setView]     = useState(gemerkteAnsicht)
+  function waehleAnsicht(id) {
+    setView(id)
+    try { localStorage.setItem(ANSICHT_KEY, id) } catch { /* privater Modus: dann eben nur für diesen Besuch */ }
+  }
+  const [filterOffen, setFilterOffen] = useState(false)
+  // In dieser Sitzung abgehakt: id → Stand davor. Diese Zeilen bleiben sichtbar
+  // abgehakt stehen und lassen sich mit einem zweiten Tipp zurücknehmen.
+  const [frisch, setFrisch] = useState({})
   const [modal, setModal]   = useState(null)
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -110,6 +125,20 @@ export default function TasksPage() {
   const zeigeListe = activeBoard !== 'trash' && !laedt && !ganzLeer
   const filterAktiv = fClient !== 'all' || fProject !== 'all' || fAssignee !== 'all'
   function filterZurueck() { setFClient('all'); setFProject('all'); setFAssignee('all') }
+  const filterZahl = [fClient, fProject, fAssignee].filter(f => f !== 'all').length + (showArchive ? 1 : 0)
+  const ueberfaellig = scoped.filter(t => isOpen(t) && t.due_date && t.due_date < today).length
+
+  function hake(t) {
+    const fertig = t.status === 'done' || t.status === 'archive'
+    if (fertig) {
+      const davor = frisch[t.id]
+      setTaskStatus(t.id, davor && davor !== 'done' && davor !== 'archive' ? davor : 'not_started')
+      setFrisch(f => { const n = { ...f }; delete n[t.id]; return n })
+    } else {
+      setFrisch(f => ({ ...f, [t.id]: t.status || 'not_started' }))
+      setTaskStatus(t.id, 'done')
+    }
+  }
   const hasOrphans = tasks.some(t => !t.board_id)
 
   function handleSave(data) {
@@ -170,7 +199,7 @@ export default function TasksPage() {
   const boardMembers = currentBoard ? peopleForIds(currentBoard.members) : []
 
   return (
-    <div style={{ padding: isMobile ? '14px 12px' : 20, display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 12 : 20, alignItems: 'flex-start' }}>
+    <div data-test="aufgaben-seite" style={{ padding: isMobile ? '14px 12px' : 20, display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 12 : 20, alignItems: 'flex-start' }}>
 
       {/* Board switcher */}
       {isMobile ? switcher : <div style={{ width: 210, flexShrink: 0, position: 'sticky', top: 0 }}>{switcher}</div>}
@@ -190,7 +219,7 @@ export default function TasksPage() {
                   : 'Offene Aufgaben'}
               </h1>
               <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED, marginTop: 2 }}>
-                {activeBoard === 'trash' ? `${deletedTasks.length} gelöscht` : ganzLeer || laedt ? '' : `${scoped.filter(isOpen).length} offen · ${scoped.length} gesamt`}
+                {activeBoard === 'trash' ? `${deletedTasks.length} gelöscht` : ganzLeer || laedt ? '' : `${scoped.filter(isOpen).length} offen${ueberfaellig > 0 ? ` · ${ueberfaellig} überfällig` : ''}`}
               </div>
             </div>
             {boardMembers.length > 0 && (
@@ -210,27 +239,6 @@ export default function TasksPage() {
           )}
         </div>
 
-        {/* Bereichs-Kennzahlen */}
-        {zeigeListe && (() => {
-          const off = scoped.filter(isOpen).length
-          const over = scoped.filter(t => isOpen(t) && t.due_date && t.due_date < today).length
-          const done = scoped.filter(t => t.status === 'done').length
-          const kpis = [
-            ['Offen', off, off > 0 ? A : MUTED],
-            ['Überfällig', over, over > 0 ? DANGER : MUTED],
-            ['Erledigt', done, OK],
-          ]
-          return (
-            <div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
-              {kpis.map(([label, val, color]) => (
-                <div key={label} style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: '8px 16px', minWidth: 92 }}>
-                  <div style={{ fontSize: 22, fontWeight: 300, color, letterSpacing: '-0.02em', lineHeight: 1 }}>{val}</div>
-                  <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginTop: 4 }}>{label}</div>
-                </div>
-              ))}
-            </div>
-          )
-        })()}
 
         {/* View tabs + filters */}
         {activeBoard !== 'trash' && laedt && <ListeLaedt />}
@@ -243,32 +251,42 @@ export default function TasksPage() {
             action={<Button icon={Plus} onClick={() => setModal(newTaskDefaults())}>Erste Aufgabe anlegen</Button>} />
         )}
         {zeigeListe && (
-        <div style={{ display: 'flex', gap: 10, marginBottom: 14, flexWrap: 'wrap', alignItems: 'center' }}>
-          <div style={{ display: 'flex', gap: 2, background: SURFACE, borderRadius: 14, padding: 4, border: `1px solid ${BORDER}` }}>
-            {[['board', 'Board', LayoutGrid], ['todo', 'ToDo', ListChecks], ['list', 'Liste', ListIcon]].map(([id, label, Icon]) => (
-              <button key={id} onClick={() => setView(id)} className={view === id ? 'lu-tap' : 'lu-tab lu-tap'}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 6, border: 'none', background: view === id ? 'var(--luma-surface-2)' : 'transparent', color: view === id ? FG : MUTED, cursor: 'pointer', fontSize: 13, fontWeight: view === id ? 600 : 400, fontFamily: "'Geist', sans-serif" }}>
+        <div style={{ display: 'flex', gap: 10, marginBottom: filterOffen ? 10 : 14, flexWrap: 'wrap', alignItems: 'center' }}>
+          <div role="group" aria-label="Darstellung" style={{ display: 'flex', gap: 2, background: SURFACE, borderRadius: RADIUS.lg, padding: 4, border: `1px solid ${BORDER}` }}>
+            {[['liste', 'Liste', ListChecks], ['board', 'Board', LayoutGrid]].map(([id, label, Icon]) => (
+              <button key={id} data-test={`ansicht-${id}`} aria-pressed={view === id} onClick={() => waehleAnsicht(id)} className={view === id ? 'lu-tap' : 'lu-tab lu-tap'}
+                style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 36, padding: '6px 12px', borderRadius: RADIUS.md, border: 'none', background: view === id ? 'var(--luma-surface-2)' : 'transparent', color: view === id ? FG : MUTED, cursor: 'pointer', fontSize: TEXT.base, fontWeight: view === id ? 600 : 400, fontFamily: "'Geist', sans-serif" }}>
                 <Icon size={14} /> {label}
               </button>
             ))}
           </div>
-          <select style={SELECT_STYLE} value={fClient} onChange={e => setFClient(e.target.value)}>
+          <Button variant="ghost" icon={SlidersHorizontal} data-test="aufgaben-filter" aria-expanded={filterOffen} onClick={() => setFilterOffen(o => !o)}
+            style={{ minHeight: 36, marginLeft: 'auto', color: filterZahl > 0 ? FG : MUTED }}>
+            Filter{filterZahl > 0 ? ` · ${filterZahl}` : ''}
+          </Button>
+        </div>
+        )}
+        {zeigeListe && filterOffen && (
+        <div data-test="aufgaben-filterleiste" style={{ display: 'flex', gap: 10, marginBottom: 14, flexWrap: 'wrap', alignItems: 'center' }}>
+          <select aria-label="Kunde" style={SELECT_STYLE} value={fClient} onChange={e => setFClient(e.target.value)}>
             <option value="all">Alle Kunden</option>
             {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
-          <select style={SELECT_STYLE} value={fProject} onChange={e => setFProject(e.target.value)}>
+          <select aria-label="Projekt" style={SELECT_STYLE} value={fProject} onChange={e => setFProject(e.target.value)}>
             <option value="all">Alle Projekte</option>
             {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
-          <select style={SELECT_STYLE} value={fAssignee} onChange={e => setFAssignee(e.target.value)}>
+          <select aria-label="Person" style={SELECT_STYLE} value={fAssignee} onChange={e => setFAssignee(e.target.value)}>
             <option value="all">Alle Personen</option>
             {people.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
           </select>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: MUTED, cursor: 'pointer', userSelect: 'none' }}>
-            <input type="checkbox" checked={showArchive} onChange={e => setShowArchive(e.target.checked)} style={{ accentColor: A, cursor: 'pointer' }} /> Archiv
+          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: TEXT.sm, color: MUTED, cursor: 'pointer', userSelect: 'none' }}>
+            <input type="checkbox" checked={showArchive} onChange={e => setShowArchive(e.target.checked)} style={{ accentColor: A, cursor: 'pointer' }} /> Archiv zeigen
           </label>
         </div>
         )}
+
+
 
         {/* BOARD VIEW — Spalten füllen die Breite; passt es nicht, scrollt das
             Board horizontal. Die Karten scrollen je Spalte vertikal, damit die
@@ -308,25 +326,19 @@ export default function TasksPage() {
           </div>
         )}
 
-        {/* TODO VIEW — kompakte Checkliste, gruppiert nach Fälligkeit */}
-        {zeigeListe && view !== 'board' && filtered.length === 0 && (
+
+        {/* LISTE — der Normalfall: eine Zeile je Aufgabe, vorn ein großer Haken */}
+        {zeigeListe && view === 'liste' && filtered.length === 0 && (
           <EmptyState icon={CheckSquare} title="Nichts in dieser Auswahl"
             hint="Mit diesen Filtern gibt es gerade keine Aufgabe."
             action={filterAktiv ? <Button variant="ghost" onClick={filterZurueck}>Filter zurücksetzen</Button> : undefined} />
         )}
-        {zeigeListe && view === 'todo' && filtered.length > 0 && (
-          <TodoList tasks={filtered} boards={boards} today={today} isMobile={isMobile}
+        {zeigeListe && view === 'liste' && filtered.length > 0 && (
+          <AufgabenListe tasks={filtered} boards={boards} today={today} frisch={frisch}
             showBoard={activeBoard === 'all' || activeBoard === 'mine' || activeBoard === 'none'}
-            onOpen={t => setModal({ task: t })}
-            onToggle={t => setTaskStatus(t.id, (t.status === 'done' || t.status === 'archive') ? 'not_started' : 'done')} />
+            onOpen={t => setModal({ task: t })} onToggle={hake} />
         )}
 
-        {/* LIST VIEW */}
-        {zeigeListe && view === 'list' && filtered.length > 0 && (
-          <TaskTable tasks={sortTasks(filtered)} projects={projects} clients={clients} boards={boards} today={today} isMobile={isMobile} navigate={navigate} weatherForecast={weatherForecast}
-            showBoard={activeBoard === 'all' || activeBoard === 'mine' || activeBoard === 'none'}
-            onOpen={t => setModal({ task: t })} onDelete={deleteTask} onCycle={t => cycleStatus(t, setTaskStatus)} />
-        )}
 
         {/* PAPIERKORB */}
         {activeBoard === 'trash' && (
@@ -484,147 +496,84 @@ function TaskCard({ task, projects, clients, boards, today, navigate, weatherFor
   )
 }
 
-/* ─── TODO-LISTE — kompakte Abhak-Ansicht, gruppiert nach Fälligkeit ───────── */
-function TodoList({ tasks, boards, today, isMobile, showBoard, onOpen, onToggle }) {
-  if (tasks.length === 0) return null
 
-  const inWeek = (() => {
-    const d = new Date(today + 'T12:00:00')
-    d.setDate(d.getDate() + 7)
-    return d.toISOString().slice(0, 10)
-  })()
-
-  const groups = [
-    { id: 'overdue', label: 'Überfällig',   color: DANGER },
-    { id: 'today',   label: 'Heute',        color: A },
-    { id: 'week',    label: 'Diese Woche',  color: FG },
-    { id: 'later',   label: 'Später',       color: MUTED },
-    { id: 'nodate',  label: 'Ohne Datum',   color: MUTED },
-    { id: 'done',    label: 'Erledigt',     color: OK },
-  ]
-  function groupOf(t) {
-    if (t.status === 'done' || t.status === 'archive') return 'done'
-    if (!t.due_date) return 'nodate'
-    if (t.due_date < today) return 'overdue'
-    if (t.due_date === today) return 'today'
-    if (t.due_date <= inWeek) return 'week'
-    return 'later'
-  }
-  const byGroup = {}
-  sortTasks(tasks).forEach(t => { (byGroup[groupOf(t)] ??= []).push(t) })
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      {groups.map(g => {
-        const list = byGroup[g.id]
-        if (!list?.length) return null
-        return (
-          <div key={g.id}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, padding: '0 2px' }}>
-              <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: g.color, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: 700 }}>{g.label}</span>
-              <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: MUTED }}>{list.length}</span>
-              <div style={{ flex: 1, height: 1, background: BORDER }} />
-            </div>
-            <div style={{ border: `1px solid ${BORDER}`, borderRadius: 10, overflow: 'hidden' }}>
-              {list.map((t, i) => {
-                const prio = P[t.priority]
-                const done = t.status === 'done' || t.status === 'archive'
-                const board = t.board_id ? boards.find(b => b.id === t.board_id) : null
-                const overdue = g.id === 'overdue'
-                return (
-                  <div key={t.id} onClick={() => onOpen(t)} className="lu-option"
-                    style={{ display: 'flex', alignItems: 'center', gap: 10, padding: isMobile ? '10px 10px' : '9px 12px', background: SURFACE, borderTop: i === 0 ? 'none' : `1px solid ${BORDER}`, cursor: 'pointer', opacity: done ? 0.6 : 1 }}>
-                    <button onClick={e => { e.stopPropagation(); onToggle(t) }} title={done ? 'Als offen markieren' : 'Als erledigt markieren'}
-                      style={{ width: 20, height: 20, borderRadius: 6, flexShrink: 0, border: `1.5px solid ${done ? OK : (prio?.color || BORDER)}`, background: done ? OK : 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#111111', padding: 0 }}>
-                      {done && <Check size={13} strokeWidth={3} />}
-                    </button>
-                    <span title={prio?.label} style={{ width: 6, height: 6, borderRadius: '50%', background: prio?.color || BORDER, flexShrink: 0 }} />
-                    <span style={{ flex: 1, minWidth: 0, fontSize: 13, color: done ? MUTED : FG, textDecoration: done ? 'line-through' : 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.title}</span>
-                    {t.checklist?.length > 0 && (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: t.checklist.every(i2 => i2.done) ? OK : MUTED, flexShrink: 0 }}>
-                        <CheckSquare size={10} />{t.checklist.filter(i2 => i2.done).length}/{t.checklist.length}
-                      </span>
-                    )}
-                    {showBoard && board && !isMobile && (
-                      <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: board.color, flexShrink: 0 }}>{board.emoji} {board.name}</span>
-                    )}
-                    {t.due_date && (
-                      <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: overdue ? DANGER : MUTED, fontWeight: overdue ? 700 : 400, flexShrink: 0 }}>{formatDate(t.due_date)}</span>
-                    )}
-                    {!isMobile && <People ownerId={t.owner_id} collaborators={t.assigned_users} size={18} />}
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        )
-      })}
-    </div>
-  )
+/* ─── LISTE — schlichte Abhak-Liste ────────────────────────────────────────
+   Offene Aufgaben nach Fälligkeit (Überfälliges zuerst, Undatiertes zuletzt).
+   Was in dieser Sitzung abgehakt wurde, bleibt durchgestrichen an seinem Platz
+   stehen, bis die Seite neu geladen wird: ein versehentlicher Haken lässt sich
+   so mit einem zweiten Tipp zurücknehmen. Älteres Erledigtes liegt eingeklappt
+   darunter. */
+function sortNachFaelligkeit(list) {
+  return [...list].sort((a, b) => {
+    if (a.due_date && b.due_date && a.due_date !== b.due_date) return a.due_date.localeCompare(b.due_date)
+    if (a.due_date && !b.due_date) return -1
+    if (!a.due_date && b.due_date) return 1
+    return (PRIO_RANK[a.priority] ?? 9) - (PRIO_RANK[b.priority] ?? 9)
+  })
 }
 
-/* ─── TABLE / LIST ─────────────────────────────────────────────────────────── */
-function TaskTable({ tasks, projects, clients, boards, today, isMobile, navigate, weatherForecast, showBoard, onOpen, onDelete, onCycle }) {
-  if (tasks.length === 0) return null
+function AufgabenListe({ tasks, boards, today, frisch, showBoard, onOpen, onToggle }) {
+  const [zeigeErledigt, setZeigeErledigt] = useState(false)
+  const fertig = t => t.status === 'done' || t.status === 'archive'
+  const oben = sortNachFaelligkeit(tasks.filter(t => !fertig(t) || frisch[t.id]))
+  const erledigt = sortNachFaelligkeit(tasks.filter(t => fertig(t) && !frisch[t.id]))
 
-  if (isMobile) {
+  const zeile = (t, i) => {
+    const done = fertig(t)
+    const board = showBoard && t.board_id ? boards.find(b => b.id === t.board_id) : null
+    const overdue = !done && t.due_date && t.due_date < today
+    const owner = t.owner_id ? findPerson(t.owner_id) : null
+    const wichtig = !done && (t.priority === 'high' || t.priority === 'extreme')
+    const stand = !done && t.status !== 'not_started' ? S[t.status]?.label?.replace(' …', '') : null
+    const angaben = [
+      t.due_date ? (overdue ? `überfällig seit ${formatDate(t.due_date)}` : t.due_date === today ? 'heute fällig' : `fällig ${formatDate(t.due_date)}`) : null,
+      stand,
+      wichtig ? P[t.priority]?.label : null,
+      board?.name,
+      t.checklist?.length > 0 ? `${t.checklist.filter(c => c.done).length} von ${t.checklist.length} Schritten` : null,
+    ].filter(Boolean)
+    // Frisch abgehakt: sagen, wie es sich zurücknehmen lässt (die Meldungsleiste kann keinen Knopf tragen).
+    const hinweis = done && frisch[t.id] ? 'Erledigt. Den Haken noch einmal antippen nimmt es zurück.' : null
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {tasks.map(t => (
-          <TaskCard key={t.id} task={t} projects={projects} clients={clients} boards={boards} today={today} navigate={navigate} weatherForecast={weatherForecast} showBoard={showBoard}
-            onOpen={() => onOpen(t)} onDelete={() => onDelete(t.id)} onCycle={() => onCycle(t)} />
-        ))}
-      </div>
+      <li key={t.id} data-test="aufgabe-zeile" data-erledigt={done ? 'ja' : 'nein'}
+        style={{ display: 'flex', alignItems: 'center', gap: SPACE[1], padding: `${SPACE[1]} ${SPACE[2]}`, background: SURFACE, borderTop: i === 0 ? 'none' : `1px solid ${BORDER}` }}>
+        <button type="button" data-test="aufgabe-haken" aria-pressed={done} onClick={() => onToggle(t)}
+          aria-label={done ? `„${t.title}“ wieder öffnen` : `„${t.title}“ als erledigt abhaken`}
+          title={done ? 'Wieder öffnen' : 'Als erledigt abhaken'} className="lu-tap"
+          style={{ width: 44, height: 44, flexShrink: 0, padding: 0, background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <span aria-hidden="true" style={{ width: 26, height: 26, borderRadius: '50%', border: `2px solid ${done ? OK : 'var(--luma-border-strong)'}`, background: done ? OK : 'transparent', color: 'var(--luma-on-a)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {done && <Check size={16} strokeWidth={3} />}
+          </span>
+        </button>
+        <button type="button" data-test="aufgabe-oeffnen" onClick={() => onOpen(t)} className="lu-option"
+          style={{ flex: 1, minWidth: 0, minHeight: 44, display: 'flex', alignItems: 'center', gap: SPACE[3], padding: `${SPACE[1]} ${SPACE[2]}`, background: 'transparent', border: 'none', borderRadius: RADIUS.md, cursor: 'pointer', textAlign: 'left', fontFamily: "'Geist', sans-serif" }}>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', fontSize: TEXT.md, color: done ? MUTED : FG, textDecoration: done ? 'line-through' : 'none', lineHeight: 1.35, overflowWrap: 'anywhere' }}>{t.title}</span>
+            {(hinweis || angaben.length > 0) && (
+              <span style={{ display: 'block', fontSize: TEXT.sm, color: overdue ? DANGER : MUTED, marginTop: 2, lineHeight: 1.4 }}>{hinweis || angaben.join(' · ')}</span>
+            )}
+          </span>
+          {owner && <Avatar title={`Verantwortlich: ${owner.name}`} initials={owner.initials} color={owner.color} size={26} src={avatarFor(owner.id)} />}
+        </button>
+      </li>
     )
   }
 
+  const UL = { listStyle: 'none', margin: 0, padding: 0, border: `1px solid ${BORDER}`, borderRadius: RADIUS.lg, overflow: 'hidden' }
   return (
-    <div className="lu-scroll-x" style={{ border: `1px solid ${BORDER}`, borderRadius: 8, overflowX: 'auto', overflowY: 'hidden' }}>
-      <div style={{ minWidth: 720 }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '2.2fr 1fr 1fr 0.9fr 1.1fr 0.9fr 40px', gap: 10, padding: '10px 14px', background: SURFACE, borderBottom: `1px solid ${BORDER}`, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-        <span>Aufgabe</span><span>Kunde / Projekt</span><span>Status</span><span>Prio</span><span>Zeitraum</span><span>Team</span><span />
-      </div>
-      {tasks.map(t => {
-        const prio = P[t.priority]
-        const client = clients.find(c => c.id === t.client_id)
-        const project = projects.find(p => p.id === t.project_id)
-        const board = t.board_id ? boards.find(b => b.id === t.board_id) : null
-        const done = t.status === 'done' || t.status === 'archive'
-        const zr = zeitraum(t)
-        const overdue = t.due_date && !done && t.due_date < today
-        const wc = !done ? weatherWarnColor(t, weatherForecast) : null
-        return (
-          <div key={t.id} onClick={() => onOpen(t)} className="lu-option"
-            style={{ display: 'grid', gridTemplateColumns: '2.2fr 1fr 1fr 0.9fr 1.1fr 0.9fr 40px', gap: 10, padding: '11px 14px', borderBottom: `1px solid ${BORDER}`, borderLeft: `3px solid ${prio?.color || BORDER}`, alignItems: 'center' }}>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 500, color: done ? MUTED : FG, textDecoration: t.status === 'archive' ? 'line-through' : 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.title}</div>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 2 }}>
-                {showBoard && board && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: board.color }}>{board.emoji} {board.name}</span>}
-                <LocationLink task={t} navigate={navigate} />
-                {t.checklist?.length > 0 && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: t.checklist.every(i => i.done) ? OK : MUTED }}><CheckSquare size={10} />{t.checklist.filter(i => i.done).length}/{t.checklist.length}</span>}
-              </div>
-            </div>
-            <div style={{ minWidth: 0, fontSize: 11 }}>
-              {client && <div style={{ color: client.color || A, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{client.name}</div>}
-              {project && <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{project.name}</div>}
-            </div>
-            <div>
-              <button onClick={e => { e.stopPropagation(); onCycle(t) }} title="Status weiterschalten"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 8px', borderRadius: 10, background: `${S[t.status]?.color}18`, border: `1px solid ${S[t.status]?.color}40`, color: S[t.status]?.color, cursor: 'pointer', fontFamily: "'Geist Mono', monospace", fontSize: 9 }}>
-                {S[t.status]?.label}
-              </button>
-            </div>
-            <div style={{ fontSize: 11, color: prio?.color }}>{prio?.label}</div>
-            <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: overdue ? DANGER : MUTED, fontWeight: overdue ? 700 : 400, display: 'flex', alignItems: 'center', gap: 4 }}>{zr || '—'}{wc && <AlertTriangle size={10} color={wc} title="Wetterwarnung" />}</div>
-            <div><People ownerId={t.owner_id} collaborators={t.assigned_users} size={22} /></div>
-            <button onClick={e => { e.stopPropagation(); onDelete(t.id) }} title="Löschen" className="lu-btn-danger"
-              style={{ background: 'transparent', border: `1px solid ${BORDER}`, borderRadius: 5, width: 26, height: 26, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Trash2 size={12} />
-            </button>
-          </div>
-        )
-      })}
-      </div>
+    <div data-test="aufgaben-liste" style={{ display: 'flex', flexDirection: 'column', gap: SPACE[3] }}>
+      {oben.length > 0
+        ? <ul style={UL}>{oben.map(zeile)}</ul>
+        : <div style={{ padding: `${SPACE[4]} ${SPACE[3]}`, color: MUTED, fontSize: TEXT.base }}>Alles erledigt. Gerade ist nichts offen.</div>}
+      {erledigt.length > 0 && (
+        <>
+          <button type="button" data-test="aufgaben-erledigt" aria-expanded={zeigeErledigt} onClick={() => setZeigeErledigt(z => !z)} className="lu-btn-ghost lu-tap"
+            style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 44, padding: '0 12px 0 8px', background: 'transparent', border: 'none', borderRadius: RADIUS.md, color: MUTED, cursor: 'pointer', fontSize: TEXT.base, fontFamily: "'Geist', sans-serif" }}>
+            {zeigeErledigt ? <ChevronDown size={16} /> : <ChevronRight size={16} />} Erledigt ({erledigt.length})
+          </button>
+          {zeigeErledigt && <ul style={UL}>{erledigt.map(zeile)}</ul>}
+        </>
+      )}
     </div>
   )
 }
