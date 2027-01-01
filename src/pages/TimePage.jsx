@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from 'react'
-import { Plus, Trash2, Check, Clock, UserX, TrendingUp, FileText, ChevronDown, ChevronUp, Download, Printer, ListOrdered, FileBarChart } from 'lucide-react'
+import { Plus, Trash2, Pencil, Check, Clock, UserX, TrendingUp, FileText, ChevronDown, ChevronUp, Download, Printer, ListOrdered, FileBarChart } from 'lucide-react'
 import { useTime } from '../context/TimeContext.jsx'
 import { useOps } from '../context/OpsContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -82,7 +82,7 @@ function ruleFor(hourRules, uid) {
 }
 
 // ── Log Form ──────────────────────────────────────────────────────────────────
-function LogForm({ onSave, prefill, onClose }) {
+function LogForm({ onSave, prefill, onClose, submitLabel = 'Eintragen' }) {
   const { jobs, projects, chips } = useOps()
   const { myTeamId, isAdmin: darfAlle } = useAuth()
   const isMobile = useIsMobile(560)
@@ -194,7 +194,7 @@ function LogForm({ onSave, prefill, onClose }) {
       <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
         {onClose && <button type="button" onClick={onClose} className="lu-btn-ghost" style={{ padding: '8px 16px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13 }}>Abbrechen</button>}
         <button type="submit" className="lu-btn-primary" style={{ padding: '8px 20px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 500 }}>
-          Eintragen
+          {submitLabel}
         </button>
       </div>
     </form>
@@ -244,7 +244,8 @@ const ENTRY_COLS = [
 ]
 
 function TabEintraege({ onErfassen }) {
-  const { entries, invoices, deleteEntry } = useTime()
+  const { entries, invoices, deleteEntry, updateEntry } = useTime()
+  const [bearbeite, setBearbeite] = useState(null)   // Zeiteintrag im Bearbeiten-Dialog
   const { projects } = useOps()
   const isMobile = useIsMobile(700)
   const [fUser, setFUser] = useState('')
@@ -361,10 +362,16 @@ function TabEintraege({ onErfassen }) {
                     </td>
                     <td style={{ padding: '8px 8px', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 55%, transparent)` }}>
                       {!e.invoice_id && (
+                        <span style={{ display: 'flex', gap: 4 }}>
+                        <button onClick={() => setBearbeite(e)} className="lu-btn-ghost lu-tap-icon" title="Bearbeiten" aria-label="Zeiteintrag bearbeiten"
+                          style={{ width: 24, height: 24, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          <Pencil size={10} />
+                        </button>
                         <button onClick={() => { if (window.confirm('Diesen Zeiteintrag löschen?')) deleteEntry(e.id) }} className="lu-btn-ghost lu-tap-icon" title="Löschen" aria-label="Zeiteintrag löschen"
                           style={{ width: 24, height: 24, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           <Trash2 size={10} />
                         </button>
+                        </span>
                       )}
                     </td>
                   </tr>
@@ -373,6 +380,14 @@ function TabEintraege({ onErfassen }) {
             </tbody>
           </table>
         </div>
+      )}
+      {bearbeite && (
+        <Modal title="Zeiteintrag bearbeiten" onClose={() => setBearbeite(null)} maxWidth={620}>
+          <div style={{ padding: 20 }}>
+            <LogForm prefill={bearbeite} submitLabel="Speichern"
+              onSave={data => updateEntry(bearbeite.id, data)} onClose={() => setBearbeite(null)} />
+          </div>
+        </Modal>
       )}
     </div>
   )
