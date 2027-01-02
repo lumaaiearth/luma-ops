@@ -1,7 +1,8 @@
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useContext, useState, useEffect, useRef } from 'react'
 import { sb, sbUpsert, sbDelete, sbUpdate } from '../lib/supabase.js'
 import { genId } from '../lib/storage.js'
 import { useAuth } from './AuthContext.jsx'
+import { neuesProtokoll, merke, bestaetigt, verworfen, ladeBeginn, mische, raeumeAuf } from '../lib/lokaleAenderungen.js'
 
 // `zuruecknehmen` (optional) stellt die Anzeige auf den Stand vor der Änderung
 // zurück, damit kein nie gespeicherter Eintrag stehen bleibt.
@@ -40,12 +41,28 @@ export function TimeProvider({ children }) {
 
   const { user } = useAuth()
 
+  // Eigene Änderungen an Zeiteinträgen, die ein spät eintreffendes Laden nicht
+  // verlieren darf (siehe src/lib/lokaleAenderungen.js). Ohne das verschwand ein
+  // gerade bestätigter Eintrag wieder, wenn die Antwort auf das Laden vom
+  // Seitenstart erst nach dem Tipp ankam.
+  const eigene = useRef(neuesProtokoll())
+  // Schreibt und hält die Änderung im Protokoll, bis klar ist, ob sie gespeichert wurde.
+  // Scheitert das Schreiben, wird die Anzeige zurückgenommen und eine Meldung gezeigt (dbErr).
+  function schreibe(aenderung, vorgang, zuruecknehmen) {
+    vorgang.then(
+      () => bestaetigt(eigene.current, aenderung),
+      (err) => { verworfen(eigene.current, aenderung); dbErr('time', 'write', zuruecknehmen)(err) },
+    )
+  }
+
   // Lädt bei jedem Wechsel der Anmeldung neu. Früher lief das nur einmal beim
   // Start — vor dem Login kamen 0 Zeilen zurück, und bis zum Neuladen standen
   // dann die Demodaten aus seed.js da.
   useEffect(() => {
     if (!user?.id) { setEntries([]); setInvoices([]); return }
+    let abgeloest = false
     async function load() {
+      const beginn = ladeBeginn(eigene.current)
       try {
         const [eRows, iRows, rRows, cRows, brRows, pcRows] = await Promise.all([
           sb.from('time_entries').select('*').order('date', { ascending: false }),
@@ -59,7 +76,12 @@ export function TimeProvider({ children }) {
         // Demo-Rechnungen aus seed.js da — als wären es echte.
         if (eRows.error) dbErr('time_entries', 'read')(eRows.error)
         if (iRows.error) dbErr('invoices', 'read')(iRows.error)
-        setEntries(eRows.data || [])
+        // Ein inzwischen abgelöstes Laden (anderes Konto) zählt nicht mehr.
+        if (abgeloest) return
+        // Die Antwort ersetzt die Liste nicht blind: Was seit Beginn dieses Ladens
+        // hier angelegt, geändert oder zurückgenommen wurde, bleibt bestehen.
+        setEntries(mische(eRows.data || [], eigene.current, beginn))
+        raeumeAuf(eigene.current, beginn)
         setInvoices(iRows.data || [])
         setHourRules(Object.fromEntries((rRows.data || []).map(r => [r.team_id, r])))
         setCosts(cRows.data || [])
@@ -70,6 +92,7 @@ export function TimeProvider({ children }) {
       }
     }
     load()
+    return () => { abgeloest = true }
   }, [user?.id])
 
   // Realtime
@@ -96,20 +119,20 @@ export function TimeProvider({ children }) {
   function logTime(data) {
     const entry = { ...data, id: genId(), created_at: new Date().toISOString(), invoice_id: null }
     setEntries(prev => [entry, ...prev])
-    sbUpsert('time_entries', [entry]).catch(dbErr('time','write', nimmRaus(setEntries, entry.id)))
+    schreibe(merke(eigene.current, 'neu', entry.id, entry), sbUpsert('time_entries', [entry]), nimmRaus(setEntries, entry.id))
     return entry
   }
 
   function updateEntry(id, changes) {
     const alt = entries.find(e => e.id === id)
     setEntries(prev => prev.map(e => e.id === id ? { ...e, ...changes } : e))
-    sbUpdate('time_entries', id, changes).catch(dbErr('time','write', stelleHer(setEntries, alt)))
+    schreibe(merke(eigene.current, 'aendern', id, changes), sbUpdate('time_entries', id, changes), stelleHer(setEntries, alt))
   }
 
   function deleteEntry(id) {
     const alt = entries.find(e => e.id === id)
     setEntries(prev => prev.filter(e => e.id !== id))
-    sbDelete('time_entries', id).catch(dbErr('time','write', legeZurueck(setEntries, alt)))
+    schreibe(merke(eigene.current, 'weg', id), sbDelete('time_entries', id), legeZurueck(setEntries, alt))
   }
 
   function createInvoice(data) {
