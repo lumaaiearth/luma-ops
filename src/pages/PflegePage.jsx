@@ -1,22 +1,24 @@
 // ────────────────────────────────────────────────────────────────
 // Pflege — Pflegeplanung (docs/PFLEGEPLANUNG_KONZEPT.md, Kap. 6.1)
 // Aufbau nach dem Vorbild professioneller GaLaBau-Software:
-// Objektakte statt Matrix. Tabs:
-//   Standorte  — je Standort: Saison-Fortschritt, Leistungsverzeichnis
-//                (Turnussprache), Einsätze, LV-Versand, Jahresübernahme
-//   Jahresplanung — Zeitachse je Standort (siehe components/JahresTimeline)
-//                = Pflegepause), Fällig-Leiste, Kapazitätsbalken
-//   Abschluss  — Plan/Ist, Kalibrierung, Leistungsnachweis, Restanten
-//   Angebote & Verträge (admin) — Generator + Vertragstext (ALLCURA-Struktur)
+// Objektakte statt Matrix. Die Seite zeigt an; eingetragen wird woanders:
+// Stunden unter Zeiten (am Einsatz), Material in der Abrechnung.
+// Drei Reiter (S18 in KRITIK-RUNDE2.md, vorher sechs):
+//   Standorte  — Start. Je Standort: was ist fällig, Saison-Fortschritt,
+//                Leistungsverzeichnis, Einsätze, LV-Versand, Jahresübernahme
+//   Planung    — Zeitachse je Standort (components/JahresTimeline), darunter
+//                der Abgleich mit dem Google-Kalender (components/PflegeKalender)
+//   Auswertung — Statistik, Plan/Ist, Kalibrierung, Leistungsnachweis,
+//                Restanten; für Admins darunter Angebote & Verträge
 // Daten: pflege_plaene / pflege_aufgaben / pflege_gaenge / angebote.
 // ────────────────────────────────────────────────────────────────
 import { useState, useEffect, useMemo } from 'react'
 import {
   Sprout, Scale, FileText, Plus, Copy, Trash2, Check, Pencil,
   ChevronDown, ChevronRight, CalendarPlus, RotateCcw, RefreshCw,
-  Printer, Mail, ArrowRightCircle, Search, X,
+  Printer, Mail, ArrowRightCircle, Clock,
 } from 'lucide-react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams, useNavigate } from 'react-router-dom'
 import { sb } from '../lib/supabase.js'
 import { useOps } from '../context/OpsContext.jsx'
 import { useTime } from '../context/TimeContext.jsx'
@@ -211,15 +213,33 @@ ____________________________          ____________________________
 Auftraggeber                          Auftragnehmer`
 }
 
+const REITER = [['standorte', 'Standorte'], ['planung', 'Planung'], ['auswertung', 'Auswertung']]
+// Alte Adressen (?tab=…) der sechs früheren Reiter führen an die neue Stelle.
+const REITER_ALT = { erfassung: 'standorte', statistik: 'auswertung', jahresplan: 'planung', kalender: 'planung', angebote: 'auswertung' }
+// … und dort gleich zum passenden Abschnitt.
+const ABSCHNITT_ALT = { kalender: 'pflege-abschnitt-kalender', angebote: 'pflege-abschnitt-angebote' }
+
+function reiterAusAdresse() {
+  const q = new URLSearchParams(window.location.search).get('tab')
+  if (REITER.some(([id]) => id === q)) return { tab: q, alt: null }
+  if (REITER_ALT[q]) return { tab: REITER_ALT[q], alt: q }
+  return { tab: 'standorte', alt: null }
+}
+
 export default function PflegePage() {
   const isMobile = useIsMobile()
   const { projects, clients, jobs, createJobAsync, updateJob, setJobStatus } = useOps()
   const forecast = useWeather()
-  const { entries, hourRules, rates, costRates, costs, logTime, updateEntry, deleteEntry, addCost, deleteCost } = useTime()
+  const { entries, hourRules, rates, costRates, costs, logTime, addCost } = useTime()
+  const navigate = useNavigate()
   const { isAdmin, profile } = useAuth()
 
-  // ?tab=kalender u. Ä. öffnet direkt den Reiter (Verweis aus den Einstellungen)
-  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get('tab') || 'erfassung')
+  // ?tab=planung u. Ä. öffnet direkt den Reiter (Verweis aus den Einstellungen).
+  // Start ist „Standorte“: was ist wo fällig.
+  const [start] = useState(reiterAusAdresse)
+  const [tab, setTab] = useState(start.tab)
+  // Wer über die alte Adresse der Erfassung kommt, erfährt, wohin sie gezogen ist.
+  const [umzugHinweis, setUmzugHinweis] = useState(start.alt === 'erfassung')
   const [plaene, setPlaene] = useState([])
   const [aufgaben, setAufgaben] = useState([])
   const [gaenge, setGaenge] = useState([])
@@ -250,6 +270,14 @@ export default function PflegePage() {
     setLoading(false)
   }
   useEffect(() => { loadAll() }, [])
+
+  // Alte Adresse eines zusammengelegten Reiters: zum Abschnitt rollen
+  useEffect(() => {
+    const id = ABSCHNITT_ALT[start.alt]
+    if (!id || loading) return
+    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }), 80)
+    return () => clearTimeout(t)
+  }, [loading, start.alt])
 
   // Deep-Link aus Offene Aufgaben: /pflege?gang=<id> öffnet den Terminieren-
   // Dialog für genau diesen Gang, sobald die Gänge geladen sind.
@@ -300,7 +328,7 @@ export default function PflegePage() {
   }
 
   // Erledigt-Setzen läuft über die Aufgaben-Checkliste (Restanten, Kap. 6.1):
-  // Unerledigtes wird am Gang markiert und taucht im Abschluss-Tab auf.
+  // Unerledigtes wird am Gang markiert und taucht in der Auswertung auf.
   function markErledigt(gang) {
     setErledigenModal(gang)
   }
@@ -348,7 +376,7 @@ export default function PflegePage() {
     updateGang(gang.id, { kw, jahr: plan ? plan.jahr : jahr, verschoben: true })
   }
 
-  // Einsatz abschließen: Stunden und Material wandern in die Erfassung
+  // Einsatz abschließen: Stunden und Material wandern in die Zeiterfassung
   // (mit job_id verknüpft), danach hakt sich die Kette selbst ab —
   // Gang → Aufgabenkarte → Statistik/Stundenkonten → Leistungsnachweis.
   async function abschliessen(gang, v) {
@@ -620,23 +648,19 @@ export default function PflegePage() {
   }
 
   const totalTage = yearPlans.reduce((s, p) => s + (gaengeByPlan[p.id] || []).filter((g) => g.status !== 'entfallen').length, 0)
-  // Reihenfolge = Arbeitsablauf (Wunsch Malte 08/2026): erst eintragen,
-  // dann auswerten, dann planen. Standorte/Angebote sind Stammdaten-Pflege.
-  const TABS = [['erfassung', 'Erfassung'], ['statistik', 'Statistik'], ['jahresplan', 'Jahresplanung'], ['standorte', 'Standorte'], ['kalender', 'Kalender & Planung'], ...(isAdmin ? [['angebote', 'Angebote & Verträge']] : [])]
-
   return (
     // Gleiche Seitenarchitektur wie ManaPage/Dashboard: zentrierter Container
     // mit Maximalbreite — sonst zerläuft die Seite auf breiten Monitoren.
     <div style={{
       padding: isMobile ? '16px 14px 90px' : '28px 32px',
-      maxWidth: tab === 'jahresplan' && !isMobile ? 'none' : 1080,
+      maxWidth: tab === 'planung' && !isMobile ? 'none' : 1080,
       margin: '0 auto', fontFamily: SANS,
     }}>
       <PageHeader
         title="Pflege" isMobile={isMobile}
         sub={loading || !yearPlans.length ? undefined : `${yearPlans.length} ${yearPlans.length === 1 ? 'Standort' : 'Standorte'} · ${totalTage} Einsatztage · ${hrs(yearPlans.reduce((s, p) => s + planHours(p), 0))} in ${jahr}`}
         actions={
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             {years.length > 1 && (
               <select value={jahr} onChange={(e) => setJahr(Number(e.target.value))} style={{ ...INPUT_STYLE, width: 'auto', padding: '8px 12px' }}>
                 {years.map((y) => <option key={y} value={y}>{y}</option>)}
@@ -647,10 +671,23 @@ export default function PflegePage() {
                 {busyCarry ? 'Übernehme…' : `${jahr + 1} vorbereiten`}
               </Button>
             )}
+            {/* Die Pflege zeigt an. Stunden entstehen unter Zeiten, am Einsatz. */}
+            <Button variant="ghost" icon={Clock} onClick={() => navigate('/time')} data-test="pflege-zu-zeiten">Stunden eintragen</Button>
           </div>
         }
       />
-      <Tabs tabs={TABS} active={tab} onChange={setTab} isMobile={isMobile} />
+      <Tabs tabs={REITER} active={tab} onChange={setTab} isMobile={isMobile} />
+      {umzugHinweis && (
+        <Card padding="12px 16px" accent={INFO} style={{ marginBottom: 14 }}>
+          <div data-test="pflege-umzug" style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <div style={{ flex: 1, minWidth: 220, fontSize: 13, color: FG, lineHeight: 1.5 }}>
+              Die Erfassung ist umgezogen. Stunden trägst du unter „Zeiten“ ein, am schnellsten direkt am Einsatz. Die Pflege zeigt sie in der Auswertung.
+            </div>
+            <Button size="sm" onClick={() => navigate('/time')}>Zu den Zeiten</Button>
+            <Button size="sm" variant="ghost" onClick={() => setUmzugHinweis(false)}>Verstanden</Button>
+          </div>
+        </Card>
+      )}
       {loading ? (
         <ListeLaedt />
       ) : !yearPlans.length && tab === 'standorte' ? (
@@ -661,10 +698,27 @@ export default function PflegePage() {
           action={years.length ? <Button onClick={() => setJahr(years[years.length - 1])}>Zu {years[years.length - 1]} wechseln</Button> : undefined} />
       ) : (
         <>
-          {tab === 'erfassung' && (
-            <TabErfassung {...{ jahr, entries, costs, projects, clients, projById, clientById, jobById, profile, isAdmin, logTime, updateEntry, deleteEntry, addCost, deleteCost }} />
+          {tab === 'standorte' && (
+            <TabStandorte isMobile={isMobile} plans={yearPlans}
+              {...{ jahr, years, aufgabenByPlan, gaengeByPlan, jobById, planLabel, planClientId, planHours, clientById, projById, updatePlan, updateGang, regenerateGaenge, carryOverPlan, markErledigt, onTerminieren: setGangModal, deleteAufgabe, onEditAufgabe: (plan, aufgabe) => setAufgabeModal({ plan, aufgabe }) }} />
           )}
-          {tab === 'statistik' && (
+          {tab === 'planung' && (
+            <>
+              <JahresTimeline
+                plaene={plaene} gaenge={gaenge} jobById={jobById} projById={projById}
+                clientById={clientById} clients={clients} forecast={forecast}
+                onTerminieren={setGangModal} onErledigt={markErledigt}
+                onEntfaellt={entfaellt} onWiederAufnehmen={wiederAufnehmen}
+                onBearbeiten={(job) => setJobEdit(job)}
+                onVerschiebeGang={verschiebeGang} onVerschiebeJob={verschiebeJob} />
+              <section id="pflege-abschnitt-kalender" style={{ maxWidth: 1080, margin: '28px auto 0', scrollMarginTop: 16 }}>
+                <Abschnitt titel="Abgleich mit dem Google-Kalender" />
+                <PflegeKalender {...{ jahr, plaene, gaenge, projects, clients, rates, jobs, isAdmin, planLabel }}
+                  onUebernehmen={kalenderUebernehmen} onZusatz={kalenderZusatz} onTermineSetzen={termineSetzen} />
+              </section>
+            </>
+          )}
+          {tab === 'auswertung' && (
             <>
               <PflegeStatistik plans={yearPlans}
                 {...{ jahr, entries, costs, gaengeByPlan, projById, clientById, hourRules, rates, costRates, isAdmin, planLabel }}
@@ -673,27 +727,14 @@ export default function PflegePage() {
                 <TabStatistik plans={yearPlans}
                   {...{ jahr, entries, jobs, hourRules, gaengeByPlan, planLabel, planHours, projById, updatePlan, updateGang, clients }} />
               </div>
+              {isAdmin && (
+                <section id="pflege-abschnitt-angebote" style={{ marginTop: 28, scrollMarginTop: 16 }}>
+                  <Abschnitt titel="Angebote & Verträge"
+                    aktion={<Button variant="ghost" size="sm" icon={Plus} onClick={() => setOfferModal(true)}>Neues Pflege-Angebot</Button>} />
+                  <TabAngebote {...{ offers, setOffers, clientById }} />
+                </section>
+              )}
             </>
-          )}
-          {tab === 'jahresplan' && (
-            <JahresTimeline
-              plaene={plaene} gaenge={gaenge} jobById={jobById} projById={projById}
-              clientById={clientById} clients={clients} forecast={forecast}
-              onTerminieren={setGangModal} onErledigt={markErledigt}
-              onEntfaellt={entfaellt} onWiederAufnehmen={wiederAufnehmen}
-              onBearbeiten={(job) => setJobEdit(job)}
-              onVerschiebeGang={verschiebeGang} onVerschiebeJob={verschiebeJob} />
-          )}
-          {tab === 'standorte' && (
-            <TabStandorte isMobile={isMobile} plans={yearPlans}
-              {...{ jahr, years, aufgabenByPlan, gaengeByPlan, jobById, planLabel, planClientId, planHours, clientById, projById, updatePlan, updateGang, regenerateGaenge, carryOverPlan, markErledigt, onTerminieren: setGangModal, deleteAufgabe, onEditAufgabe: (plan, aufgabe) => setAufgabeModal({ plan, aufgabe }) }} />
-          )}
-          {tab === 'kalender' && (
-            <PflegeKalender {...{ jahr, plaene, gaenge, projects, clients, rates, jobs, isAdmin, planLabel }}
-              onUebernehmen={kalenderUebernehmen} onZusatz={kalenderZusatz} onTermineSetzen={termineSetzen} />
-          )}
-          {tab === 'angebote' && isAdmin && (
-            <TabAngebote {...{ offers, setOffers, clientById, onNew: () => setOfferModal(true) }} />
           )}
         </>
       )}
@@ -756,273 +797,13 @@ function SaisonBar({ gaenge }) {
   )
 }
 
-/* ─── Tab: Erfassung (ersetzt die Excel-Stundendokumentation) ──
-   Jede Person trägt hier ihre Einsätze ein: Wer, wann, von–bis, wo, was.
-   Stunden werden aus Start/Ende berechnet (überschreibbar). Admins können
-   zusätzlich Material-Ausgaben je Fläche erfassen. Datenbasis ist die
-   zentrale Zeiterfassung (time_entries) — alles fließt automatisch in
-   Statistik, Stundenkonten und Leistungsnachweise. */
+/* ─── Überschrift eines Abschnitts innerhalb eines Reiters ─────── */
 
-function TabErfassung({ jahr, entries, costs, projects, clients, projById, clientById, jobById, profile, isAdmin, logTime, updateEntry, deleteEntry, addCost, deleteCost }) {
-  const people = allPeople()
-  const emptyForm = () => ({
-    typ: 'person', user_id: profile?.team_id || people[0]?.id || '',
-    date: isoToday(), start_time: '', end_time: '', hours: '',
-    amount: '', client_id: '', project_id: '', description: '',
-  })
-  const [form, setForm] = useState(emptyForm)
-  const [editId, setEditId] = useState(null)
-  const [fPerson, setFPerson] = useState('alle')
-  const [fClient, setFClient] = useState('alle')
-  const [fProject, setFProject] = useState('alle')
-  const [fMonat, setFMonat] = useState('alle')
-  const [fTyp, setFTyp] = useState('alle')
-  const [suche, setSuche] = useState('')
-
-  const set = (changes) => setForm((f) => ({ ...f, ...changes }))
-  const autoHours = form.start_time && form.end_time ? hoursFromTimes(form.start_time, form.end_time) : null
-  const effHours = form.hours !== '' ? Number(form.hours) : (autoHours ?? 0)
-  const clientProjects = projects.filter((p) => !form.client_id || p.client_id === form.client_id)
-
-  function submit(e) {
-    e.preventDefault()
-    if (form.typ === 'material') {
-      if (!form.project_id && !form.client_id) return
-      addCost({ project_id: form.project_id || null, date: form.date, description: form.description, amount_net: Number(form.amount) || 0 })
-      setForm(emptyForm()); return
-    }
-    const data = {
-      user_id: form.user_id, project_id: form.project_id || null, job_id: null,
-      date: form.date, hours: round2(effHours), description: form.description,
-      start_time: form.start_time || null, end_time: form.end_time || null,
-    }
-    if (editId) { updateEntry(editId, data); setEditId(null) } else logTime(data)
-    setForm(emptyForm())
-  }
-
-  function editRow(r) {
-    if (r.typ === 'material') return
-    setEditId(r.id)
-    setForm({
-      typ: 'person', user_id: r.user_id || '', date: r.date || isoToday(),
-      start_time: r.start_time || '', end_time: r.end_time || '', hours: String(r.hours ?? ''),
-      amount: '', client_id: projById[r.project_id]?.client_id || '', project_id: r.project_id || '', description: r.description || '',
-    })
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  // Zeilen: Zeiteinträge + (für Admins) Material-Ausgaben des Jahres
-  const rows = useMemo(() => {
-    const zeit = (entries || [])
-      .filter((e) => e.date?.startsWith(String(jahr)))
-      .map((e) => ({ ...e, typ: 'person' }))
-    const mat = isAdmin ? (costs || [])
-      .filter((c) => c.date?.startsWith(String(jahr)))
-      .map((c) => ({ id: c.id, typ: 'material', user_id: null, date: c.date, hours: null, amount: c.amount_net, project_id: c.project_id, description: c.description })) : []
-    const q = suche.trim().toLowerCase()
-    return [...zeit, ...mat]
-      .filter((r) => fTyp === 'alle' || r.typ === fTyp)
-      .filter((r) => fPerson === 'alle' || r.user_id === fPerson)
-      .filter((r) => fClient === 'alle' || projById[r.project_id]?.client_id === fClient)
-      .filter((r) => fProject === 'alle' || r.project_id === fProject)
-      .filter((r) => fMonat === 'alle' || (r.date || '').slice(5, 7) === fMonat)
-      .filter((r) => !q || (r.description || '').toLowerCase().includes(q)
-        || (projById[r.project_id]?.flaeche_code || '').toLowerCase().includes(q))
-      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
-  }, [entries, costs, jahr, fPerson, fClient, fProject, fMonat, fTyp, suche, isAdmin, projById])
-
-  const sumH = rows.reduce((s, r) => s + Number(r.hours || 0), 0)
-  const sumEur = rows.reduce((s, r) => s + Number(r.amount || 0), 0)
-  // Flächen zur Auswahl: an den Auftraggeber-Filter gekoppelt, sonst alle
-  const filterProjects = projects.filter((p) => fClient === 'alle' || p.client_id === fClient)
-  const filterAktiv = fPerson !== 'alle' || fClient !== 'alle' || fProject !== 'alle'
-    || fMonat !== 'alle' || fTyp !== 'alle' || suche.trim() !== ''
-  function filterReset() {
-    setFPerson('alle'); setFClient('alle'); setFProject('alle')
-    setFMonat('alle'); setFTyp('alle'); setSuche('')
-  }
-  const personName = (id) => people.find((p) => p.id === id)?.name || id || '—'
-  const SELECT = { ...INPUT_STYLE, padding: '8px 10px', fontSize: 13 }
-
+function Abschnitt({ titel, aktion }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      {/* Eingabezeile — bewusst nah an der gewohnten Excel-Zeile */}
-      <Card padding="14px 16px" accent={editId ? INFO : undefined}>
-        <SectionLabel style={{ marginBottom: 10 }}>{editId ? 'Eintrag bearbeiten' : 'Neuer Eintrag'}</SectionLabel>
-        <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
-            <div>
-              <label style={LABEL_STYLE}>Name</label>
-              <select value={form.user_id} onChange={(e) => set({ user_id: e.target.value })} style={SELECT} disabled={form.typ === 'material'}>
-                {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-              </select>
-            </div>
-            {isAdmin && (
-              <div>
-                <label style={LABEL_STYLE}>Typ</label>
-                <select value={form.typ} onChange={(e) => set({ typ: e.target.value })} style={SELECT} disabled={!!editId}>
-                  <option value="person">Person</option>
-                  <option value="material">Material</option>
-                </select>
-              </div>
-            )}
-            <div>
-              <label style={LABEL_STYLE}>Datum</label>
-              <DateInput value={form.date} onChange={(v) => set({ date: v })} required />
-            </div>
-            {form.typ === 'person' ? (
-              <>
-                <div>
-                  <label style={LABEL_STYLE}>Start</label>
-                  <input type="time" value={form.start_time} onChange={(e) => set({ start_time: e.target.value })} style={SELECT} />
-                </div>
-                <div>
-                  <label style={LABEL_STYLE}>Ende</label>
-                  <input type="time" value={form.end_time} onChange={(e) => set({ end_time: e.target.value })} style={SELECT} />
-                </div>
-                <div>
-                  <label style={LABEL_STYLE}>Stunden</label>
-                  <input type="number" step="0.25" min="0" value={form.hours}
-                    placeholder={autoHours != null ? String(round2(autoHours)) : '0'}
-                    onChange={(e) => set({ hours: e.target.value })}
-                    style={{ ...SELECT, fontFamily: MONO, textAlign: 'right' }} />
-                </div>
-              </>
-            ) : (
-              <div>
-                <label style={LABEL_STYLE}>Kosten netto (€)</label>
-                <input type="number" step="0.01" min="0" value={form.amount} onChange={(e) => set({ amount: e.target.value })}
-                  style={{ ...SELECT, fontFamily: MONO, textAlign: 'right' }} required />
-              </div>
-            )}
-            <div>
-              <label style={LABEL_STYLE}>Auftraggeber</label>
-              <select value={form.client_id} onChange={(e) => set({ client_id: e.target.value, project_id: '' })} style={SELECT}>
-                <option value="">—</option>
-                {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-            </div>
-            <div>
-              <label style={LABEL_STYLE}>Projektfläche</label>
-              <select value={form.project_id} onChange={(e) => set({ project_id: e.target.value })} style={SELECT}>
-                <option value="">—</option>
-                {clientProjects.map((p) => <option key={p.id} value={p.id}>{p.flaeche_code || p.name}</option>)}
-              </select>
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-            <div style={{ flex: 1 }}>
-              <label style={LABEL_STYLE}>Beschreibung der Tätigkeiten</label>
-              <input value={form.description} onChange={(e) => set({ description: e.target.value })} style={SELECT}
-                placeholder="z. B. Beikräuter entfernen, Rasen mähen, Wege reinigen" />
-            </div>
-            {editId && (
-              <Button type="button" variant="ghost" onClick={() => { setEditId(null); setForm(emptyForm()) }}>Abbrechen</Button>
-            )}
-            <Button type="submit" icon={editId ? Check : Plus}>
-              {editId ? 'Speichern' : 'Eintragen'}{form.typ === 'person' && effHours > 0 ? ` (${round2(effHours).toLocaleString('de-DE')} h)` : ''}
-            </Button>
-          </div>
-        </form>
-      </Card>
-
-      {/* Filter + Summe — die Summe rechnet immer über das Gefilterte */}
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-        <select value={fPerson} onChange={(e) => setFPerson(e.target.value)} style={{ ...SELECT, width: 'auto' }}>
-          <option value="alle">Alle Personen</option>
-          {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
-        <select value={fClient} onChange={(e) => { setFClient(e.target.value); setFProject('alle') }} style={{ ...SELECT, width: 'auto' }}>
-          <option value="alle">Alle Auftraggeber</option>
-          {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
-        <select value={fProject} onChange={(e) => setFProject(e.target.value)} style={{ ...SELECT, width: 'auto' }}>
-          <option value="alle">Alle Flächen</option>
-          {filterProjects.map((p) => <option key={p.id} value={p.id}>{p.flaeche_code || p.name}</option>)}
-        </select>
-        <select value={fMonat} onChange={(e) => setFMonat(e.target.value)} style={{ ...SELECT, width: 'auto' }}>
-          <option value="alle">Ganzes Jahr</option>
-          {MONATE.map((m, i) => (
-            <option key={m} value={String(i + 1).padStart(2, '0')}>{m}</option>
-          ))}
-        </select>
-        {isAdmin && (
-          <select value={fTyp} onChange={(e) => setFTyp(e.target.value)} style={{ ...SELECT, width: 'auto' }}>
-            <option value="alle">Stunden & Material</option>
-            <option value="person">Nur Stunden</option>
-            <option value="material">Nur Material</option>
-          </select>
-        )}
-        <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-          <Search size={13} style={{ position: 'absolute', left: 9, color: MUTED, pointerEvents: 'none' }} />
-          <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Tätigkeit suchen…"
-            style={{ ...SELECT, width: 'auto', minWidth: 170, paddingLeft: 28, paddingRight: suche ? 26 : 10 }} />
-          {suche && (
-            <button type="button" onClick={() => setSuche('')} title="Suche leeren"
-              style={{ position: 'absolute', right: 6, background: 'transparent', border: 'none', color: MUTED, cursor: 'pointer', padding: 2, display: 'flex' }}><X size={12} /></button>
-          )}
-        </div>
-        {filterAktiv && (
-          <Button variant="ghost" icon={RotateCcw} onClick={filterReset} style={{ padding: '5px 10px', fontSize: 12 }}>Zurücksetzen</Button>
-        )}
-        <span style={{ marginLeft: 'auto', fontFamily: MONO, fontSize: 12, color: MUTED }}>
-          {rows.length} {rows.length === 1 ? 'Eintrag' : 'Einträge'} · {hrs(sumH)}{sumEur > 0 ? ` · ${eur(sumEur)}` : ''}
-        </span>
-      </div>
-
-      {/* Detailliste */}
-      <Card padding="6px 16px">
-        <div style={{ overflowX: 'auto' }}>
-          <div style={{ minWidth: 820 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '78px 110px 92px 56px 130px 1fr 64px', gap: 10, padding: '8px 0', borderBottom: `1px solid ${BORDER}` }}>
-              {['Datum', 'Name', 'Zeit', isAdmin ? 'h / €' : 'h', 'Fläche', 'Beschreibung', ''].map((h, i) => (
-                <div key={i} style={{ fontFamily: MONO, fontSize: 10, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', textAlign: i === 3 ? 'right' : 'left' }}>{h}</div>
-              ))}
-            </div>
-            {rows.map((r) => {
-              const proj = projById[r.project_id]
-              const client = clientById[proj?.client_id]
-              return (
-                <div key={`${r.typ}-${r.id}`}
-                  style={{ display: 'grid', gridTemplateColumns: '78px 110px 92px 56px 130px 1fr 64px', gap: 10, padding: '7px 0', borderBottom: `1px solid color-mix(in srgb, ${BORDER} 50%, transparent)`, alignItems: 'baseline' }}>
-                  <div style={{ fontFamily: MONO, fontSize: 11.5, color: FG }}>{r.date ? new Date(r.date + 'T00:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) : '—'}</div>
-                  <div style={{ fontSize: 12.5, color: FG, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {r.typ === 'material' ? <Badge color={INFO}>Material</Badge> : personName(r.user_id)}
-                  </div>
-                  <div style={{ fontFamily: MONO, fontSize: 11, color: MUTED }}>
-                    {r.start_time ? `${r.start_time}–${r.end_time || ''}` : '—'}
-                  </div>
-                  <div style={{ fontFamily: MONO, fontSize: 11.5, color: FG, textAlign: 'right' }}>
-                    {r.typ === 'material' ? eur(r.amount) : round2(Number(r.hours || 0)).toLocaleString('de-DE')}
-                  </div>
-                  <div style={{ fontSize: 12, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={`${client?.name || ''} ${proj?.name || ''}`}>
-                    {proj ? (proj.flaeche_code || proj.name) : '—'}
-                  </div>
-                  <div style={{ fontSize: 12.5, color: FG, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={r.description || ''}>
-                    {r.job_id && jobById?.[r.job_id] && (
-                      <span title="Beim Abschluss eines Einsatzes erfasst"
-                        style={{ fontFamily: MONO, fontSize: 9, color: A, background: `color-mix(in srgb, ${A} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${A} 30%, transparent)`, padding: '1px 5px', borderRadius: 4, marginRight: 6 }}>
-                        Einsatz
-                      </span>
-                    )}
-                    {r.description || <span style={{ color: MUTED }}>—</span>}
-                  </div>
-                  <div style={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
-                    {r.typ === 'person' && (
-                      <button type="button" onClick={() => editRow(r)} title="Bearbeiten"
-                        style={{ background: 'transparent', border: 'none', color: MUTED, cursor: 'pointer', padding: 3 }}><Pencil size={13} /></button>
-                    )}
-                    <button type="button" title="Löschen"
-                      onClick={() => { if (window.confirm('Eintrag löschen?')) (r.typ === 'material' ? deleteCost(r.id) : deleteEntry(r.id)) }}
-                      style={{ background: 'transparent', border: 'none', color: MUTED, cursor: 'pointer', padding: 3 }}><Trash2 size={13} /></button>
-                  </div>
-                </div>
-              )
-            })}
-            {!rows.length && <div style={{ padding: '18px 0', fontSize: 13, color: MUTED }}>Noch keine Einträge in {jahr}. Sie erscheinen hier, sobald du oben Stunden einträgst oder einen Einsatz abschließt.</div>}
-          </div>
-        </div>
-      </Card>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
+      <h2 style={{ fontSize: 16, fontWeight: 600, color: FG, margin: 0, flex: 1, minWidth: 0 }}>{titel}</h2>
+      {aktion}
     </div>
   )
 }
@@ -1264,7 +1045,7 @@ function TabStandorte({ isMobile, plans, jahr, aufgabenByPlan, gaengeByPlan, job
                   <span style={{ fontFamily: MONO, fontSize: 10, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.12em', marginLeft: 8 }}>Kalibrierung ×</span>
                   <input type="number" step="0.05" min="0.1" max="5" value={Number(p.kalib_faktor) || 1}
                     onChange={(e) => updatePlan(p.id, { kalib_faktor: Number(e.target.value) || 1 })}
-                    title="Ist/Plan-Faktor für Folgeangebote — händisch oder im Abschluss-Tab übernehmen"
+                    title="Ist/Plan-Faktor für Folgeangebote — händisch oder in der Auswertung übernehmen"
                     style={{ ...INPUT_STYLE, width: 68, padding: '4px 8px', fontFamily: MONO, fontSize: 12, textAlign: 'right' }} />
                   <Button variant="ghost" icon={ArrowRightCircle} style={{ marginLeft: 'auto', padding: '4px 10px', fontSize: 12 }}
                     title={`LV + Kalibrierung nach ${jahr + 1} kopieren, Einsätze neu erzeugen`}
@@ -1374,7 +1155,7 @@ function ErledigenModal({ gang, label, job, profil, onClose, onSubmit }) {
         {/* 1 — Was wurde geschafft */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <SectionLabel>Aufgaben</SectionLabel>
-          <div style={{ fontSize: 12.5, color: MUTED }}>Nicht Abgehaktes bleibt als „offen" stehen und taucht im Abschluss-Tab auf.</div>
+          <div style={{ fontSize: 12.5, color: MUTED }}>Nicht Abgehaktes bleibt als „offen“ stehen und taucht in der Auswertung auf.</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {items.map((a, i) => (
               <label key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', fontSize: 13, color: FG }}>
@@ -1392,7 +1173,7 @@ function ErledigenModal({ gang, label, job, profil, onClose, onSubmit }) {
           )}
         </div>
 
-        {/* 2 — Zeiten: wandern direkt in die Erfassung, verknüpft mit dem Einsatz */}
+        {/* 2 — Zeiten: wandern direkt in die Zeiterfassung, verknüpft mit dem Einsatz */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <SectionLabel>Stunden</SectionLabel>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
@@ -1923,7 +1704,7 @@ function lvTextForPlan(plan, aufgabenByPlan) {
     .join('\n')
 }
 
-function TabAngebote({ offers, setOffers, clientById, onNew }) {
+function TabAngebote({ offers, setOffers, clientById }) {
   const [copied, setCopied] = useState(null)
 
   function setStatus(id, status) {
@@ -1946,9 +1727,6 @@ function TabAngebote({ offers, setOffers, clientById, onNew }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div>
-        <Button icon={Plus} onClick={onNew}>Neues Pflege-Angebot</Button>
-      </div>
       {!offers.length && (
         <EmptyState icon={FileText} title="Noch keine Angebote"
           hint="Angebote werden aus den Pflegeplänen generiert — Stunden × Kalibrierung × Stundensatz, als Pauschale formuliert. Aus einem angenommenen Angebot entsteht der Vertragstext." />

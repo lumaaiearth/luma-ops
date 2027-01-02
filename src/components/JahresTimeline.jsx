@@ -446,17 +446,17 @@ export default function JahresTimeline({
           color: FG, cursor: 'pointer', fontSize: 12.5, fontFamily: 'inherit', fontWeight: 500, flexShrink: 0,
         }}>Heute</button>
         <div style={{ display: 'flex', border: `1px solid ${BORDER}`, borderRadius: 8, overflow: 'hidden', flexShrink: 0 }}>
-          <button onClick={() => scroller.current?.scrollBy({ left: -420, behavior: 'smooth' })}
+          <button aria-label="Früher" onClick={() => scroller.current?.scrollBy({ left: -420, behavior: 'smooth' })}
             style={{ padding: '6px 9px', background: SURFACE, border: 'none', borderRight: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', display: 'flex' }}><ChevronLeft size={15} /></button>
-          <button onClick={() => scroller.current?.scrollBy({ left: 420, behavior: 'smooth' })}
+          <button aria-label="Später" onClick={() => scroller.current?.scrollBy({ left: 420, behavior: 'smooth' })}
             style={{ padding: '6px 9px', background: SURFACE, border: 'none', color: MUTED, cursor: 'pointer', display: 'flex' }}><ChevronRight size={15} /></button>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 2, border: `1px solid ${BORDER}`, borderRadius: 8, background: SURFACE, padding: 2, flexShrink: 0 }}>
-          <button onClick={() => setZoom((z) => Math.max(0, z - 1))} disabled={zoom === 0}
+          <button aria-label="Verkleinern" onClick={() => setZoom((z) => Math.max(0, z - 1))} disabled={zoom === 0}
             style={{ padding: '4px 7px', background: 'transparent', border: 'none', color: zoom === 0 ? BORDER : MUTED, cursor: zoom === 0 ? 'default' : 'pointer', display: 'flex' }}><ZoomOut size={14} /></button>
           {!kompakt && <span style={{ fontFamily: MONO, fontSize: 10.5, color: MUTED, minWidth: 44, textAlign: 'center' }}>{ZOOMS[zoom].label}</span>}
-          <button onClick={() => setZoom((z) => Math.min(ZOOMS.length - 1, z + 1))} disabled={zoom === ZOOMS.length - 1}
+          <button aria-label="Vergrößern" onClick={() => setZoom((z) => Math.min(ZOOMS.length - 1, z + 1))} disabled={zoom === ZOOMS.length - 1}
             style={{ padding: '4px 7px', background: 'transparent', border: 'none', color: zoom === ZOOMS.length - 1 ? BORDER : MUTED, cursor: zoom === ZOOMS.length - 1 ? 'default' : 'pointer', display: 'flex' }}><ZoomIn size={14} /></button>
         </div>
 
@@ -796,7 +796,7 @@ export default function JahresTimeline({
                 cursor: 'pointer', fontSize: 12, fontFamily: 'inherit',
               }}><Trash2 size={13} />Entfernen</button>
           )}
-          <button onClick={() => setPopoverId(null)} style={{ background: 'transparent', border: 'none', color: MUTED, cursor: 'pointer', display: 'flex', padding: 4 }}><X size={15} /></button>
+          <button aria-label="Schließen" onClick={() => setPopoverId(null)} style={{ background: 'transparent', border: 'none', color: MUTED, cursor: 'pointer', display: 'flex', padding: 4 }}><X size={15} /></button>
         </div>
       )}
     </div>
