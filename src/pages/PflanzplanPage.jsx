@@ -4,7 +4,7 @@
 // Projekt in den Planer und sichert jeden Stand, den er zurückmeldet.
 import { useEffect, useRef, useState } from 'react'
 import { Plus, ArrowLeft, Trash2, FileText, Map } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { Button, PageHeader, EmptyState } from '../components/ui.jsx'
 import { projekteLaden, projektLaden, projektSichern, projektLoeschen, neueId } from '../lib/pflanzprojekte.js'
@@ -17,7 +17,11 @@ export default function PflanzplanPage() {
   const { user } = useAuth() || {}
   const [liste, setListe] = useState(null)
   const [lokal, setLokal] = useState(false)
-  const [offen, setOffen] = useState(null)        // { id, projekt } – im Planer geöffnet
+  const ort = useLocation()
+  const [offen, setOffen] = useState(() => {      // { id, projekt } – im Planer geöffnet
+    const neu = ort.state?.neuerPflanzplan
+    return neu ? { id: null, projekt: neu.projekt || null, neu: true } : null
+  })
   const [fehler, setFehler] = useState('')
   const [loeschen, setLoeschen] = useState(null)
   const rahmen = useRef(null)
@@ -29,6 +33,13 @@ export default function PflanzplanPage() {
     projekteLaden().then(r => { if (!weg) { setListe(r.liste); setLokal(r.lokal) } }).catch(e => { if (!weg) { setFehler(e.message); setListe([]) } })
     return () => { weg = true }
   }, [runde])
+
+  // Übergabe aus BIOME™ („In Florales™ planen“ im Detailfeld einer Fläche):
+  // sofort ein neuer Pflanzplan im Planer, benannt nach der Fläche. Der Zustand
+  // der Adresse wird danach geleert, damit Neuladen nicht noch einen anlegt.
+  useEffect(() => {
+    if (ort.state?.neuerPflanzplan) navigate(ort.pathname, { replace: true, state: null })
+  }, [ort.state, ort.pathname, navigate])
 
   const oeffnen = async id => {
     setFehler('')
