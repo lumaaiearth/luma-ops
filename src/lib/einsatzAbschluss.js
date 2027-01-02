@@ -1,10 +1,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Einsatz abschließen: Vorschlag der Stunden je Person
+// Einsatz abschließen: Vorschlag der Stunden je Person, der Zeiteintrag und
+// die Frage, wer noch fehlt.
 //
 // Reine Logik ohne React, geprüft mit scripts/test-einsatz-abschluss.mjs.
-// Der Dialog (src/components/EinsatzAbschliessen.jsx) bucht damit die Zeit
-// direkt auf den Einsatz (time_entries.job_id) — der Weg, über den Plan/Ist,
-// Stundenkonten und der Leistungsnachweis überhaupt erst Daten bekommen.
+// Es gibt einen Weg, einen Einsatz zu schließen: Stunden mit Bezug auf den
+// Einsatz buchen (time_entries.job_id) und ihn auf „erledigt“ setzen. Ihn
+// gehen der Dialog (src/components/EinsatzAbschliessen.jsx, für alle auf
+// einmal) und „Stunden bestätigen“ auf der Zeiten-Seite (jede Person für
+// sich; erledigt ist der Einsatz, sobald niemand mehr fehlt).
 // ─────────────────────────────────────────────────────────────────────────────
 
 const viertel = (h) => Math.round(h * 4) / 4
@@ -49,4 +52,41 @@ export function vorschlagStunden(job, gebucht = []) {
     v[p] = rest > 0 ? rest : ''
   }
   return v
+}
+
+/**
+ * Der Zeiteintrag einer Person auf einen Einsatz. Die Uhrzeiten des Einsatzes
+ * gehen nur mit, wenn die gebuchten Stunden zu ihnen passen.
+ *
+ * @param {object} job
+ * @param {string} person            Kennung, unter der die Person eingeteilt ist
+ * @param {number|string} stunden
+ * @param {{datum?: string, taetigkeit?: string}} [angaben]
+ */
+export function zeiteintrag(job, person, stunden, { datum, taetigkeit } = {}) {
+  const h = Number(stunden)
+  const passt = dauerStunden(job.start_time, job.end_time) === h
+  return {
+    user_id: person, project_id: job.project_id || null, job_id: job.id,
+    date: datum || job.date, hours: h,
+    description: (taetigkeit || '').trim() || job.title || 'Einsatz',
+    start_time: passt ? job.start_time : null, end_time: passt ? job.end_time : null,
+  }
+}
+
+/**
+ * Wer von den Eingeteilten hat noch keine Stunden auf den Einsatz gebucht?
+ *
+ * @param {object} job          Einsatz (id, assigned_users)
+ * @param {object[]} eintraege  Zeiteinträge (job_id, user_id, hours)
+ * @returns {string[]} Kennungen in der Reihenfolge der Einteilung
+ */
+export function fehltNoch(job, eintraege = []) {
+  const hat = new Set((eintraege || []).filter((e) => e.job_id === job?.id && Number(e.hours) > 0).map((e) => e.user_id))
+  return (job?.assigned_users || []).filter((p) => !hat.has(p))
+}
+
+/** Erledigt ist ein Einsatz, wenn jemand eingeteilt ist und alle Eingeteilten Stunden gebucht haben. */
+export function alleBestaetigt(job, eintraege = []) {
+  return (job?.assigned_users || []).length > 0 && fehltNoch(job, eintraege).length === 0
 }

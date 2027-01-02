@@ -1,4 +1,5 @@
-// Abrechnung: eigener Bereich der Zeiten-Seite, nur für die Geschäftsführung.
+// Abrechnung gegenüber Kunden: Abschnitt der Seite „Abrechnung“
+// (src/pages/AbrechnungPage.jsx), nur für die Geschäftsführung.
 import { useState } from 'react'
 import { Plus, Trash2, Check, FileText, Download, Printer, FileBarChart } from 'lucide-react'
 import { useTime } from '../../context/TimeContext.jsx'

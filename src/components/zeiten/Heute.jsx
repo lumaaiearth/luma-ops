@@ -1,6 +1,9 @@
 // Startansicht von „Zeiten“: die eigenen Einsätze von heute und noch
 // unbestätigte der letzten Tage. Die geplante Dauer ist vorbelegt, ein Tipp
-// bucht sie. Das freie Formular liegt hinter „Anderen Eintrag erfassen“.
+// bucht sie. Haben alle Eingeteilten bestätigt, ist der Einsatz erledigt
+// (derselbe Abschluss wie im Dialog „Einsatz abschließen“); bis dahin steht
+// dabei, auf wen er wartet. Das freie Formular liegt hinter „Anderen Eintrag
+// erfassen“.
 import { useEffect, useMemo, useState } from 'react'
 import { Check, Minus, Plus, CalendarCheck, X } from 'lucide-react'
 import { useTime } from '../../context/TimeContext.jsx'
@@ -9,7 +12,8 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { SURFACE, BORDER, FG, MUTED, OK, WARN, SPACE, RADIUS, TEXT, tint } from '../../lib/theme.js'
 import { Button, EmptyState, SectionLabel, INPUT_STYLE } from '../ui.jsx'
 import { isoToday, weekStart, getWeekDays } from '../../lib/storage.js'
-import { meineEinsaetze, eintragFuer } from './einsaetze.js'
+import { meineEinsaetze, eintragFuer, statusNachBestaetigung, aufzaehlung } from './einsaetze.js'
+import { findPerson } from '../../lib/people.js'
 import { zahl, stunden, parseStunden, schritt, tagName } from './format.js'
 import LogForm from './LogForm.jsx'
 
@@ -30,7 +34,7 @@ function useTestEinsaetze() {
     })
     return () => { weg = true }
   }, [])
-  return jobs
+  return [jobs, setJobs]
 }
 
 const uhr = (t) => (t || '').slice(0, 5)
@@ -42,6 +46,10 @@ function Zeile({ zeile, projekt, heute, isMobile, onBestaetigen, onZuruecknehmen
   const titel = job.title || 'Einsatz'
   const zeit = job.start_time && job.end_time ? `${uhr(job.start_time)}–${uhr(job.end_time)} Uhr` : null
   const abgerechnet = gebucht.some(e => e.invoice_id)
+  // Nach dem eigenen Bestätigen: Ist der Einsatz damit erledigt, oder auf wen wartet er noch?
+  const stand = zeile.erledigt ? 'Einsatz erledigt'
+    : zeile.fehlt.length ? `wartet auf ${aufzaehlung(zeile.fehlt.map(id => findPerson(id)?.name || 'eine weitere Person'))}`
+    : null
 
   const angaben = [
     zeile.istHeute ? null : tagName(job.date, heute),
@@ -70,8 +78,11 @@ function Zeile({ zeile, projekt, heute, isMobile, onBestaetigen, onZuruecknehmen
 
       {bestaetigt ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: SPACE[3], justifyContent: 'space-between' }}>
-          <span data-test="zeiten-bestaetigt" style={{ display: 'inline-flex', alignItems: 'center', gap: SPACE[2], fontSize: TEXT.base, fontWeight: 500, color: OK }}>
-            <Check size={16} /> {stunden(summe)} bestätigt
+          <span style={{ display: 'flex', flexDirection: 'column', alignItems: isMobile ? 'flex-start' : 'flex-end', gap: 2 }}>
+            <span data-test="zeiten-bestaetigt" style={{ display: 'inline-flex', alignItems: 'center', gap: SPACE[2], fontSize: TEXT.base, fontWeight: 500, color: OK }}>
+              <Check size={16} /> {stunden(summe)} bestätigt
+            </span>
+            {stand && <span data-test="zeiten-stand" style={{ fontSize: TEXT.sm, color: MUTED }}>{stand}</span>}
           </span>
           {!abgerechnet && (
             <Button variant="ghost" size="sm" onClick={() => onZuruecknehmen(zeile)}>Zurücknehmen</Button>
@@ -110,9 +121,9 @@ function Zeile({ zeile, projekt, heute, isMobile, onBestaetigen, onZuruecknehmen
 
 export default function Heute({ isMobile, onEintraege }) {
   const { entries, logTime, deleteEntry } = useTime()
-  const { jobs, projects } = useOps()
+  const { jobs, projects, setJobStatus } = useOps()
   const { user, myTeamId, isAdmin } = useAuth()
-  const testJobs = useTestEinsaetze()
+  const [testJobs, setTestJobs] = useTestEinsaetze()
   const heute = isoToday()
   const [formOffen, setFormOffen] = useState(false)
   const [gespeichert, setGespeichert] = useState(false)
@@ -129,11 +140,21 @@ export default function Heute({ isMobile, onEintraege }) {
   const wochenSumme = entries.filter(e => ich.includes(e.user_id) && woche.includes(e.date))
     .reduce((s, e) => s + Number(e.hours || 0), 0)
 
+  // Einsätze aus den Testdaten kennt die Datenbank nicht: ihr Status ändert sich nur hier.
+  function setzeStatus(job, status) {
+    if (testJobs.some(j => j.id === job.id)) setTestJobs(liste => liste.map(j => j.id === job.id ? { ...j, status } : j))
+    else setJobStatus(job.id, status)
+  }
   function bestaetigen(zeile, h) {
-    logTime(eintragFuer(zeile, h))
+    const eintrag = logTime(eintragFuer(zeile, h))
+    const status = statusNachBestaetigung(zeile.job, [...entries, eintrag])
+    if (status) setzeStatus(zeile.job, status)
   }
   function zuruecknehmen(zeile) {
-    zeile.gebucht.filter(e => !e.invoice_id).forEach(e => deleteEntry(e.id))
+    const weg = zeile.gebucht.filter(e => !e.invoice_id)
+    weg.forEach(e => deleteEntry(e.id))
+    const status = statusNachBestaetigung(zeile.job, entries.filter(e => !weg.includes(e)), true)
+    if (status) setzeStatus(zeile.job, status)
   }
   function speichern(daten) {
     logTime(daten)

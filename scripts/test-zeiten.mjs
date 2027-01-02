@@ -2,7 +2,7 @@
 //
 //   node scripts/test-zeiten.mjs
 import { zahl, stunden, parseZahl, parseStunden, schritt, mehrzahl, tagName } from '../src/components/zeiten/format.js'
-import { meineEinsaetze, eintragFuer } from '../src/components/zeiten/einsaetze.js'
+import { meineEinsaetze, eintragFuer, statusNachBestaetigung, aufzaehlung } from '../src/components/zeiten/einsaetze.js'
 
 let ok = 0, fehler = 0
 function pruefe(bedingung, text) {
@@ -48,6 +48,29 @@ pruefe(!meineEinsaetze({ jobs, entries: [{ id: 'e3', job_id: 'a', user_id: 'anse
 const e = eintragFuer(z[0], 4.5)
 pruefe(e.user_id === 'jona' && e.job_id === 'a' && e.project_id === 'p1' && e.date === heute && e.hours === 4.5 && e.start_time === '08:00', 'Eintrag trägt Person, Einsatz, Projekt, Tag und Uhrzeiten')
 pruefe(eintragFuer(z[0], 5).start_time === null, 'abweichende Stunden → Uhrzeiten des Plans gehen nicht mit')
+
+// „Stunden bestätigen“ schließt den Einsatz ab, sobald alle Eingeteilten bestätigt haben
+const allein = { id: 's', date: heute, assigned_users: ['jona'], status: 'planned' }
+const zuZweit = { id: 't', date: heute, assigned_users: ['jona', 'anselm'], status: 'planned' }
+const vonJona = { id: 'b1', job_id: 't', user_id: 'jona', hours: 4 }
+const vonAnselm = { id: 'b2', job_id: 't', user_id: 'anselm', hours: 4 }
+pruefe(statusNachBestaetigung(allein, [{ job_id: 's', user_id: 'jona', hours: 3 }]) === 'done', 'allein eingeteilt: bestätigen schließt sofort ab')
+pruefe(statusNachBestaetigung(zuZweit, [vonJona]) === null, 'zu zweit: nach der ersten Bestätigung bleibt der Einsatz offen')
+pruefe(statusNachBestaetigung(zuZweit, [vonJona, vonAnselm]) === 'done', 'zu zweit: nach der zweiten Bestätigung ist er erledigt')
+pruefe(statusNachBestaetigung({ ...zuZweit, status: 'in_progress' }, [vonJona, vonAnselm]) === 'done', 'auch ein laufender Einsatz wird abgeschlossen')
+pruefe(statusNachBestaetigung({ ...zuZweit, status: 'done' }, [vonJona]) === null, 'schon über den Dialog geschlossen: eine einzelne Bestätigung öffnet ihn nicht wieder')
+pruefe(statusNachBestaetigung({ ...zuZweit, status: 'cancelled' }, [vonJona, vonAnselm]) === null && statusNachBestaetigung({ ...zuZweit, status: 'archived' }, [vonJona, vonAnselm]) === null, 'abgesagt oder im Archiv: bleibt')
+pruefe(statusNachBestaetigung({ ...zuZweit, status: 'done' }, [vonAnselm], true) === 'planned', 'Zurücknehmen öffnet einen erledigten Einsatz wieder')
+pruefe(statusNachBestaetigung(zuZweit, [vonAnselm], true) === null, 'Zurücknehmen an einem offenen Einsatz ändert den Status nicht')
+pruefe(statusNachBestaetigung({ ...allein, status: 'done' }, [], true) === 'planned', 'allein: Zurücknehmen macht auch das Erledigt rückgängig')
+
+const wartet = meineEinsaetze({ jobs: [zuZweit], entries: [vonJona], ich: ['jona'], heute })[0]
+pruefe(wartet.bestaetigt && wartet.fehlt.join() === 'anselm' && !wartet.erledigt, 'nach meiner Bestätigung: wartet auf Anselm')
+const vorher = meineEinsaetze({ jobs: [zuZweit], entries: [], ich: ['jona'], heute })[0]
+pruefe(vorher.fehlt.join() === 'anselm', 'ich selbst stehe nie in „wartet auf“')
+const fertig = meineEinsaetze({ jobs: [{ ...zuZweit, status: 'done' }], entries: [vonJona, vonAnselm], ich: ['jona'], heute })[0]
+pruefe(fertig.erledigt && fertig.fehlt.length === 0, 'alle bestätigt und geschlossen: erledigt, niemand fehlt')
+pruefe(aufzaehlung(['Jona']) === 'Jona' && aufzaehlung(['Jona', 'Anselm']) === 'Jona und Anselm' && aufzaehlung(['Jona', 'Anselm', 'Felix']) === 'Jona, Anselm und Felix', 'Namen als Aufzählung')
 
 console.log(`\n═══ Zeiten: ${ok} bestanden, ${fehler} fehlgeschlagen ═══`)
 process.exit(fehler ? 1 : 0)

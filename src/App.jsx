@@ -17,6 +17,7 @@ import { outboxCount } from './lib/outbox.js'
 // Code-Splitting: schwere/selten genutzte Seiten erst bei Bedarf laden
 // (holt Leaflet/GeoTIFF/Recharts aus dem Start-Bundle → schnellerer Erststart)
 const TimePage         = lazy(() => import('./pages/TimePage.jsx'))
+const AbrechnungPage   = lazy(() => import('./pages/AbrechnungPage.jsx'))
 const MapPage          = lazy(() => import('./pages/MapPage.jsx'))
 const StammdatenPage   = lazy(() => import('./pages/StammdatenPage.jsx'))
 const TasksPage        = lazy(() => import('./pages/TasksPage.jsx'))
@@ -152,6 +153,8 @@ function AppRoutes() {
       <Route path="/team" element={<Protected><TeamPage /></Protected>} />
       <Route path="/team/:id" element={<Protected><TeamMemberPage /></Protected>} />
       <Route path="/time" element={<Protected><TimePage /></Protected>} />
+      {/* Abrechnung: eigener Punkt, nur für die Geschäftsführung (die Seite weist alle anderen ab) */}
+      <Route path="/abrechnung" element={<Protected><AbrechnungPage /></Protected>} />
       <Route path="/map" element={<Protected><BiomeBaeumePage /></Protected>} />
       {/* Die nackte Karte ohne BIOME-Rahmen bleibt erreichbar — /earth nutzt
           sie als Vollbild-Fenster. */}

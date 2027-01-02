@@ -9,6 +9,7 @@
 // Varianten (localStorage `luma_abnahme_zeiten`):
 //   (leer)   das Testkonto hat heute einen Einsatz und einen offenen von gestern
 //   'ohne'   keine Einsätze
+//   'team'   der Einsatz von heute ist mit Jona zusammen (wartet nach dem Bestätigen auf Jona)
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const plus = (heute, tage) => { const d = new Date(heute); d.setDate(d.getDate() + tage); return d }
@@ -23,7 +24,7 @@ export function zeitenFixture(heute = new Date(), variante = '') {
       {
         id: 'test-einsatz-heute', title: 'Pflegegang', job_type: 'pflege', project_id: 'test-nord',
         date: iso(heute), start_time: '08:00', end_time: '12:30', planned_hours: null,
-        assigned_users: [TESTKONTO], status: 'planned',
+        assigned_users: variante === 'team' ? [TESTKONTO, 'jona'] : [TESTKONTO], status: 'planned',
       },
       {
         id: 'test-einsatz-gestern', title: 'Rückschnitt Hecke', job_type: 'pflege', project_id: 'test-sued',
