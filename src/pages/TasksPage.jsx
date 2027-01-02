@@ -6,7 +6,8 @@ import { useWeather } from '../context/WeatherContext.jsx'
 import { getWeatherForDate, STATUS_COLOR } from '../lib/weather.js'
 import { A, SURFACE, BORDER, FG, MUTED, BG, A06, OK, DANGER, SPACE, RADIUS, TEXT } from '../lib/theme.js'
 import { Avatar, Button, EmptyState, ListeLaedt } from '../components/ui.jsx'
-import { TASK_STATUSES, TASK_PRIORITIES, TASK_EFFORTS, TASK_TYPES } from '../data/seed.js'
+import { TASK_STATUSES, TASK_ARCHIV, TASK_PRIORITIES, TASK_EFFORTS, TASK_TYPES } from '../data/seed.js'
+import { aufgabenStatus, naechsterStatus } from '../lib/aufgabenStatus.js'
 import { findPerson, peopleForIds, avatarFor } from '../lib/people.js'
 import { isoToday, formatDate } from '../lib/storage.js'
 import TaskModal from '../components/TaskModal.jsx'
@@ -24,12 +25,12 @@ function weatherWarnColor(task, forecast) {
 }
 
 const byId = arr => Object.fromEntries(arr.map(x => [x.id, x]))
-const S = byId(TASK_STATUSES)
 const P = byId(TASK_PRIORITIES)
 const E = byId(TASK_EFFORTS)
 const T = byId(TASK_TYPES)
 const PRIO_RANK = { extreme: 0, high: 1, medium: 2, low: 3 }
-const BOARD_STATUSES = TASK_STATUSES.filter(s => s.id !== 'archive')
+// Das Board hat drei Spalten; das Archiv kommt nur mit „Archiv zeigen“ als vierte dazu.
+const MIT_ARCHIV = [...TASK_STATUSES, TASK_ARCHIV]
 
 function sortTasks(list) {
   return [...list].sort((a, b) => {
@@ -127,6 +128,7 @@ export default function TasksPage() {
   function filterZurueck() { setFClient('all'); setFProject('all'); setFAssignee('all') }
   const filterZahl = [fClient, fProject, fAssignee].filter(f => f !== 'all').length + (showArchive ? 1 : 0)
   const ueberfaellig = scoped.filter(t => isOpen(t) && t.due_date && t.due_date < today).length
+  const wartend = scoped.filter(t => t.status === 'waiting').length
 
   function hake(t) {
     const fertig = t.status === 'done' || t.status === 'archive'
@@ -219,7 +221,7 @@ export default function TasksPage() {
                   : 'Offene Aufgaben'}
               </h1>
               <div style={{ fontFamily: "'Geist Mono', monospace", fontSize: 11, color: MUTED, marginTop: 2 }}>
-                {activeBoard === 'trash' ? `${deletedTasks.length} gelöscht` : ganzLeer || laedt ? '' : `${scoped.filter(isOpen).length} offen${ueberfaellig > 0 ? ` · ${ueberfaellig} überfällig` : ''}`}
+                {activeBoard === 'trash' ? `${deletedTasks.length} gelöscht` : ganzLeer || laedt ? '' : `${scoped.filter(isOpen).length} offen${wartend > 0 ? `, davon ${wartend} wartet` : ''}${ueberfaellig > 0 ? ` · ${ueberfaellig} überfällig` : ''}`}
               </div>
             </div>
             {boardMembers.length > 0 && (
@@ -288,21 +290,20 @@ export default function TasksPage() {
 
 
 
-        {/* BOARD VIEW — Spalten füllen die Breite; passt es nicht, scrollt das
-            Board horizontal. Die Karten scrollen je Spalte vertikal, damit die
-            horizontale Scrollleiste immer sichtbar bleibt (vorher wurde das
-            Board rechts „abgeschnitten", weil die Leiste unter allen Karten lag). */}
+        {/* BOARD VIEW — drei Spalten (offen, wartet, erledigt) füllen die Breite.
+            Am Handy stehen sie untereinander, dort wird nicht seitlich gewischt.
+            Am großen Bildschirm scrollen die Karten je Spalte vertikal. */}
         {zeigeListe && view === 'board' && (
-          <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 8, alignItems: 'stretch', minHeight: isMobile ? undefined : 'calc(100vh - 320px)', scrollbarWidth: 'thin' }}>
-            {(showArchive ? TASK_STATUSES : BOARD_STATUSES).map(col => {
+          <div data-test="aufgaben-board" style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: 12, overflowX: isMobile ? 'visible' : 'auto', paddingBottom: 8, alignItems: 'stretch', minHeight: isMobile ? undefined : 'calc(100vh - 320px)', scrollbarWidth: 'thin' }}>
+            {(showArchive ? MIT_ARCHIV : TASK_STATUSES).map(col => {
               const colTasks = sortTasks(filtered.filter(t => t.status === col.id))
               const isOver = dragOver === col.id
               return (
-                <div key={col.id}
+                <div key={col.id} data-test="board-spalte" data-status={col.id}
                   onDragOver={e => { e.preventDefault(); setDragOver(col.id) }}
                   onDragLeave={() => setDragOver(o => o === col.id ? null : o)}
                   onDrop={e => { e.preventDefault(); if (dragId) setTaskStatus(dragId, col.id); setDragId(null); setDragOver(null) }}
-                  style={{ flex: isMobile ? '0 0 auto' : '1 0 250px', width: isMobile ? 262 : undefined, minWidth: isMobile ? undefined : 250, maxWidth: isMobile ? undefined : 360, display: 'flex', flexDirection: 'column', background: isOver ? A06 : 'transparent', border: `1px solid ${isOver ? `color-mix(in srgb, ${A} 38%, transparent)` : 'transparent'}`, borderRadius: 10, padding: 4 }}>
+                  style={{ flex: isMobile ? '0 0 auto' : '1 0 250px', minWidth: isMobile ? undefined : 250, maxWidth: isMobile ? undefined : 360, display: 'flex', flexDirection: 'column', background: isOver ? A06 : 'transparent', border: `1px solid ${isOver ? `color-mix(in srgb, ${A} 38%, transparent)` : 'transparent'}`, borderRadius: 10, padding: 4 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px 10px' }}>
                     <span style={{ width: 8, height: 8, borderRadius: '50%', background: col.color }} />
                     <span style={{ fontSize: 13, fontWeight: 600, color: FG }}>{col.label}</span>
@@ -385,9 +386,7 @@ export default function TasksPage() {
 }
 
 function cycleStatus(task, setTaskStatus) {
-  const order = TASK_STATUSES.map(s => s.id)
-  const idx = order.indexOf(task.status)
-  setTaskStatus(task.id, order[(idx + 1) % order.length])
+  setTaskStatus(task.id, naechsterStatus(task.status))
 }
 
 /* ─── People row: owner (ringed) + collaborators ───────────────────────────── */
@@ -434,6 +433,7 @@ function TaskCard({ task, projects, clients, boards, today, navigate, weatherFor
   const type = task.task_type ? T[task.task_type] : null
   const eff = task.effort ? E[task.effort] : null
   const done = task.status === 'done' || task.status === 'archive'
+  const stand = aufgabenStatus(task.status)
   const zr = zeitraum(task)
   const overdue = task.due_date && !done && task.due_date < today
   const wc = !done ? weatherWarnColor(task, weatherForecast) : null
@@ -474,8 +474,8 @@ function TaskCard({ task, projects, clients, boards, today, navigate, weatherFor
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <button onClick={e => { e.stopPropagation(); onCycle() }} title="Status weiterschalten"
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 7px', borderRadius: 10, background: `${S[task.status]?.color}18`, border: `1px solid ${S[task.status]?.color}40`, color: S[task.status]?.color, cursor: 'pointer', fontFamily: "'Geist Mono', monospace", fontSize: 9 }}>
-          {S[task.status]?.short}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 7px', borderRadius: 10, background: `${stand.color}18`, border: `1px solid ${stand.color}40`, color: stand.color, cursor: 'pointer', fontFamily: "'Geist Mono', monospace", fontSize: 9 }}>
+          {stand.short}
         </button>
         {task.checklist?.length > 0 && (
           <span title="Teilaufgaben" style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontFamily: "'Geist Mono', monospace", fontSize: 9, color: task.checklist.every(i => i.done) ? OK : MUTED }}>
@@ -524,7 +524,7 @@ function AufgabenListe({ tasks, boards, today, frisch, showBoard, onOpen, onTogg
     const overdue = !done && t.due_date && t.due_date < today
     const owner = t.owner_id ? findPerson(t.owner_id) : null
     const wichtig = !done && (t.priority === 'high' || t.priority === 'extreme')
-    const stand = !done && t.status !== 'not_started' ? S[t.status]?.label?.replace(' …', '') : null
+    const stand = !done && t.status === 'waiting' ? 'wartet' : null
     const angaben = [
       t.due_date ? (overdue ? `überfällig seit ${formatDate(t.due_date)}` : t.due_date === today ? 'heute fällig' : `fällig ${formatDate(t.due_date)}`) : null,
       stand,

@@ -6,12 +6,12 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { useTime } from '../context/TimeContext.jsx'
 import { sbUpdate } from '../lib/supabase.js'
 import { A, BG, SURFACE, BORDER, FG, MUTED, CARD, A06, A14, OK, DANGER, INFO } from '../lib/theme.js'
-import { TASK_STATUSES, TASK_PRIORITIES } from '../data/seed.js'
+import { TASK_PRIORITIES } from '../data/seed.js'
+import { aufgabenStatus, naechsterStatus } from '../lib/aufgabenStatus.js'
 import { findPerson, peopleForIds, avatarFor } from '../lib/people.js'
 import { Avatar, Seite, ListeLaedt, EmptyState, Button } from '../components/ui.jsx'
 import { isoToday, formatDate } from '../lib/storage.js'
 
-const TASK_S = Object.fromEntries(TASK_STATUSES.map(s => [s.id, s]))
 const TASK_P = Object.fromEntries(TASK_PRIORITIES.map(p => [p.id, p]))
 
 const STATUS_COLOR = { planned: INFO, in_progress: A, done: OK, cancelled: '#7B766D' }
@@ -338,7 +338,7 @@ export default function ClientPage() {
             {[...clientTasks]
               .sort((a, b) => (a.status === 'done' || a.status === 'archive' ? 1 : 0) - (b.status === 'done' || b.status === 'archive' ? 1 : 0))
               .map(t => {
-                const st = TASK_S[t.status]
+                const st = aufgabenStatus(t.status)
                 const prio = TASK_P[t.priority]
                 const proj = projects.find(p => p.id === t.project_id)
                 const done = t.status === 'done' || t.status === 'archive'
@@ -359,7 +359,7 @@ export default function ClientPage() {
                         <Avatar key={w.id} title={w.name} initials={w.initials} color={w.color} size={22} src={avatarFor(w.id)} />
                       ))}
                     </div>
-                    <button onClick={e => { e.stopPropagation(); const order = TASK_STATUSES.map(s => s.id); setTaskStatus(t.id, order[(order.indexOf(t.status) + 1) % order.length]) }}
+                    <button onClick={e => { e.stopPropagation(); setTaskStatus(t.id, naechsterStatus(t.status)) }}
                       style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: st?.color, background: `${st?.color}18`, border: `1px solid ${st?.color}40`, padding: '3px 8px', borderRadius: 10, cursor: 'pointer', flexShrink: 0 }}>{st?.label}</button>
                   </div>
                 )
