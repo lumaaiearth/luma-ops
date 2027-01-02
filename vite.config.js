@@ -12,6 +12,12 @@ export default defineConfig({
       manifest: false,                 // vorhandenes public/manifest.json weiternutzen
       workbox: {
         navigateFallback: '/index.html',  // SPA-Routen auch offline
+        // Der Pflanzplaner (public/pflanzplaner/) ist eine eigene Seite und läuft
+        // in einem iframe mit „?eingebettet“. Ohne die zwei Zeilen hält der
+        // Service Worker den Aufruf für eine SPA-Route und liefert die App
+        // selbst in den Rahmen: statt des Planers erschien das Dashboard.
+        navigateFallbackDenylist: [/^\/pflanzplaner\//],
+        ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^eingebettet$/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
