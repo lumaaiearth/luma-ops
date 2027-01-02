@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import LumaLogo, { LumaZeichen } from './LumaLogo.jsx'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
-import { LayoutDashboard, CalendarDays, Radio, Users, Settings, LogOut, Clock, Map, Database, FolderOpen, MoreHorizontal, BarChart2, Flower2, ListTodo, UserCircle, Search, PanelLeftOpen, PanelLeftClose, Radar, Sprout, Thermometer, TreeDeciduous, ClipboardList } from 'lucide-react'
+import { LayoutDashboard, CalendarDays, Radio, Users, Settings, LogOut, Clock, Map, Database, FolderOpen, MoreHorizontal, BarChart2, Flower2, ListTodo, UserCircle, Search, PanelLeftOpen, PanelLeftClose, Radar, Sprout, Thermometer, TreeDeciduous, ClipboardList, Receipt } from 'lucide-react'
 import { A, BG, SURFACE, BORDER, FG, MUTED, A14 } from '../lib/theme.js'
 import { Avatar, MONO, SANS } from './ui.jsx'
 import GlobalSearch from './GlobalSearch.jsx'
@@ -43,12 +43,23 @@ const NAV_GROUPS = [
     items: [
       { to: '/data',  icon: Database,   label: 'Stammdaten' },
       { to: '/team',  icon: Users,      label: 'Team' },
+      // Abrechnung: nur Geschäftsführung (Entscheidung 1.1.2027). Später auch Auszahlungen,
+      // Subunternehmer und Lieferanten, deshalb ein eigener Punkt statt eines Knopfs in „Zeiten“.
+      { to: '/abrechnung', icon: Receipt, label: 'Abrechnung', nurAdmin: true },
       { to: '/drive', icon: FolderOpen, label: 'Drive' },
     ],
   },
 ]
 
 const NAV_FLAT = NAV_GROUPS.flatMap(g => g.items)
+
+// Navigation nach Rolle: Punkte mit `nurAdmin` sieht nur die Geschäftsführung.
+// Gruppen, in denen danach nichts mehr steht, fallen ganz weg.
+function navFuer(isAdmin) {
+  return NAV_GROUPS
+    .map(g => ({ ...g, items: g.items.filter(i => isAdmin || !i.nurAdmin) }))
+    .filter(g => g.items.length > 0)
+}
 
 // Mobile Bottom-Bar: Dashboard · Einsätze · Aufgaben; Rest im „Mehr"-Drawer
 // „Zeiten“ gehört fest dazu: Stunden trägt das Team täglich ein.
@@ -94,6 +105,7 @@ function RailLink({ to, icon: Icon, label }) {
 export default function Layout({ children, fullHeight = false }) {
   const { user, profile, displayName, logout, isAdmin } = useAuth()
   const initials = displayName ? displayName.slice(0, 2).toUpperCase() : '?'
+  const gruppen = navFuer(isAdmin)
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
@@ -147,7 +159,7 @@ export default function Layout({ children, fullHeight = false }) {
 
       {/* Nav-Gruppen als Icon-Stapel mit Trennlinien */}
       <nav style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'clamp(0px, 0.4vh, 4px)', overflowY: 'auto', paddingBottom: 4 }}>
-        {NAV_GROUPS.map((group, gi) => (
+        {gruppen.map((group, gi) => (
           <div key={group.label} style={{ display: 'contents' }}>
             {gi > 0 && <div style={{ width: 26, height: 1, background: BORDER, margin: '5px 0', flexShrink: 0 }} />}
             {group.items.map(item => <RailLink key={item.to} {...item} />)}
@@ -173,9 +185,10 @@ export default function Layout({ children, fullHeight = false }) {
             </div>
             {[
               { icon: UserCircle, label: 'Mein Profil', onClick: () => { setUserMenuOpen(false); navigate('/profile') } },
-              { icon: Settings, label: 'Einstellungen', onClick: () => { setUserMenuOpen(false); navigate('/settings') } },
+              // Einstellungen sind der Geschäftsführung vorbehalten; die Seite weist alle anderen ohnehin ab.
+              isAdmin && { icon: Settings, label: 'Einstellungen', onClick: () => { setUserMenuOpen(false); navigate('/settings') } },
               { icon: LogOut, label: 'Abmelden', onClick: handleLogout },
-            ].map(item => (
+            ].filter(Boolean).map(item => (
               <button key={item.label} onClick={item.onClick} className="lu-nav"
                 style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', padding: '8px 12px', borderRadius: 8, border: 'none', background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: SANS, textAlign: 'left' }}>
                 <item.icon size={15} /> {item.label}
@@ -212,7 +225,7 @@ export default function Layout({ children, fullHeight = false }) {
 
       {/* Nav — gruppiert */}
       <nav style={{ flex: 1, padding: '10px 8px', overflowY: 'auto' }}>
-        {NAV_GROUPS.map(group => (
+        {gruppen.map(group => (
           <div key={group.label} style={{ marginBottom: 14 }}>
             <div style={{ fontFamily: MONO, fontSize: 9, color: MUTED, letterSpacing: '0.16em', textTransform: 'uppercase', padding: '4px 12px 6px', opacity: 0.75 }}>
               {group.label}

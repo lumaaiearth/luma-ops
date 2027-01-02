@@ -1,7 +1,7 @@
 // Regressionstest für src/lib/einsatzAbschluss.js
 //
 //   node scripts/test-einsatz-abschluss.mjs
-import { dauerStunden, vorschlagStunden } from '../src/lib/einsatzAbschluss.js'
+import { dauerStunden, vorschlagStunden, zeiteintrag, fehltNoch, alleBestaetigt } from '../src/lib/einsatzAbschluss.js'
 import { einsatzTitel } from '../src/lib/einsatzTitel.js'
 
 let ok = 0, fehler = 0
@@ -35,6 +35,21 @@ pruefe(einsatzTitel('pflege', { name: 'Hof Birkenweg' }) === 'Pflege Hof Birkenw
 pruefe(einsatzTitel('giessen', null) === 'Gießen', 'ohne Projekt nur die Einsatzart')
 pruefe(einsatzTitel('gibtsnicht', { name: 'X' }) === 'Einsatz X', 'unbekannte Einsatzart → „Einsatz“')
 pruefe(gleich(vorschlagStunden(null), {}), 'kein Einsatz → kein Vorschlag')
+
+// Ein Weg zum Abschluss: derselbe Zeiteintrag aus dem Dialog und aus „Stunden bestätigen“
+const einsatz = { id: 'j1', project_id: 'p1', date: '2027-01-01', title: 'Pflegegang', assigned_users: ['jona', 'anselm'], start_time: '08:00', end_time: '14:00' }
+const ze = zeiteintrag(einsatz, 'jona', '6')
+pruefe(ze.user_id === 'jona' && ze.job_id === 'j1' && ze.project_id === 'p1' && ze.date === '2027-01-01' && ze.hours === 6 && ze.description === 'Pflegegang', 'Zeiteintrag trägt Person, Einsatz, Projekt, Tag, Stunden, Tätigkeit')
+pruefe(ze.start_time === '08:00' && ze.end_time === '14:00', 'passen die Stunden zur Dauer, gehen die Uhrzeiten mit')
+pruefe(zeiteintrag(einsatz, 'jona', 5).start_time === null, 'abweichende Stunden → keine Uhrzeiten')
+const ze2 = zeiteintrag(einsatz, 'anselm', 6, { datum: '2027-01-02', taetigkeit: ' Rasenmahd ' })
+pruefe(ze2.date === '2027-01-02' && ze2.description === 'Rasenmahd', 'Tag und Tätigkeit aus dem Dialog')
+
+pruefe(gleich(fehltNoch(einsatz, []), ['jona', 'anselm']), 'ohne Buchung fehlen alle Eingeteilten')
+pruefe(gleich(fehltNoch(einsatz, [{ job_id: 'j1', user_id: 'jona', hours: 6 }]), ['anselm']), 'nach einer Buchung fehlt die andere Person')
+pruefe(gleich(fehltNoch(einsatz, [{ job_id: 'anderer', user_id: 'anselm', hours: 6 }, { job_id: 'j1', user_id: 'anselm', hours: 0 }]), ['jona', 'anselm']), 'Buchungen auf andere Einsätze und ohne Stunden zählen nicht')
+pruefe(alleBestaetigt(einsatz, [{ job_id: 'j1', user_id: 'jona', hours: 6 }, { job_id: 'j1', user_id: 'anselm', hours: 5 }]), 'alle gebucht → bestätigt')
+pruefe(!alleBestaetigt({ id: 'j2', assigned_users: [] }, []), 'niemand eingeteilt → nicht von selbst erledigt')
 
 console.log(`\n═══ Einsatz-Abschluss: ${ok} bestanden, ${fehler} fehlgeschlagen ═══`)
 process.exit(fehler ? 1 : 0)

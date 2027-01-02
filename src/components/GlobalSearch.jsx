@@ -13,7 +13,7 @@ import { useOps } from '../context/OpsContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { A, SURFACE, BORDER, FG, MUTED, OK, WARN, DANGER, RADIUS, TEXT, SPACE, ELEV, tint } from '../lib/theme.js'
 import { Avatar, SANS } from './ui.jsx'
-import { TASK_STATUSES } from '../data/seed.js'
+import { aufgabenStatus } from '../lib/aufgabenStatus.js'
 import { ladeDatenstand } from '../biome/daten.js'
 import { allPeople } from '../lib/people.js'
 import { formatDate } from '../lib/storage.js'
@@ -22,7 +22,6 @@ import {
   Clock, Database, FolderOpen, Radio, Users, Settings, UserCircle,
 } from 'lucide-react'
 
-const TASK_S = Object.fromEntries(TASK_STATUSES.map(s => [s.id, s]))
 
 const NAV_ITEMS = [
   { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
@@ -138,7 +137,7 @@ export default function GlobalSearch() {
     ;(tasks || []).forEach(t => {
       const proj = projects.find(p => p.id === t.project_id)
       const s = Math.max(score(t.title, q), score(t.description, q) * 0.4, score(proj?.name, q) * 0.5)
-      const st = TASK_S[t.status]
+      const st = aufgabenStatus(t.status)
       push({ type: 'Aufgabe', id: t.id, label: t.title, sub: [st?.label, proj?.name, t.due_date ? `fällig ${formatDate(t.due_date)}` : null].filter(Boolean).join(' · '), emoji: <Check size={14} />, color: A, to: `/tasks?open=${t.id}` }, s)
     })
 

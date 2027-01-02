@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Plus, Trash2, Pencil, Clock, UserX, TrendingUp, ChevronDown, ChevronUp, ChevronLeft, Download, Receipt } from 'lucide-react'
+import { useSearchParams, Navigate } from 'react-router-dom'
+import { Plus, Trash2, Pencil, Clock, UserX, TrendingUp, ChevronDown, ChevronUp, Download } from 'lucide-react'
 import { useTime } from '../context/TimeContext.jsx'
 import { useOps } from '../context/OpsContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -16,7 +16,6 @@ import { zahl, stunden, mehrzahl } from '../components/zeiten/format.js'
 import { exportCSV } from '../components/zeiten/export.js'
 import LogForm from '../components/zeiten/LogForm.jsx'
 import Heute from '../components/zeiten/Heute.jsx'
-import Abrechnung from '../components/zeiten/Abrechnung.jsx'
 
 function hoursThisWeek(entries, userId, weekDays) {
   return entries.filter(e => e.user_id === userId && weekDays.includes(e.date))
@@ -804,44 +803,25 @@ function TabStatistiken() {
 
 // ── Seite ─────────────────────────────────────────────────────────────────────
 // Drei Reiter für alle: Heute (bestätigen), Einträge, Statistiken.
-// Die Abrechnung ist ein eigener Bereich (/time?bereich=abrechnung), den nur
-// die Geschäftsführung sieht und erreicht.
+// Die Abrechnung ist eine eigene Seite (/abrechnung) mit eigenem Punkt in der
+// Navigation der Geschäftsführung. Die alte Adresse /time?bereich=abrechnung
+// leitet dorthin weiter; alle anderen bleiben bei ihren Zeiten.
 const REITER = [['heute', 'Heute'], ['eintraege', 'Einträge'], ['statistiken', 'Statistiken']]
 
 export default function TimePage() {
   const [params, setParams] = useSearchParams()
-  const { entries } = useTime()
   const { isAdmin } = useAuth()
   const isMobile = useIsMobile(700)
 
-  const inAbrechnung = isAdmin && params.get('bereich') === 'abrechnung'
+  const zurAbrechnung = isAdmin && params.get('bereich') === 'abrechnung'
   const tab = REITER.some(([id]) => id === params.get('tab')) ? params.get('tab') : 'heute'
   const setTab = id => setParams(id === 'heute' ? {} : { tab: id })
-  const offen = entries.filter(e => !e.invoice_id).length
 
-  if (inAbrechnung) {
-    return (
-      <Seite isMobile={isMobile}>
-        <PageHeader title="Abrechnung" isMobile={isMobile}
-          eyebrow={
-            <button type="button" onClick={() => setParams({})} className="lu-tap"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 2, padding: 0, background: 'transparent', border: 'none', color: MUTED, cursor: 'pointer', font: 'inherit' }}>
-              <ChevronLeft size={14} /> Zeiten
-            </button>
-          } />
-        <Abrechnung />
-      </Seite>
-    )
-  }
+  if (zurAbrechnung) return <Navigate to="/abrechnung" replace />
 
   return (
     <Seite isMobile={isMobile}>
-      <PageHeader title="Zeiten" isMobile={isMobile}
-        actions={isAdmin && (
-          <Button variant="ghost" icon={Receipt} onClick={() => setParams({ bereich: 'abrechnung' })} data-test="zeiten-abrechnung">
-            Abrechnung{offen > 0 ? ` · ${zahl(offen)} offen` : ''}
-          </Button>
-        )} />
+      <PageHeader title="Zeiten" isMobile={isMobile} />
 
       <Tabs tabs={REITER} active={tab} onChange={setTab} isMobile={isMobile} style={{ marginBottom: isMobile ? 16 : 24 }} />
 

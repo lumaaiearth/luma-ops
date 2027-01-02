@@ -30,16 +30,19 @@ export const VEHICLES = [
 // ── Aufgaben / Task Management ────────────────────────────────────────────────
 // Notion-artiges Taskboard, vernetzt mit Kunde/Projekt/Team/Einsatz.
 
-// Status-Spalten (Reihenfolge = Board-Reihenfolge). "archive" wird im Board
-// standardmäßig ausgeblendet, ist aber über den Filter erreichbar.
+// Drei Zustände (Entscheidung Malte, 1.1.2027): offen, wartet, erledigt.
+// Reihenfolge = Spalten im Board. Die Kennungen bleiben die der Datenbank;
+// ältere Werte („In Arbeit“, „Entscheidung“) bildet src/lib/aufgabenStatus.js
+// beim Lesen auf diese drei ab.
 export const TASK_STATUSES = [
-  { id: 'not_started', label: 'Nicht begonnen', short: 'Offen',    color: '#6B7280' },
-  { id: 'in_progress', label: 'In Arbeit',      short: 'Läuft',    color: '#6EA8C0' },
-  { id: 'waiting',     label: 'Wartet auf …',   short: 'Wartet',   color: '#F59E0B' },
-  { id: 'decision',    label: 'Entscheidung',   short: 'Entsch.',  color: '#A78BFA' },
-  { id: 'done',        label: 'Erledigt',       short: 'Fertig',   color: '#22EAA7' },
-  { id: 'archive',     label: 'Archiv',         short: 'Archiv',   color: '#4B5563' },
+  { id: 'not_started', label: 'Offen',    short: 'Offen',    color: '#6B7280' },
+  { id: 'waiting',     label: 'Wartet',   short: 'Wartet',   color: '#F59E0B' },
+  { id: 'done',        label: 'Erledigt', short: 'Erledigt', color: '#22EAA7' },
 ]
+
+// Das Archiv ist kein vierter Zustand, sondern die Ablage für Erledigtes.
+// Es erscheint nur über „Archiv zeigen“.
+export const TASK_ARCHIV = { id: 'archive', label: 'Archiv', short: 'Archiv', color: '#4B5563' }
 
 export const TASK_PRIORITIES = [
   { id: 'low',     label: 'Niedrig',      color: '#6EA8C0' },

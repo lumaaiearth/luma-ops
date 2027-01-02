@@ -1,6 +1,6 @@
 // Welche Einsätze auf der Startansicht von „Zeiten“ stehen.
 // Reine Logik ohne React, geprüft mit scripts/test-zeiten.mjs.
-import { vorschlagStunden, dauerStunden } from '../../lib/einsatzAbschluss.js'
+import { vorschlagStunden, zeiteintrag, fehltNoch, alleBestaetigt } from '../../lib/einsatzAbschluss.js'
 
 const plusTage = (iso, n) => {
   const d = new Date(iso + 'T00:00:00')
@@ -11,7 +11,8 @@ const plusTage = (iso, n) => {
 /**
  * Eigene Einsätze von heute (bestätigt oder nicht) und noch unbestätigte der
  * letzten Tage. Bestätigt heißt: Es gibt einen eigenen Zeiteintrag mit Bezug
- * auf den Einsatz.
+ * auf den Einsatz. Erledigt ist der Einsatz, sobald alle Eingeteilten bestätigt
+ * haben; bis dahin nennt `fehlt`, auf wen er wartet.
  *
  * @param {object} a
  * @param {object[]} a.jobs     Einsätze (assigned_users, date, status, start_time, end_time, planned_hours)
@@ -19,7 +20,7 @@ const plusTage = (iso, n) => {
  * @param {string[]} a.ich      Kennungen, unter denen die Person eingeteilt sein kann (Team-Kürzel, Konto)
  * @param {string} a.heute      ISO-Datum
  * @param {number} [a.tage=7]   so viele Tage zurück werden unbestätigte Einsätze gezeigt
- * @returns {{job: object, ich: string, geplant: number|null, gebucht: object[], summe: number, bestaetigt: boolean, istHeute: boolean}[]}
+ * @returns {{job: object, ich: string, geplant: number|null, gebucht: object[], summe: number, bestaetigt: boolean, istHeute: boolean, fehlt: string[], erledigt: boolean}[]}
  */
 export function meineEinsaetze({ jobs, entries, ich, heute, tage = 7 }) {
   const ids = (ich || []).filter(Boolean)
@@ -40,6 +41,9 @@ export function meineEinsaetze({ jobs, entries, ich, heute, tage = 7 }) {
       geplant: typeof v === 'number' && v > 0 ? v : null,
       summe: gebucht.reduce((s, e) => s + Number(e.hours || 0), 0),
       bestaetigt: gebucht.length > 0,
+      // Die anderen Eingeteilten, die noch nicht bestätigt haben (ohne mich)
+      fehlt: fehltNoch(job, entries).filter(p => !ids.includes(p)),
+      erledigt: job.status === 'done' || job.status === 'archived',
     })
   }
   return liste.sort((a, b) =>
@@ -51,11 +55,27 @@ export function meineEinsaetze({ jobs, entries, ich, heute, tage = 7 }) {
  * gehen nur mit, wenn die bestätigten Stunden zu ihnen passen.
  */
 export function eintragFuer(zeile, stunden) {
-  const { job, ich } = zeile
-  const passt = dauerStunden(job.start_time, job.end_time) === stunden
-  return {
-    user_id: ich, project_id: job.project_id || null, job_id: job.id,
-    date: job.date, hours: stunden, description: job.title || 'Einsatz',
-    start_time: passt ? job.start_time : null, end_time: passt ? job.end_time : null,
-  }
+  return zeiteintrag(zeile.job, zeile.ich, stunden)
+}
+
+/**
+ * Was „Stunden bestätigen“ und „Zurücknehmen“ am Einsatz selbst ändern.
+ * Bestätigen schließt ihn, wenn danach niemand mehr fehlt; Zurücknehmen
+ * öffnet einen erledigten Einsatz wieder.
+ *
+ * @param {object} job
+ * @param {object[]} eintraege  Zeiteinträge NACH dem Bestätigen oder Zurücknehmen
+ * @param {boolean} [zurueckgenommen=false]
+ * @returns {'done'|'planned'|null} neuer Status oder null, wenn er bleibt
+ */
+export function statusNachBestaetigung(job, eintraege, zurueckgenommen = false) {
+  const offen = !job.status || job.status === 'planned' || job.status === 'in_progress'
+  if (zurueckgenommen) return job.status === 'done' && !alleBestaetigt(job, eintraege) ? 'planned' : null
+  return offen && alleBestaetigt(job, eintraege) ? 'done' : null
+}
+
+/** „Jona“, „Jona und Anselm“, „Jona, Anselm und Felix“ */
+export function aufzaehlung(namen) {
+  const n = (namen || []).filter(Boolean)
+  return n.length <= 1 ? (n[0] || '') : `${n.slice(0, -1).join(', ')} und ${n[n.length - 1]}`
 }

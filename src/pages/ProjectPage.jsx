@@ -9,7 +9,8 @@ import { useOps } from '../context/OpsContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { sb } from '../lib/supabase.js'
 import { A, BG, SURFACE, BORDER, FG, MUTED, CARD, A06, A14, A18, OK, WARN, DANGER, INFO } from '../lib/theme.js'
-import { JOB_TYPES, TASK_STATUSES, TASK_PRIORITIES } from '../data/seed.js'
+import { JOB_TYPES, TASK_PRIORITIES } from '../data/seed.js'
+import { aufgabenStatus, naechsterStatus } from '../lib/aufgabenStatus.js'
 import { findPerson, peopleForIds, avatarFor } from '../lib/people.js'
 import { Avatar, Seite, ListeLaedt, EmptyState, Button } from '../components/ui.jsx'
 import { isoToday, formatDate } from '../lib/storage.js'
@@ -17,7 +18,6 @@ import TaskModal from '../components/TaskModal.jsx'
 import { AlarmFelder, SpeichernLeiste, regelFelder } from '../components/AlarmRegelForm.jsx'
 import { alarmRegel, regelHerkunft } from '../lib/sensorAlarm.js'
 
-const TASK_S = Object.fromEntries(TASK_STATUSES.map(s => [s.id, s]))
 const TASK_P = Object.fromEntries(TASK_PRIORITIES.map(p => [p.id, p]))
 
 const STATUS_COLOR = { planned: INFO, in_progress: A, done: OK, cancelled: '#7B766D' }
@@ -391,7 +391,7 @@ export default function ProjectPage() {
               {projectTasks
                 .sort((a, b) => (a.status === 'done' || a.status === 'archive' ? 1 : 0) - (b.status === 'done' || b.status === 'archive' ? 1 : 0))
                 .map(t => {
-                  const st = TASK_S[t.status]
+                  const st = aufgabenStatus(t.status)
                   const prio = TASK_P[t.priority]
                   const done = t.status === 'done' || t.status === 'archive'
                   const workerIds = [...new Set([t.owner_id, ...(t.assigned_users || [])].filter(Boolean))]
@@ -406,7 +406,7 @@ export default function ProjectPage() {
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 14, fontWeight: 500, color: done ? MUTED : FG, textDecoration: t.status === 'archive' ? 'line-through' : 'none', marginBottom: 3 }}>{t.title}</div>
                         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                          <button onClick={e => { e.stopPropagation(); const order = TASK_STATUSES.map(s => s.id); setTaskStatus(t.id, order[(order.indexOf(t.status) + 1) % order.length]) }}
+                          <button onClick={e => { e.stopPropagation(); setTaskStatus(t.id, naechsterStatus(t.status)) }}
                             style={{ fontFamily: "'Geist Mono', monospace", fontSize: 9, color: st?.color, background: st?.color + '18', border: `1px solid ${st?.color}40`, padding: '1px 7px', borderRadius: 10, cursor: 'pointer' }}>{st?.label}</button>
                           {zr && <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: 10, color: overdue ? DANGER : MUTED }}>{zr}{overdue ? ' · überfällig' : ''}</span>}
                         </div>

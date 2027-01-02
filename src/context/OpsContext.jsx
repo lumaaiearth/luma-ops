@@ -9,6 +9,7 @@ import { useAuth } from './AuthContext.jsx'
 import * as gcal from '../lib/gcal.js'
 import { JOB_TYPES, SEED_CLIENTS, VEHICLES as SEED_VEHICLES, SEED_BOARDS, TEAM } from '../data/seed.js'
 import { setFreelancerRegistry, normalizePerson } from '../lib/people.js'
+import { liesAufgabe, liesAufgaben } from '../lib/aufgabenStatus.js'
 
 // Messwert-Historie: max. ein Reading pro Sensor pro 5 Minuten aufzeichnen,
 // damit die Simulation die Tabelle nicht flutet. Fehler still schlucken
@@ -97,7 +98,7 @@ export function OpsProvider({ children }) {
         const zusatz = (await import('../../fixtures/dashboard.js')).dashboardFixture()
         if (!cancelled) {
           setClientsState(fx.clients); setProjectsState(fx.projects); setMapFeaturesState(fx.map_features)
-          if (zusatz) { setJobsState(zusatz.jobs); setTasksState(zusatz.tasks) }
+          if (zusatz) { setJobsState(zusatz.jobs); setTasksState(liesAufgaben(zusatz.tasks)) }
           setLoading(false)
         }
         return
@@ -157,7 +158,7 @@ export function OpsProvider({ children }) {
         }
         if (mfRows.data) setMapFeaturesState(mfRows.data)
         if (ppRows.data) setPflanzplaeneState(ppRows.data)
-        if (tRows.data) setTasksState(tRows.data)
+        if (tRows.data) setTasksState(liesAufgaben(tRows.data))
         if (bRows.data?.length) {
           setBoardsState(bRows.data)
         } else if (bRows.data && isMitarbeiter) {
@@ -264,8 +265,10 @@ export function OpsProvider({ children }) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, payload => {
         setTasksState(prev => {
           if (payload.eventType === 'DELETE') return prev.filter(t => t.id !== payload.old.id)
-          if (payload.eventType === 'INSERT') return [...prev.filter(t => t.id !== payload.new.id), payload.new]
-          return prev.map(t => t.id === payload.new.id ? payload.new : t)
+          // Alte Statuswerte werden beim Lesen auf offen, wartet, erledigt abgebildet.
+          const neu = liesAufgabe(payload.new)
+          if (payload.eventType === 'INSERT') return [...prev.filter(t => t.id !== neu.id), neu]
+          return prev.map(t => t.id === neu.id ? neu : t)
         })
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'boards' }, payload => {

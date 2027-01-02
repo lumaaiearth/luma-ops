@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { X, MapPin, CalendarPlus, ExternalLink, CheckSquare, Square, Plus, Archive, ArchiveRestore, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
-import { TASK_STATUSES, TASK_PRIORITIES, TASK_EFFORTS, TASK_TYPES } from '../data/seed.js'
+import { TASK_STATUSES, TASK_ARCHIV, TASK_PRIORITIES, TASK_EFFORTS, TASK_TYPES } from '../data/seed.js'
+import { statusKennung } from '../lib/aufgabenStatus.js'
 import { findPerson } from '../lib/people.js'
 import PeoplePicker from './PeoplePicker.jsx'
 import { useOps } from '../context/OpsContext.jsx'
@@ -89,7 +90,7 @@ function zaehleMehrAngaben(t) {
     'assigned_users', 'material', 'tools', 'checklist'].filter(k => voll(t[k])).length
   if (t.client_id && !t.board_id && !t.project_id) n++
   if (t.priority && t.priority !== 'medium') n++
-  if (t.status && !['not_started', 'done'].includes(t.status)) n++
+  if (['waiting', 'archive'].includes(statusKennung(t.status))) n++
   return n
 }
 
@@ -113,7 +114,7 @@ export default function TaskModal({ initialTask, defaults, onSave, onClose }) {
     title:          initialTask?.title || '',
     description:    initialTask?.description || '',
     board_id:       initialTask?.board_id || defaults?.board_id || '',
-    status:         initialTask?.status || defaults?.status || 'not_started',
+    status:         statusKennung(initialTask?.status || defaults?.status),
     priority:       initialTask?.priority || 'medium',
     effort:         initialTask?.effort || null,
     task_type:      initialTask?.task_type || '',
@@ -137,9 +138,12 @@ export default function TaskModal({ initialTask, defaults, onSave, onClose }) {
   // „Mehr Angaben“: zu beim Anlegen; offen, wenn die Aufgabe dort schon etwas trägt.
   const [mehr, setMehr] = useState(() => editing && (zaehleMehrAngaben(initialTask) > 0 || taskEntries.length > 0))
   const mehrAnzahl = zaehleMehrAngaben(form)
-  const statusAuswahl = editing
-    ? TASK_STATUSES
-    : TASK_STATUSES.filter(s => !['done', 'archive'].includes(s.id) || s.id === form.status)
+  // Drei Zustände. Beim Anlegen ohne „Erledigt“ (das wäre eine Aufgabe, die es nie gab).
+  // Eine archivierte Aufgabe zeigt zusätzlich „Archiv“, damit ihr Stand zu sehen ist.
+  const statusAuswahl = [
+    ...(editing ? TASK_STATUSES : TASK_STATUSES.filter(s => s.id !== 'done' || s.id === form.status)),
+    ...(form.status === 'archive' ? [TASK_ARCHIV] : []),
+  ]
 
   function addCheckItem(text) {
     const t = text.trim()
@@ -359,8 +363,7 @@ export default function TaskModal({ initialTask, defaults, onSave, onClose }) {
               </div>
             </div>
 
-            {/* Status: beim Anlegen ohne „Erledigt“ und „Archiv“, das wäre eine Aufgabe, die es nie gab */}
-            <div>
+            <div data-test="aufgabe-status">
               <label style={LABEL_STYLE}>Status</label>
               <PillSelect options={statusAuswahl} value={form.status} onChange={v => setForm(f => ({ ...f, status: v }))} />
             </div>

@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react'
 import { useOps } from '../context/OpsContext.jsx'
 import { useTime } from '../context/TimeContext.jsx'
 import { findPerson } from '../lib/people.js'
-import { vorschlagStunden } from '../lib/einsatzAbschluss.js'
+import { vorschlagStunden, zeiteintrag } from '../lib/einsatzAbschluss.js'
 import { FG, MUTED, BORDER } from '../lib/theme.js'
 import { Modal, Button, DateInput, INPUT_STYLE, LABEL_STYLE } from './ui.jsx'
 
@@ -38,11 +38,7 @@ export default function EinsatzAbschliessen({ job, onClose }) {
   function abschliessen(e) {
     e.preventDefault()
     for (const [uid, h] of zuBuchen) {
-      logTime({
-        user_id: uid, project_id: job.project_id || null, job_id: job.id,
-        date: datum, hours: Number(h), description: taetigkeit.trim() || job.title || 'Einsatz',
-        start_time: job.start_time || null, end_time: job.end_time || null,
-      })
+      logTime(zeiteintrag(job, uid, h, { datum, taetigkeit }))
     }
     setJobStatus(job.id, 'done')
     onClose()
