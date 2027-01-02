@@ -95,10 +95,13 @@ export default function SensorKachel({ sensoren, reihen, projekte = [], isLight,
       </Kachel>
     )
   }
+  // Ein Sensor, der seit Tagen schweigt, ist auch eine Nachricht: er steht gleich nach den Warnungen.
+  const schweigt = (s) => !!s.last_updated && (jetzt.getTime() - new Date(s.last_updated).getTime()) / 86400000 >= 3
+  const rang = (s) => (stufeVon(s) !== 'ok' ? RANG[stufeVon(s)] : schweigt(s) ? 1.5 : 2)
   const sortiert = [...sensoren].sort((a, b) =>
-    RANG[stufeVon(a)] - RANG[stufeVon(b)] || String(b.last_updated || '').localeCompare(String(a.last_updated || '')))
+    rang(a) - rang(b) || String(b.last_updated || '').localeCompare(String(a.last_updated || '')))
   // Auffällige stehen immer da, auch über die Höchstzahl hinaus.
-  const auffaellige = sortiert.filter(s => stufeVon(s) !== 'ok').length
+  const auffaellige = sortiert.filter(s => rang(s) < 2).length
   const zeigen = sortiert.slice(0, Math.max(max, auffaellige))
   const rest = sortiert.length - zeigen.length
 
