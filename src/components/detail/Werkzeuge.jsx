@@ -121,7 +121,7 @@ export function FeaturePhotos({ feature, isAdmin, canCapture, onUpdateProperties
           <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} className="lu-btn-ghost"
             style={{ ...neuKnopf(uploading, hoch), color: uploading ? MUTED : A }}>
             {uploading ? <Loader size={14} style={{ animation: 'spin 1s linear infinite' }} /> : <Camera size={14} />}
-            {uploading ? 'Lädt …' : 'Foto aufnehmen'}
+            {uploading ? 'Lädt …' : 'Fotos hinzufügen'}
           </button>
         )}
         <input ref={fileRef} type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={e => handleFiles(e.target.files)} />

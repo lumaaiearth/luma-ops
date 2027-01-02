@@ -134,9 +134,12 @@ for (const route of ['/karte-vollbild', '/biome']) {
       await expect(d.locator('[data-test=detail-kennwerte]')).toContainText('Fläche')
       await expect(d.locator('[data-test=flaechenbezug]')).toContainText('liegt in „Projektfläche Nord“')
       await expect(d.locator('[data-test=detail-hauptknopf]')).toHaveText(/In Florales™ planen/)
-      expect(await bedienelemente(page)).toBe(3)
+      // Fotos stehen bei Flächen direkt im Feld: ein Knopf, mehrere Bilder auf einmal
+      await expect(d.locator('[data-test=detail-fotos]').getByRole('button', { name: 'Fotos hinzufügen' })).toBeVisible()
+      await expect(d.locator('[data-test=detail-fotos] input[type=file]')).toHaveAttribute('multiple', '')
+      expect(await bedienelemente(page)).toBe(4)
       await d.locator('[data-test=detail-mehr]').click()
-      for (const z of ['sonne', 'regen', 'steckbrief', 'fotos', 'masse', 'bearbeiten', 'projekt', 'loeschen']) {
+      for (const z of ['sonne', 'regen', 'steckbrief', 'masse', 'bearbeiten', 'projekt', 'loeschen']) {
         await expect(d.locator(`[data-test=zeile-${z}]`)).toBeVisible()
       }
       await d.locator('[data-test=detail-hauptknopf]').click()

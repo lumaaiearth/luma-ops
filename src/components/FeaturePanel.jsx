@@ -167,6 +167,7 @@ function Detailfeld({
   const regen = p.starkregen ? AMPEL[p.starkregen.ampel] : null
   const inBerlin = !!m?.centroid && isInBerlin(m.centroid.lat, m.centroid.lng)
   const fotos = (p.photos || []).length
+  const istFlaeche = ['Polygon', 'MultiPolygon'].includes(feature.geometry?.type)
   const haupt = hauptknopf({ isTree, canFloralis, canCapture, project })
 
   // ── Kopf ──────────────────────────────────────────────────────────────
@@ -424,6 +425,14 @@ function Detailfeld({
           </div>
         )}
 
+        {/* Fotos: bei Flächen direkt sichtbar, mehrere auf einmal wählbar */}
+        {istFlaeche && (
+          <div data-test="detail-fotos">
+            <Ueberschrift>Fotos</Ueberschrift>
+            <FeaturePhotos feature={feature} isAdmin={isAdmin} canCapture={canCapture} onUpdateProperties={onUpdateProperties} hoch={hoch} />
+          </div>
+        )}
+
         {/* 6 · Mehr: Werkzeuge und Verwaltung */}
         <div ref={mehrRef} style={{ borderTop: `1px solid ${BORDER}`, margin: '0 -16px', padding: '0 16px' }}>
           <button type="button" data-test="detail-mehr" onClick={() => setMehr(o => !o)} aria-expanded={mehr}
@@ -461,9 +470,11 @@ function Detailfeld({
                   ))}
                 </Zeile>
               )}
-              <Zeile Icon={Camera} titel="Fotos" stand={fotos ? `${fotos}` : 'keine'} offen={zeile === 'fotos'} onClick={() => umschalten('fotos')} hoch={hoch} test="zeile-fotos">
+{!istFlaeche && (
+                              <Zeile Icon={Camera} titel="Fotos" stand={fotos ? `${fotos}` : 'keine'} offen={zeile === 'fotos'} onClick={() => umschalten('fotos')} hoch={hoch} test="zeile-fotos">
                 <FeaturePhotos feature={feature} isAdmin={isAdmin} canCapture={canCapture} onUpdateProperties={onUpdateProperties} hoch={hoch} />
               </Zeile>
+              )}
               {alleMasse.length > 0 && (
                 <Zeile Icon={Ruler} titel="Alle Maße" offen={zeile === 'masse'} onClick={() => umschalten('masse')} hoch={hoch} test="zeile-masse">
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
