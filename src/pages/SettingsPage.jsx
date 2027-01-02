@@ -349,7 +349,7 @@ export default function SettingsPage() {
         <div style={{ padding: '16px 20px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, fontSize: 13, color: FG, lineHeight: 1.6 }}>
           Der Kalender wird jetzt vom Server abonniert und den Pflegegängen zugeordnet — die geheime iCal-Adresse
           liegt nicht mehr im Browser und geht nicht mehr über einen fremden Dienst.{' '}
-          <Link to="/pflege?tab=kalender" style={{ color: A }}>Pflege → Kalender &amp; Planung</Link>
+          <Link to="/pflege?tab=kalender" style={{ color: A }}>Pflege → Planung → Abgleich mit dem Google-Kalender</Link>
         </div>
       </section>
 

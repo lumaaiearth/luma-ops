@@ -454,3 +454,12 @@ a { transition: color var(--lu-base) var(--lu-ease), background var(--lu-base) v
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
 }
+
+/* ── Wochenplan: leere Zelle zeigt beim Überfahren, dass sie anklickbar ist ── */
+.lu-wochenzelle { transition: border-color var(--lu-fast) var(--lu-ease); }
+@media (hover: hover) {
+  .lu-wochenzelle:hover { border-color: var(--luma-border-strong) !important; }
+  .lu-wochenzelle:empty:hover::after {
+    content: '+'; margin: auto; color: var(--luma-muted); font-size: 18px; line-height: 1;
+  }
+}

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, Plus, CalendarDays, Menu, X, ChevronDown, ChevronUp, List, AlertTriangle, CheckCircle2, CheckSquare, MapPin, Check } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CalendarDays, X, ChevronDown, ChevronUp, List, AlertTriangle, CheckCircle2, CheckSquare, MapPin, Check } from 'lucide-react'
 import { useOps } from '../context/OpsContext.jsx'
 import { useGCal } from '../context/GCalContext.jsx'
 import { useWeather } from '../context/WeatherContext.jsx'
@@ -13,6 +14,7 @@ import { peopleForIds, avatarFor } from '../lib/people.js'
 const TASK_P_CAL = Object.fromEntries(TASK_PRIORITIES.map(p => [p.id, p]))
 import { isoToday, weekStart, getWeekDays, addDays } from '../lib/storage.js'
 import { useBreakpoint } from '../lib/useBreakpoint.js'
+import { wochenBereichLang } from '../lib/kalenderwoche.js'
 import { fetchTeamBusy } from '../lib/teamBusy.js'
 import WeatherIcon from '../components/WeatherIcon.jsx'
 import WeatherLine from '../components/WeatherLine.jsx'
@@ -195,7 +197,10 @@ function AllDayStrip({ jobs, gcalEvents, projects, clients, onOpen, date, tasks 
   )
 }
 
-export default function CalendarPage({ viewSwitcher = null }) {
+// `kopf`: Platz in der festen Kopfzeile des Einsätze-Hubs, in den die
+// Kalender-Navigation gesetzt wird. `neuEinsatz`: Zähler des festen Knopfs
+// „Einsatz“ im Hub; der Kalender hat dafür keinen eigenen Knopf mehr.
+export default function CalendarPage({ kopf = null, neuEinsatz = 0 }) {
   const { jobs, projects, clients, tasks, createJob, updateJob, deleteJob, createRecurring } = useOps()
   const navigate = useNavigate()
   const { connected: gcalConnected, events: gcalEvents, calendars: gcalCalendars, enabledCalendars, toggleCalendar, fetchForRange, syncing: gcalSyncing } = useGCal()
@@ -447,17 +452,24 @@ export default function CalendarPage({ viewSwitcher = null }) {
 
   function openJob(job) { setSelectedJob(job); setModal({ job, date: job.date }) }
 
+  // Fester Knopf „Einsatz“ in der Kopfzeile des Hubs: legt für den gezeigten
+  // Tag an (Tagesraster und Monat), sonst für heute.
+  const neuGesehen = useRef(0)
+  useEffect(() => {
+    if (neuEinsatz === neuGesehen.current) return
+    neuGesehen.current = neuEinsatz
+    setSelectedJob(null)
+    setModal({ date: view === '1day' ? dayViewDate : view === 'month' ? selectedMonthDate : today })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [neuEinsatz])
+
   // Current time
   const now = new Date()
   const nowMin = now.getHours() * 60 + now.getMinutes()
   const nowTop = (nowMin / 60 - HOUR_START) * PX_PER_HOUR
 
   // Week label
-  const weekLabel = (() => {
-    const d1 = new Date(weekDays[0] + 'T00:00:00')
-    const d2 = new Date(weekDays[6] + 'T00:00:00')
-    return `${d1.toLocaleDateString('de-DE', { day: '2-digit', month: 'long' })}${d1.getMonth() === d2.getMonth() ? '' : ` – ${d2.toLocaleDateString('de-DE', { day: '2-digit', month: 'long' })}`} ${d2.getFullYear()}`
-  })()
+  const weekLabel = wochenBereichLang(weekDays[0], weekDays[6])
 
   // ── Month helpers ──
   function getMonthDays() {
@@ -540,106 +552,80 @@ export default function CalendarPage({ viewSwitcher = null }) {
     }, 50)
   }
 
+  // Zeitraum in der Kopfzeile. Am Telefon kurz (ohne Jahr, Monat abgekürzt),
+  // damit er neben Raster, Heute und den Pfeilen ganz zu lesen ist.
   const periodLabel = (() => {
+    const tag = iso => new Date(iso + 'T00:00:00')
+    const kurz = (von, bis) => {
+      const a = tag(von), b = tag(bis)
+      const mon = d => d.toLocaleDateString('de-DE', { month: 'short' })
+      return a.getMonth() === b.getMonth()
+        ? `${a.getDate()}. – ${b.getDate()}. ${mon(b)}`
+        : `${a.getDate()}. ${mon(a)} – ${b.getDate()}. ${mon(b)}`
+    }
     if (view === 'schedule') {
-      const d = new Date(scheduleStart + 'T00:00:00')
-      return d.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })
+      return tag(scheduleStart).toLocaleDateString('de-DE', { month: isMobile ? 'short' : 'long', year: 'numeric' })
     }
     if (view === '1day') {
-      const d = new Date(dayViewDate + 'T00:00:00')
-      return d.toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
+      return tag(dayViewDate).toLocaleDateString('de-DE', isMobile
+        ? { weekday: 'short', day: 'numeric', month: 'short' }
+        : { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
     }
-    if (view === '3day') {
-      const d1 = new Date(threeDays[0] + 'T00:00:00')
-      const d3 = new Date(threeDays[2] + 'T00:00:00')
-      return `${d1.toLocaleDateString('de-DE', { day:'2-digit', month:'short' })} – ${d3.toLocaleDateString('de-DE', { day:'2-digit', month:'short', year:'numeric' })}`
-    }
-    if (view === '5day') {
-      const d1 = new Date(fiveDays[0] + 'T00:00:00')
-      const d5 = new Date(fiveDays[4] + 'T00:00:00')
-      return `${d1.toLocaleDateString('de-DE', { day:'2-digit', month:'short' })} – ${d5.toLocaleDateString('de-DE', { day:'2-digit', month:'short', year:'numeric' })}`
-    }
-    if (view === 'week') return weekLabel
-    return new Date(currentMonth + '-01').toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })
+    if (view === '3day') return isMobile ? kurz(threeDays[0], threeDays[2]) : wochenBereichLang(threeDays[0], threeDays[2])
+    if (view === '5day') return isMobile ? kurz(fiveDays[0], fiveDays[4]) : wochenBereichLang(fiveDays[0], fiveDays[4])
+    if (view === 'week') return isMobile ? kurz(weekDays[0], weekDays[6]) : weekLabel
+    return new Date(currentMonth + '-01').toLocaleDateString('de-DE', { month: isMobile ? 'short' : 'long', year: 'numeric' })
   })()
+
+  const rasterName = VIEW_OPTIONS.find(v => v.id === view)?.label || (view === '5day' ? '5 Tage' : 'Woche')
+  const NAV_KNOPF = { height: isMobile ? 36 : 30, borderRadius: 8, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: SANS, flexShrink: 0, whiteSpace: 'nowrap' }
+  const inKopf = navi => (kopf ? createPortal(navi, kopf) : navi)
 
   return (
     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: BG }}>
-      {/* ── Topbar ── */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: isMobile ? '10px 12px' : '12px 20px', borderBottom: miniMonthOpen ? 'none' : `1px solid ${BORDER}`, background: SURFACE, flexShrink: 0, gap: 8 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 6 : 10, flex: 1, minWidth: 0 }}>
-          {/* Hamburger */}
-          <button onClick={() => setSidebarOpen(true)} title="Kalender-Optionen" className="lu-btn-ghost" style={{ width: 34, height: 34, borderRadius: 7, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <Menu size={16} />
+      {/* ── Navigation: sitzt in der festen Kopfzeile des Einsätze-Hubs ── */}
+      {inKopf(
+        <div data-test="kalender-navi" style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 6 : 8, flex: 1, minWidth: 0, ...(kopf ? {} : { padding: '10px 12px', borderBottom: `1px solid ${BORDER}`, background: SURFACE }) }}>
+          {/* Ein Knopf für alles, was die Darstellung betrifft: Raster, Aufgaben, Google-Kalender */}
+          <button onClick={() => setSidebarOpen(true)} data-test="kalender-ansicht" aria-haspopup="dialog" title="Raster und Anzeige wählen" className="lu-btn-ghost"
+            style={{ ...NAV_KNOPF, padding: '5px 10px', display: 'flex', alignItems: 'center', gap: 4, color: FG }}>
+            {rasterName} <ChevronDown size={13} color={MUTED} />
           </button>
-          {/* Liste/Kalender/Wochenplan-Umschalter (vom Einsätze-Hub hereingereicht) */}
-          {viewSwitcher && (
-            <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', paddingRight: 4, marginRight: 2, borderRight: `1px solid ${BORDER}` }}>
-              {viewSwitcher}
-            </div>
-          )}
-          {!isMobile && <button onClick={goTodayAll} className="lu-btn-ghost" style={{ padding: '5px 12px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontFamily: "'Geist', sans-serif", flexShrink: 0 }}>Heute</button>}
-          <button onClick={prevPeriod} title="Zurück" className="lu-btn-ghost" style={{ width: isMobile ? 32 : 30, height: isMobile ? 32 : 30, borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <button onClick={scrollToNow} title="Zu heute und zur aktuellen Uhrzeit springen" className="lu-btn-ghost" style={{ ...NAV_KNOPF, padding: '5px 12px' }}>Heute</button>
+          <button onClick={prevPeriod} aria-label="Zurück" title="Zurück" className="lu-btn-ghost" style={{ ...NAV_KNOPF, width: isMobile ? 36 : 30, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <ChevronLeft size={15} />
           </button>
-          <button onClick={nextPeriod} title="Weiter" className="lu-btn-ghost" style={{ width: isMobile ? 32 : 30, height: isMobile ? 32 : 30, borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <button onClick={nextPeriod} aria-label="Weiter" title="Weiter" className="lu-btn-ghost" style={{ ...NAV_KNOPF, width: isMobile ? 36 : 30, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <ChevronRight size={15} />
           </button>
-          {/* Clickable period label → mini-month */}
-          <button onClick={() => { setMiniMonthDisplay(currentMonth); setMiniMonthOpen(v => !v) }}
-            style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', cursor: 'pointer', padding: '2px 0', minWidth: 0, flex: 1 }}>
-            <span style={{ fontSize: isMobile ? 13 : 15, fontWeight: 500, color: FG, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{periodLabel}</span>
-            <span style={{ flexShrink: 0 }}>{miniMonthOpen ? <ChevronUp size={13} color={MUTED} /> : <ChevronDown size={13} color={MUTED} />}</span>
-          </button>
+          {/* Zeitraum: ein Klick öffnet den Monat zum Springen */}
+          <div style={{ position: 'relative', display: 'flex', minWidth: 0, flex: isMobile ? 1 : '0 1 auto' }}>
+            <button onClick={() => { setMiniMonthDisplay(currentMonth); setMiniMonthOpen(v => !v) }} data-test="kalender-zeitraum" aria-expanded={miniMonthOpen} title="Datum wählen"
+              className="lu-tap" style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', cursor: 'pointer', padding: '2px 0', minWidth: 0 }}>
+              <span style={{ fontSize: isMobile ? 13 : 15, fontWeight: 500, color: FG, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{periodLabel}</span>
+              <span style={{ flexShrink: 0, display: 'flex' }}>{miniMonthOpen ? <ChevronUp size={13} color={MUTED} /> : <ChevronDown size={13} color={MUTED} />}</span>
+            </button>
+            {miniMonthOpen && (
+              <>
+                <div onClick={() => setMiniMonthOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 200 }} />
+                <div data-test="kalender-monatswahl" style={{ position: 'absolute', top: 'calc(100% + 8px)', ...(isMobile ? { right: 0 } : { left: 0 }), width: 300, zIndex: 201, borderRadius: 12, border: `1px solid ${BORDER}`, boxShadow: '0 12px 32px rgba(0,0,0,0.18)', overflow: 'hidden' }}>
+                  <MiniMonth
+                    displayMonth={miniMonthDisplay}
+                    today={today}
+                    onMonthChange={setMiniMonthDisplay}
+                    onSelectDate={jumpToDate}
+                    BORDER={BORDER} FG={FG} MUTED={MUTED} A={A} A14={A14} SURFACE={SURFACE}
+                  />
+                </div>
+              </>
+            )}
+          </div>
           {gcalConnected && !isMobile && (
-            <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Geist Mono', monospace", fontSize: 10, color: gcalSyncing ? A : MUTED, flexShrink: 0 }}>
-              <CalendarDays size={10} /> {gcalSyncing ? 'sync…' : 'GCal'}
+            <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: gcalSyncing ? A : MUTED, flexShrink: 0 }}>
+              <CalendarDays size={12} /> {gcalSyncing ? 'Google-Kalender lädt…' : 'Google-Kalender'}
             </span>
           )}
         </div>
-        <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexShrink: 0 }}>
-          {/* Ansichts-Umschalter — auf Desktop sichtbar statt nur im Drawer versteckt */}
-          {!isMobile && (
-            <div style={{ display: 'flex', gap: 2, background: BG, borderRadius: 7, padding: 3, border: `1px solid ${BORDER}`, marginRight: 4 }}>
-              {VIEW_OPTIONS.map(v => (
-                <button key={v.id} onClick={() => setView(v.id)} className="lu-tab"
-                  style={{ padding: '4px 10px', borderRadius: 5, border: 'none', background: view === v.id ? A14 : 'transparent', color: view === v.id ? A : MUTED, cursor: 'pointer', fontSize: 12, fontWeight: view === v.id ? 600 : 400, fontFamily: SANS, whiteSpace: 'nowrap' }}>
-                  {v.label}
-                </button>
-              ))}
-            </div>
-          )}
-          <button onClick={scrollToNow}
-            title="Zur aktuellen Uhrzeit springen" className="lu-btn-ghost"
-            style={{ padding: '5px 10px', borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 12, fontWeight: 500, fontFamily: SANS }}>
-            Jetzt
-          </button>
-          {!isMobile && (
-            <button onClick={() => setModal({ date: today })}
-              className="lu-btn-primary" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 14px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
-              <Plus size={14} /> Einsatz
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Mobile FAB — floating + button above bottom nav */}
-      {isMobile && (
-        <button onClick={() => setModal({ date: today })}
-          className="lu-btn-primary" style={{ position: 'fixed', bottom: 'calc(60px + env(safe-area-inset-bottom) + 16px)', right: 16, width: 52, height: 52, borderRadius: '50%', background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 20px rgba(0,0,0,0.45)', zIndex: 90 }}>
-          <Plus size={22} />
-        </button>
-      )}
-
-      {/* ── Mini-Month Picker ── */}
-      {miniMonthOpen && (
-        <MiniMonth
-          displayMonth={miniMonthDisplay}
-          today={today}
-          onMonthChange={setMiniMonthDisplay}
-          onSelectDate={jumpToDate}
-          BORDER={BORDER} FG={FG} MUTED={MUTED} A={A} A14={A14} SURFACE={SURFACE}
-        />
       )}
 
       {/* ── Week / 5-Day / 3-Day / 1-Day time-grid view ── */}
@@ -993,10 +979,7 @@ export default function CalendarPage({ viewSwitcher = null }) {
                         )
                       })()}
                     </div>
-                    <button onClick={() => setModal({ date: selectedMonthDate })}
-                      className="lu-btn-primary" style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 6, background: A, border: 'none', color: 'var(--luma-on-a)', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
-                      <Plus size={12} /> Einsatz
-                    </button>
+                    {/* Anlegen für diesen Tag: der feste Knopf „Einsatz“ in der Kopfzeile */}
                   </div>
                   {selJobs.length === 0 && selTasks.length === 0 && (
                     <EmptyState title="Nichts geplant" hint="Tippe auf „Einsatz“, um etwas anzulegen." style={{ marginTop: 24 }} />
@@ -1065,7 +1048,6 @@ export default function CalendarPage({ viewSwitcher = null }) {
           gcalConnected={gcalConnected} gcalCalendars={gcalCalendars}
           enabledCalendars={enabledCalendars} toggleCalendar={toggleCalendar}
           onClose={() => setSidebarOpen(false)}
-          goTodayAll={() => { goTodayAll(); setSidebarOpen(false) }}
           showTasks={showTasks} setShowTasks={setShowTasks}
           BORDER={BORDER} FG={FG} MUTED={MUTED} A={A} A14={A14} SURFACE={SURFACE} BG={BG}
         />
@@ -1112,11 +1094,11 @@ function MiniMonth({ displayMonth, today, onMonthChange, onSelectDate, BORDER, F
   }
 
   return (
-    <div style={{ background: SURFACE, borderBottom: `1px solid ${BORDER}`, padding: '8px 16px 12px', flexShrink: 0 }}>
+    <div style={{ background: SURFACE, padding: '10px 12px 12px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-        <button onClick={prevM} className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ChevronLeft size={13} /></button>
+        <button onClick={prevM} aria-label="Monat zurück" title="Monat zurück" className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ChevronLeft size={13} /></button>
         <span style={{ fontSize: 13, fontWeight: 600, color: FG }}>{label}</span>
-        <button onClick={nextM} className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ChevronRight size={13} /></button>
+        <button onClick={nextM} aria-label="Monat weiter" title="Monat weiter" className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ChevronRight size={13} /></button>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 2 }}>
         {MINI_DAY_NAMES.map(d => (
@@ -1150,33 +1132,28 @@ const VIEW_OPTIONS = [
   { id: 'month',   label: 'Monat' },
 ]
 
-function CalendarSidebar({ view, setView, gcalConnected, gcalCalendars, enabledCalendars, toggleCalendar, onClose, goTodayAll, showTasks, setShowTasks, BORDER, FG, MUTED, A, A14, SURFACE, BG }) {
+function CalendarSidebar({ view, setView, gcalConnected, gcalCalendars, enabledCalendars, toggleCalendar, onClose, showTasks, setShowTasks, BORDER, FG, MUTED, A, A14, SURFACE, BG }) {
   return (
     <>
       {/* Backdrop */}
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', zIndex: 1100 }} />
       {/* Drawer */}
-      <div style={{
+      <div role="dialog" aria-label="Ansicht des Kalenders" data-test="kalender-auswahl" style={{
         position: 'fixed', top: 0, left: 0, bottom: 0, width: 280,
         background: SURFACE, zIndex: 1101, display: 'flex', flexDirection: 'column',
         boxShadow: '4px 0 24px rgba(0,0,0,0.25)', overflowY: 'auto',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: `1px solid ${BORDER}` }}>
-          <span style={{ fontSize: 15, fontWeight: 700, color: FG }}>Kalender</span>
-          <button onClick={onClose} className="lu-btn-ghost" style={{ width: 30, height: 30, borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{ fontSize: 15, fontWeight: 700, color: FG }}>Ansicht</span>
+          <button onClick={onClose} aria-label="Schließen" title="Schließen" className="lu-btn-ghost lu-tap-icon" style={{ width: 30, height: 30, borderRadius: 6, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <X size={14} />
           </button>
         </div>
 
         <div style={{ padding: '16px 20px', flex: 1 }}>
-          {/* Heute Button */}
-          <button onClick={goTodayAll} className="lu-btn-ghost" style={{ width: '100%', padding: '10px 0', borderRadius: 8, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: "'Geist', sans-serif", marginBottom: 20 }}>
-            Heute
-          </button>
-
           {/* View options */}
-          <div style={{ fontSize: 10, fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>Ansicht</div>
+          <div style={{ fontSize: 10, fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>Raster</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 24 }}>
             {VIEW_OPTIONS.map(v => (
               <button key={v.id} onClick={() => setView(v.id)} className={view === v.id ? 'lu-nav active' : 'lu-nav'} style={{

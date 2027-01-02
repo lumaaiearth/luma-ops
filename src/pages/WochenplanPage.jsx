@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { speicherFehler } from '../lib/melden.js'
 import { ChevronLeft, ChevronRight, CalendarRange, X, Plane, Truck } from 'lucide-react'
 import { useOps } from '../context/OpsContext.jsx'
@@ -7,21 +8,13 @@ import { useWeather } from '../context/WeatherContext.jsx'
 import { sb } from '../lib/supabase.js'
 import { findPerson, allPeople, avatarFor } from '../lib/people.js'
 import { A, SURFACE, BORDER, FG, MUTED, CARD, A08, A14 } from '../lib/theme.js'
-import { Avatar, INPUT_STYLE, LABEL_STYLE, Modal, ModalActions, MONO, SANS, DateInput } from '../components/ui.jsx'
+import { Avatar, Button, INPUT_STYLE, LABEL_STYLE, Modal, ModalActions, MONO, SANS, DateInput } from '../components/ui.jsx'
 import JobModal from '../components/JobModal.jsx'
 import WeatherLine from '../components/WeatherLine.jsx'
 import { getWeatherForDate } from '../lib/weather.js'
 import { isoToday, addDays, weekStart, getWeekDays, genId } from '../lib/storage.js'
 import { useIsMobile } from '../lib/useBreakpoint.js'
-
-// ── ISO-Kalenderwoche (automatisch berechnet — keine manuellen KW-Nummern mehr) ──
-function isoWeekOf(dateIso) {
-  const date = new Date(dateIso + 'T00:00:00')
-  date.setHours(0, 0, 0, 0)
-  date.setDate(date.getDate() + 3 - (date.getDay() + 6) % 7)
-  const week1 = new Date(date.getFullYear(), 0, 4)
-  return 1 + Math.round(((date.getTime() - week1.getTime()) / 86400000 - 3 + (week1.getDay() + 6) % 7) / 7)
-}
+import { isoWoche, wochenKopf } from '../lib/kalenderwoche.js'
 
 const DAY_LABELS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 const WEEKDAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
@@ -45,25 +38,33 @@ function jobOnDay(job, day) {
   return job.date <= day && day <= end && job.status !== 'cancelled'
 }
 
-function AbsenceModal({ teamId, onSave, onClose }) {
-  const u = findPerson(teamId)
+// Abwesenheit eintragen: ein Dialog für alle, die Person wird darin gewählt.
+// Früher stand dafür je Person ein Flugzeug-Symbol ohne Beschriftung in der Zeile.
+function AbsenceModal({ teamId, personen, onSave, onClose }) {
+  const [wer, setWer] = useState(teamId || personen[0]?.id || '')
   const [form, setForm] = useState({ date_from: isoToday(), date_to: isoToday(), reason: '' })
   return (
-    <Modal eyebrow={`Abwesenheit · ${u?.name}`} onClose={onClose} maxWidth={380}>
-      <form onSubmit={e => { e.preventDefault(); onSave(form) }} style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <Modal eyebrow="Abwesenheit eintragen" onClose={onClose} maxWidth={380}>
+      <form data-test="abwesenheit-formular" onSubmit={e => { e.preventDefault(); if (wer) onSave(wer, form) }} style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div>
+          <label style={LABEL_STYLE} htmlFor="abwesenheit-wer">Wer</label>
+          <select id="abwesenheit-wer" style={INPUT_STYLE} value={wer} onChange={e => setWer(e.target.value)} required>
+            {personen.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <div>
-            <label style={LABEL_STYLE}>Von *</label>
+            <label style={LABEL_STYLE}>Von</label>
             <DateInput value={form.date_from} onChange={v => setForm(f => ({ ...f, date_from: v }))} required />
           </div>
           <div>
-            <label style={LABEL_STYLE}>Bis *</label>
+            <label style={LABEL_STYLE}>Bis</label>
             <DateInput value={form.date_to} onChange={v => setForm(f => ({ ...f, date_to: v }))} required />
           </div>
         </div>
         <div>
-          <label style={LABEL_STYLE}>Grund</label>
-          <input style={INPUT_STYLE} value={form.reason} onChange={e => setForm(f => ({ ...f, reason: e.target.value }))} placeholder="z.B. Urlaub, flexibel frei" />
+          <label style={LABEL_STYLE} htmlFor="abwesenheit-grund">Grund</label>
+          <input id="abwesenheit-grund" style={INPUT_STYLE} value={form.reason} onChange={e => setForm(f => ({ ...f, reason: e.target.value }))} placeholder="z. B. Urlaub" />
         </div>
         <ModalActions onCancel={onClose} submitLabel="Eintragen" />
       </form>
@@ -71,10 +72,50 @@ function AbsenceModal({ teamId, onSave, onClose }) {
   )
 }
 
+// Abwesenheiten der Woche mit dem einen beschrifteten Knopf zum Eintragen.
+function Abwesenheiten({ kw, liste, darf, onNeu, onLoeschen, isMobile }) {
+  if (!darf && liste.length === 0) return null
+  return (
+    <div data-test="abwesenheiten" style={{ marginTop: isMobile ? 14 : 18, padding: isMobile ? '10px 14px' : '12px 16px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12 }}>
+      <div style={{ display: 'flex', alignItems: isMobile ? 'stretch' : 'center', flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 8 : 12 }}>
+        <div style={{ fontSize: 13, fontWeight: 600, color: FG, flex: 1, minWidth: 0 }}>
+          Abwesenheiten in KW {kw}
+          {liste.length === 0 && <span style={{ fontWeight: 400, color: MUTED }}> · keine</span>}
+        </div>
+        {darf && (
+          <Button variant="ghost" size="sm" icon={Plane} onClick={onNeu} data-test="abwesenheit-neu">Abwesenheit eintragen</Button>
+        )}
+      </div>
+      {liste.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
+          {liste.map(a => {
+            const u = findPerson(a.team_id)
+            return (
+              <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: MUTED }}>
+                <span style={{ color: FG, fontWeight: 500, minWidth: 64 }}>{u?.name || a.team_id}</span>
+                <span style={{ fontFamily: MONO, fontSize: 11 }}>{fmtShort(a.date_from)} – {fmtShort(a.date_to)}</span>
+                <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.reason}</span>
+                {darf && (
+                  <button onClick={() => onLoeschen(a.id)} aria-label={`Abwesenheit von ${u?.name || a.team_id} löschen`} title="Abwesenheit löschen" className="lu-btn-ghost lu-tap-icon"
+                    style={{ width: 26, height: 26, borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, padding: 0 }}>
+                    <X size={12} />
+                  </button>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
 
-export default function WochenplanPage({ embedded = false }) {
+
+// `kopf`: Platz in der festen Kopfzeile des Einsätze-Hubs, in den die Wochen-
+// navigation gesetzt wird. `neuEinsatz`: Zähler des festen Knopfs „Einsatz“.
+export default function WochenplanPage({ embedded = false, kopf = null, neuEinsatz = 0 }) {
   const { jobs, projects, vehicles, createJob, updateJob, createRecurring } = useOps()
-  const { isMitarbeiter } = useAuth()
+  const { isMitarbeiter, profile } = useAuth()
   const weatherForecast = useWeather()
   const isMobile = useIsMobile(700)
   // "Heute" als State: die Capacitor-App lebt oft tagelang im Speicher — ohne
@@ -84,7 +125,7 @@ export default function WochenplanPage({ embedded = false }) {
   const [day, setDay] = useState(today)              // Mobile: sichtbarer Tag
   const [modal, setModal] = useState(null)           // { date, uid } | { job }
   const [selectedJob, setSelectedJob] = useState(null)
-  const [absenceModal, setAbsenceModal] = useState(null) // teamId
+  const [absenceModal, setAbsenceModal] = useState(false)
   const [availability, setAvailability] = useState({})   // { teamId: { weekdays, note } }
   const [absences, setAbsences] = useState([])
   const matrixRef = useRef(null)
@@ -97,7 +138,7 @@ export default function WochenplanPage({ embedded = false }) {
   }, [])
 
   const days = getWeekDays(ws)
-  const kw = isoWeekOf(days[3]) // Donnerstag bestimmt die ISO-Woche
+  const kw = isoWoche(days[0]).kw
 
   useEffect(() => {
     sb.from('user_availability').select('*').then(({ data }) =>
@@ -128,7 +169,7 @@ export default function WochenplanPage({ embedded = false }) {
     sb.from('user_absences').insert(row).then(({ error }) => {
       if (error) speicherFehler(error, () => setAbsences(prev => prev.filter(a => a.id !== row.id)))
     })
-    setAbsenceModal(null)
+    setAbsenceModal(false)
   }
 
   function removeAbsence(id) {
@@ -160,6 +201,18 @@ export default function WochenplanPage({ embedded = false }) {
       matrixRef.current?.querySelector('[data-today]')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
     }, 60)
   }
+
+  // Fester Knopf „Einsatz“ in der Kopfzeile: legt für den gezeigten Tag an
+  // (am Telefon der gewählte Tag, sonst heute, wenn die Woche ihn enthält).
+  const neuGesehen = useRef(0)
+  useEffect(() => {
+    if (neuEinsatz === neuGesehen.current) return
+    neuGesehen.current = neuEinsatz
+    const t = isoToday()
+    setSelectedJob(null)
+    setModal({ date: isMobile ? day : (days.includes(t) ? t : days[0]), uid: null })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [neuEinsatz])
 
   function shiftDay(n) {
     const next = addDays(day, n)
@@ -303,6 +356,8 @@ export default function WochenplanPage({ embedded = false }) {
       <div
         onPointerDown={e => chipPointerDown(e, job, uid)}
         onClick={e => { e.stopPropagation(); openJob(job) }}
+        data-test="wochenplan-chip"
+        title={isMobile ? undefined : 'Klick öffnet den Einsatz, Ziehen verschiebt ihn'}
         style={{
           background: A14, borderLeft: `3px solid ${job.color || A}`,
           borderRadius: 5, padding: big ? '6px 9px' : '4px 7px', fontSize: big ? 13 : 11,
@@ -320,6 +375,25 @@ export default function WochenplanPage({ embedded = false }) {
     )
   }
 
+  const pfeil = (isMobile ? 36 : 30)
+  const PFEIL = { width: pfeil, height: pfeil, borderRadius: 8, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, padding: 0 }
+  const HEUTE = { padding: isMobile ? '7px 12px' : '5px 12px', borderRadius: 8, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 13, fontFamily: SANS, flexShrink: 0 }
+  const dialoge = (
+    <>
+      <FloatingDragChip dragging={dragging} projName={projName} />
+      {modal && (
+        <JobModal initialDate={modal.date} initialJob={selectedJob}
+          initialAssignedUsers={modal.uid ? [modal.uid] : undefined}
+          onSave={handleSave} onClose={() => { setModal(null); setSelectedJob(null) }} />
+      )}
+      {absenceModal && (
+        <AbsenceModal teamId={profile?.team_id} personen={allPeople()} onSave={addAbsence} onClose={() => setAbsenceModal(false)} />
+      )}
+    </>
+  )
+  // Navigation sitzt in der festen Kopfzeile des Hubs; ohne Hub steht sie über dem Inhalt.
+  const inKopf = navi => (kopf ? createPortal(navi, kopf) : navi)
+
   // ─────────────────────────── MOBILE: Tagesansicht ─────────────────────────
   if (isMobile) {
     const dayIdx = (new Date(day + 'T00:00:00').getDay() + 6) % 7
@@ -334,18 +408,19 @@ export default function WochenplanPage({ embedded = false }) {
           </h1>
         )}
         {/* Kopf: Tag-Navigation */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-          <button onClick={() => shiftDay(-1)} className="lu-btn-ghost" style={{ width: 34, height: 34, borderRadius: 8, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><ChevronLeft size={16} /></button>
-          <div style={{ flex: 1, textAlign: 'center', minWidth: 0 }}>
-            <div style={{ fontSize: 15, fontWeight: 600, color: isToday ? A : FG, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {isToday && <span style={{ fontFamily: MONO, fontSize: 10, fontWeight: 700, background: A, color: 'var(--luma-on-a)', borderRadius: 5, padding: '1px 6px', marginRight: 7, verticalAlign: 2 }}>HEUTE</span>}
-              {dLabel}
+        {inKopf(
+          <div data-test="wochenplan-navi" style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 0, marginBottom: kopf ? 0 : 8 }}>
+            <button onClick={() => shiftDay(-1)} aria-label="Tag zurück" title="Tag zurück" className="lu-btn-ghost" style={PFEIL}><ChevronLeft size={16} /></button>
+            <div style={{ flex: 1, textAlign: 'center', minWidth: 0 }}>
+              <div data-test="wochenplan-kopf" style={{ fontSize: 15, fontWeight: 600, color: isToday ? A : FG, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {dLabel}
+              </div>
+              <div style={{ fontSize: 11, color: MUTED }}>{isToday ? 'Heute · ' : ''}KW {kw}</div>
             </div>
-            <div style={{ fontFamily: MONO, fontSize: 9, color: MUTED }}>KW {kw}</div>
+            <button onClick={() => shiftDay(1)} aria-label="Tag weiter" title="Tag weiter" className="lu-btn-ghost" style={PFEIL}><ChevronRight size={16} /></button>
+            <button onClick={goToday} className="lu-btn-ghost" style={HEUTE}>Heute</button>
           </div>
-          <button onClick={() => shiftDay(1)} className="lu-btn-ghost" style={{ width: 34, height: 34, borderRadius: 8, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><ChevronRight size={16} /></button>
-          <button onClick={goToday} className="lu-btn-ghost" style={{ padding: '7px 10px', borderRadius: 8, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 12, flexShrink: 0 }}>Heute</button>
-        </div>
+        )}
 
         {/* Wochen-Strip: 7 Tages-Chips (auch Drop-Ziel für Datumswechsel) */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, marginBottom: 10 }}>
@@ -355,14 +430,16 @@ export default function WochenplanPage({ embedded = false }) {
             const isDrop = dropTarget?.dayOnly && dropTarget?.day === d
             return (
               <button key={d} onClick={() => setDay(d)} data-cell-day={d} data-cell-uid="" data-day-only
+                aria-label={new Date(d + 'T00:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}
+                aria-pressed={isSel}
                 style={{
-                  padding: '5px 0 4px', borderRadius: 8, cursor: 'pointer',
+                  padding: '5px 0 4px', minHeight: 44, borderRadius: 8, cursor: 'pointer',
                   border: isDrop ? `2px dashed ${A}` : isSel ? `1px solid ${A}` : `1px solid ${BORDER}`,
                   background: isT ? A : isSel ? A14 : 'transparent',
-                  display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1,
+                  display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1,
                 }}>
-                <span style={{ fontFamily: MONO, fontSize: 8, textTransform: 'uppercase', color: isT ? 'var(--luma-on-a)' : isSel ? A : MUTED }}>{DAY_LABELS[i]}</span>
-                <span style={{ fontSize: 12, fontWeight: isT || isSel ? 700 : 400, color: isT ? 'var(--luma-on-a)' : isSel ? A : FG }}>{d.slice(8).replace(/^0/, '')}</span>
+                <span style={{ fontSize: 10, color: isT ? 'var(--luma-on-a)' : isSel ? A : MUTED }}>{DAY_LABELS[i]}</span>
+                <span style={{ fontSize: 13, fontWeight: isT || isSel ? 700 : 400, color: isT ? 'var(--luma-on-a)' : isSel ? A : FG }}>{d.slice(8).replace(/^0/, '')}</span>
               </button>
             )
           })}
@@ -389,74 +466,37 @@ export default function WochenplanPage({ embedded = false }) {
                 data-cell-day={day} data-cell-uid={person.id ?? ''}
                 onClick={() => openCell(day, person.id)}
                 style={{
-                  display: 'flex', gap: 10, padding: '9px 11px', borderRadius: 12, cursor: 'pointer',
+                  display: 'flex', gap: 10, padding: '9px 11px', minHeight: 44, borderRadius: 12, cursor: 'pointer',
                   background: absence
                     ? `repeating-linear-gradient(45deg, ${SURFACE}, ${SURFACE} 5px, color-mix(in srgb, ${MUTED} 10%, ${SURFACE}) 5px, color-mix(in srgb, ${MUTED} 10%, ${SURFACE}) 9px)`
                     : SURFACE,
                   border: isDrop ? `2px dashed ${A}` : `1px solid ${BORDER}`,
                   boxShadow: available ? `inset 3px 0 0 ${A}` : 'none',
                 }}>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, width: 52, flexShrink: 0 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, width: 56, flexShrink: 0 }}>
                   <Avatar initials={person.initials} color={person.color} size={26} src={avatarFor(person.id)} />
-                  <span style={{ fontSize: 9.5, fontWeight: 600, color: FG, textAlign: 'center', lineHeight: 1.1 }}>{person.name.split(' ')[0]}</span>
-                  {absence && <span style={{ fontFamily: MONO, fontSize: 7.5, color: MUTED }}>abwesend</span>}
+                  <span style={{ fontSize: 11, fontWeight: 600, color: FG, textAlign: 'center', lineHeight: 1.1 }}>{person.name.split(' ')[0]}</span>
                 </div>
                 <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4, justifyContent: 'center' }}>
                   {dayJobs.map(job => <JobChip key={job.id} job={job} uid={person.id} big />)}
                   {dayJobs.length === 0 && (
-                    <span style={{ fontFamily: MONO, fontSize: 9, color: `color-mix(in srgb, ${MUTED} 55%, transparent)` }}>
-                      {absence ? (absence.reason || 'Abwesend') : '+ Einsatz'}
+                    <span style={{ fontSize: 12, color: MUTED }}>
+                      {absence ? `Abwesend${absence.reason ? ` · ${absence.reason}` : ''}` : available ? 'Verfügbar, nichts geplant' : 'Nichts geplant'}
                     </span>
                   )}
                 </div>
-                {person.id && isMitarbeiter && (
-                  <button onClick={e => { e.stopPropagation(); setAbsenceModal(person.id) }} title="Abwesenheit eintragen" aria-label="Abwesenheit eintragen" className="lu-btn-ghost lu-tap-icon"
-                    style={{ width: 24, height: 24, borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, alignSelf: 'center', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
-                    <Plane size={12} />
-                  </button>
-                )}
               </div>
             )
           })}
         </div>
 
-        <div style={{ fontFamily: MONO, fontSize: 8.5, color: MUTED, textAlign: 'center', marginTop: 12 }}>
-          Wischen = Tag wechseln · Chip gedrückt halten = verschieben
+        <div style={{ fontSize: 12, color: MUTED, textAlign: 'center', marginTop: 12, lineHeight: 1.5 }}>
+          Tippe auf eine Person, um sie einzuplanen. Wischen wechselt den Tag.
         </div>
 
-        {/* Abwesenheiten dieser Woche */}
-        {weekAbsences.length > 0 && (
-          <div style={{ marginTop: 14, padding: '10px 14px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12 }}>
-            <div style={{ fontFamily: MONO, fontSize: 9, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 8 }}>Abwesenheiten in KW {kw}</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              {weekAbsences.map(a => {
-                const u = findPerson(a.team_id)
-                return (
-                  <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, color: MUTED }}>
-                    <span style={{ color: FG, fontWeight: 500, minWidth: 60 }}>{u?.name || a.team_id}</span>
-                    <span style={{ fontFamily: MONO, fontSize: 10 }}>{fmtShort(a.date_from)} – {fmtShort(a.date_to)}</span>
-                    <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.reason}</span>
-                    {isMitarbeiter && (
-                      <button onClick={() => removeAbsence(a.id)} className="lu-btn-ghost" style={{ width: 22, height: 22, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                        <X size={10} />
-                      </button>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        )}
-
-        <FloatingDragChip dragging={dragging} projName={projName} />
-        {modal && (
-          <JobModal initialDate={modal.date} initialJob={selectedJob}
-            initialAssignedUsers={modal.uid ? [modal.uid] : undefined}
-            onSave={handleSave} onClose={() => { setModal(null); setSelectedJob(null) }} />
-        )}
-        {absenceModal && (
-          <AbsenceModal teamId={absenceModal} onSave={form => addAbsence(absenceModal, form)} onClose={() => setAbsenceModal(null)} />
-        )}
+        <Abwesenheiten kw={kw} liste={weekAbsences} darf={isMitarbeiter} isMobile
+          onNeu={() => setAbsenceModal(true)} onLoeschen={removeAbsence} />
+        {dialoge}
       </div>
     )
   }
@@ -465,27 +505,22 @@ export default function WochenplanPage({ embedded = false }) {
   return (
     // Breiter als die Listen-Seiten: die Matrix lebt von Platz je Tagesspalte.
     // Sie füllt bis 1720px und wächst mit dem Fenster (Spalten = 1fr).
-    <div style={{ padding: '24px 28px', maxWidth: 1720, margin: '0 auto' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 20, flexWrap: 'wrap' }}>
-        {!embedded && (
-          <h1 style={{ fontSize: 22, fontWeight: 400, color: FG, letterSpacing: '-0.02em', margin: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <CalendarRange size={20} color={A} /> Wochenplan
-          </h1>
-        )}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <button onClick={() => setWs(addDays(ws, -7))} className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ChevronLeft size={14} /></button>
-          <div style={{ fontFamily: MONO, fontSize: 13, color: A, fontWeight: 700, minWidth: 190, textAlign: 'center' }}>
-            KW {kw} · {fmtShort(days[0])} – {fmtShort(days[6])}{days[0].slice(0, 4)}
+    <div style={{ padding: kopf ? '16px 28px 24px' : '24px 28px', maxWidth: 1720, margin: '0 auto' }}>
+      {!embedded && (
+        <h1 style={{ fontSize: 22, fontWeight: 400, color: FG, letterSpacing: '-0.02em', margin: '0 0 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <CalendarRange size={20} color={A} /> Wochenplan
+        </h1>
+      )}
+      {inKopf(
+        <div data-test="wochenplan-navi" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: kopf ? 0 : 16 }}>
+          <button onClick={goToday} className="lu-btn-ghost" style={HEUTE}>Heute</button>
+          <button onClick={() => setWs(addDays(ws, -7))} aria-label="Woche zurück" title="Woche zurück" className="lu-btn-ghost" style={PFEIL}><ChevronLeft size={15} /></button>
+          <button onClick={() => setWs(addDays(ws, 7))} aria-label="Woche weiter" title="Woche weiter" className="lu-btn-ghost" style={PFEIL}><ChevronRight size={15} /></button>
+          <div data-test="wochenplan-kopf" style={{ fontSize: 15, fontWeight: 500, color: FG, whiteSpace: 'nowrap', marginLeft: 6, fontVariantNumeric: 'tabular-nums' }}>
+            {wochenKopf(days)}
           </div>
-          <button onClick={() => setWs(addDays(ws, 7))} className="lu-btn-ghost" style={{ width: 28, height: 28, borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ChevronRight size={14} /></button>
-          <button onClick={goToday} className="lu-btn-ghost" style={{ padding: '5px 12px', borderRadius: 6, background: 'transparent', border: `1px solid ${BORDER}`, color: MUTED, cursor: 'pointer', fontSize: 12 }}>Heute</button>
         </div>
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: 14, fontFamily: MONO, fontSize: 10, color: MUTED, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span><span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, boxShadow: `inset 0 0 0 1.5px ${A}`, verticalAlign: -1, marginRight: 4 }} />verfügbar</span>
-          <span><span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, verticalAlign: -1, marginRight: 4, background: `repeating-linear-gradient(45deg, transparent, transparent 2px, color-mix(in srgb, ${MUTED} 35%, transparent) 2px, color-mix(in srgb, ${MUTED} 35%, transparent) 4px)` }} />abwesend</span>
-          <span>Zelle anklicken = anlegen · Chip ziehen = verschieben</span>
-        </div>
-      </div>
+      )}
 
       {/* Matrix */}
       <div ref={matrixRef} style={{ overflowX: 'auto', paddingBottom: 8 }}>
@@ -517,49 +552,21 @@ export default function WochenplanPage({ embedded = false }) {
               cellJobs={cellJobs} isAvailable={isAvailable} absenceFor={absenceFor}
               availability={availability} JobChip={JobChip} dropTarget={dropTarget}
               onCellClick={openCell}
-              onAddAbsence={isMitarbeiter ? (uid => setAbsenceModal(uid)) : null}
             />
           ))}
         </div>
       </div>
 
-      {/* Abwesenheiten dieser Woche */}
-      {weekAbsences.length > 0 && (
-        <div style={{ marginTop: 18, padding: '12px 16px', background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12 }}>
-          <div style={{ fontFamily: MONO, fontSize: 10, color: MUTED, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 8 }}>Abwesenheiten in KW {kw}</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            {weekAbsences.map(a => {
-              const u = findPerson(a.team_id)
-              return (
-                <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, color: MUTED }}>
-                  <span style={{ color: FG, fontWeight: 500, minWidth: 70 }}>{u?.name || a.team_id}</span>
-                  <span style={{ fontFamily: MONO, fontSize: 10 }}>{fmtShort(a.date_from)} – {fmtShort(a.date_to)}</span>
-                  <span style={{ flex: 1 }}>{a.reason}</span>
-                  {isMitarbeiter && (
-                    <button onClick={() => removeAbsence(a.id)} className="lu-btn-ghost" style={{ width: 22, height: 22, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <X size={10} />
-                    </button>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      )}
+      {/* Legende: was die Zellen zeigen und was man mit ihnen tun kann */}
+      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center', fontSize: 12, color: MUTED, marginTop: 6 }}>
+        <span><span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, boxShadow: `inset 0 0 0 1.5px ${A}`, verticalAlign: -1, marginRight: 5 }} />verfügbar</span>
+        <span><span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, verticalAlign: -1, marginRight: 5, background: `repeating-linear-gradient(45deg, transparent, transparent 2px, color-mix(in srgb, ${MUTED} 35%, transparent) 2px, color-mix(in srgb, ${MUTED} 35%, transparent) 4px)` }} />abwesend</span>
+        <span>Ein Klick in eine Zelle plant die Person ein. Einsätze lassen sich in eine andere Zelle ziehen.</span>
+      </div>
 
-      <FloatingDragChip dragging={dragging} projName={projName} />
-      {modal && (
-        <JobModal
-          initialDate={modal.date}
-          initialJob={selectedJob}
-          initialAssignedUsers={modal.uid ? [modal.uid] : undefined}
-          onSave={handleSave}
-          onClose={() => { setModal(null); setSelectedJob(null) }}
-        />
-      )}
-      {absenceModal && (
-        <AbsenceModal teamId={absenceModal} onSave={form => addAbsence(absenceModal, form)} onClose={() => setAbsenceModal(null)} />
-      )}
+      <Abwesenheiten kw={kw} liste={weekAbsences} darf={isMitarbeiter}
+        onNeu={() => setAbsenceModal(true)} onLoeschen={removeAbsence} />
+      {dialoge}
     </div>
   )
 }
@@ -585,7 +592,7 @@ function FloatingDragChip({ dragging, projName }) {
   )
 }
 
-function RowFragment({ person, days, today, cellJobs, isAvailable, absenceFor, availability, JobChip, dropTarget, onCellClick, onAddAbsence }) {
+function RowFragment({ person, days, today, cellJobs, isAvailable, absenceFor, availability, JobChip, dropTarget, onCellClick }) {
   const avail = person.id ? availability[person.id] : null
   return (
     <>
@@ -595,12 +602,6 @@ function RowFragment({ person, days, today, cellJobs, isAvailable, absenceFor, a
           <div style={{ fontSize: 13, fontWeight: 600, color: FG, whiteSpace: 'nowrap' }}>{person.name}</div>
           {avail?.note && <div style={{ fontSize: 10, color: MUTED, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }} title={avail.note}>{avail.note}</div>}
         </div>
-        {person.id && onAddAbsence && (
-          <button onClick={() => onAddAbsence(person.id)} title="Abwesenheit eintragen" aria-label="Abwesenheit eintragen" className="lu-btn-ghost lu-tap-icon"
-            style={{ width: 20, height: 20, borderRadius: 4, background: 'transparent', border: `1px solid ${BORDER}`, cursor: 'pointer', color: MUTED, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, padding: 0 }}>
-            <Plane size={11} />
-          </button>
-        )}
       </div>
       {days.map((day, i) => {
         const dayJobs = cellJobs(person.id, day)
@@ -608,7 +609,7 @@ function RowFragment({ person, days, today, cellJobs, isAvailable, absenceFor, a
         const available = person.id ? isAvailable(person.id, i) : false
         const isDrop = dropTarget && !dropTarget.dayOnly && dropTarget.day === day && dropTarget.uid === person.id
         return (
-          <div key={day}
+          <div key={day} className="lu-wochenzelle"
             data-cell-day={day} data-cell-uid={person.id ?? ''}
             onClick={() => onCellClick(day, person.id)}
             style={{
@@ -620,7 +621,7 @@ function RowFragment({ person, days, today, cellJobs, isAvailable, absenceFor, a
               borderRadius: 8, minHeight: 58, padding: 4, cursor: 'pointer',
               display: 'flex', flexDirection: 'column', gap: 3,
             }}
-            title={absence ? `Abwesend: ${absence.reason || ''}` : undefined}
+            title={absence ? `Abwesend${absence.reason ? `: ${absence.reason}` : ''}` : dayJobs.length ? undefined : 'Einsatz anlegen'}
           >
             {dayJobs.map(job => <JobChip key={job.id} job={job} uid={person.id} />)}
           </div>
