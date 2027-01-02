@@ -194,3 +194,38 @@ test('Abrechnung: Mitarbeitende sehen den Punkt nicht und kommen auch über die 
   }
   await expect(page).toHaveURL(/\/time/)
 })
+
+// Wettlauf aus dem Deploy-Tor: Die Antwort auf das erste Laden der Zeiteinträge
+// kommt erst NACH dem Tipp auf „Stunden bestätigen“ an. Sie darf den gerade
+// bestätigten Eintrag nicht wieder verschwinden lassen.
+test('Zeiten: ein spät eintreffendes Laden verliert den gerade bestätigten Eintrag nicht', async ({ page }) => {
+  let antworte
+  const warte = new Promise(r => { antworte = r })
+  let beantwortet = 0
+  await page.route('**/rest/v1/time_entries*', async route => {
+    if (route.request().method() !== 'GET') return route.continue()
+    await warte
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+    beantwortet++
+  })
+  await alsRolle(page, 'mitarbeiter')
+  await page.goto('/time')
+  const heute = page.locator('[data-einsatz=test-einsatz-heute]')
+  await expect(heute).toBeVisible({ timeout: 15000 })
+  await heute.getByRole('button', { name: 'Stunden bestätigen' }).click()
+  await expect(heute.locator('[data-test=zeiten-bestaetigt]')).toContainText('4,5 h bestätigt')
+
+  // Jetzt erst antwortet die Datenbank auf das Laden vom Seitenstart: ohne den Eintrag.
+  antworte()
+  await expect.poll(() => beantwortet).toBeGreaterThan(0)
+  await page.waitForTimeout(300)
+  await expect(heute.locator('[data-test=zeiten-bestaetigt]')).toContainText('4,5 h bestätigt')
+  await page.getByRole('button', { name: 'Einträge', exact: true }).click()
+  await expect(page.getByText('1 Eintrag · 4,5 h')).toBeVisible()
+  await expect(page.locator('tbody tr')).toHaveCount(1)
+
+  // Zurücknehmen bleibt danach möglich und der Eintrag bleibt weg.
+  await page.getByRole('button', { name: 'Heute', exact: true }).click()
+  await heute.getByRole('button', { name: 'Zurücknehmen' }).click()
+  await expect(heute.getByRole('button', { name: 'Stunden bestätigen' })).toBeVisible()
+})
