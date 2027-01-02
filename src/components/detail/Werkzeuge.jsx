@@ -3,6 +3,7 @@
 // bringen dort nur ihren Inhalt mit; die Überschrift trägt die Zeile, die sie
 // aufklappt. Farben kommen aus den CI-Tokens, Zeichen aus lucide.
 import { useState, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import SpeicherBild from '../SpeicherBild.jsx'
 import { X, Trash2, Camera, Loader, Sun, CloudRain, RefreshCw } from 'lucide-react'
 import { A, BORDER, FG, MUTED, OK, WARN, DANGER, SURFACE_2 } from '../../lib/theme.js'
@@ -143,8 +144,9 @@ export function FeaturePhotos({ feature, isAdmin, canCapture, onUpdateProperties
       </div>
       <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
 
-      {lightbox && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 3000, background: 'rgba(0,0,0,0.92)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }} onClick={() => setLightbox(null)}>
+      {/* Großansicht hängt am body: im Detailfeld läge sie in dessen Stapel und damit hinter der Karte. */}
+      {lightbox && createPortal(
+        <div data-test="foto-gross" style={{ position: 'fixed', inset: 0, zIndex: 3000, background: 'rgba(0,0,0,0.92)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }} onClick={() => setLightbox(null)}>
           {isAdmin && !lightbox.example && (
             <button type="button" onClick={e => { e.stopPropagation(); handleDelete(lightbox) }}
               style={{ position: 'absolute', top: 16, left: 16, background: `color-mix(in srgb, ${DANGER} 20%, transparent)`, border: `1px solid color-mix(in srgb, ${DANGER} 40%, transparent)`, borderRadius: 6, color: DANGER, cursor: 'pointer', padding: '6px 10px', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
@@ -156,7 +158,8 @@ export function FeaturePhotos({ feature, isAdmin, canCapture, onUpdateProperties
             <X size={17} />
           </button>
           <SpeicherBild src={lightbox.url} alt="" onClick={e => e.stopPropagation()} style={{ maxWidth: '100%', maxHeight: '85vh', objectFit: 'contain', borderRadius: 8 }} />
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   )

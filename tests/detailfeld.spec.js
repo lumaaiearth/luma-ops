@@ -148,5 +148,26 @@ for (const route of ['/karte-vollbild', '/biome']) {
       const planer = page.frameLocator('iframe[title=Pflanzplaner]')
       await expect.poll(async () => planer.locator('input').evaluateAll(els => els.some(e => e.value === 'Staudenbeet 1')), { timeout: 15000 }).toBe(true)
     })
+
+    test('Fläche: mehrere Fotos auf einmal, die Großansicht liegt über der Karte', async ({ page, isMobile }) => {
+      await oeffne(page, route, isMobile, 'beet')
+      const d = detail(page)
+      const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAFklEQVQYV2Ng+M9Qz0AEYBxVSF+FAP5FDvcfRYWgAAAAAElFTkSuQmCC', 'base64')
+      // Der Speicher wird im Test beantwortet: Hochladen gelingt, Abrufen liefert das Bild.
+      await page.route('**/storage/v1/object/**', r => r.request().method() === 'GET'
+        ? r.fulfill({ status: 200, contentType: 'image/png', body: png })
+        : r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ Key: 'job-photos/test', Id: 'test' }) }))
+      await d.locator('[data-test=detail-fotos] input[type=file]').setInputFiles([
+        { name: 'a.png', mimeType: 'image/png', buffer: png }, { name: 'b.png', mimeType: 'image/png', buffer: png }])
+      const bilder = d.locator('[data-test=detail-fotos] img')
+      await expect(bilder).toHaveCount(2, { timeout: 15000 })
+      await bilder.first().click()
+      const gross = page.locator('[data-test=foto-gross]')
+      await expect(gross).toBeVisible()
+      // hängt am body und ist in der Bildschirmmitte das oberste Element
+      expect(await gross.evaluate(el => el.parentElement === document.body)).toBe(true)
+      expect(await gross.evaluate(el => { const o = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return el === o || el.contains(o) })).toBe(true)
+      await page.keyboard.press('Escape')
+    })
   })
 }
